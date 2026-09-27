@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Labor;
 
 use App\Http\Controllers\Controller;
 use App\Models\CasualLaborer;
+use App\Models\Employee;
 use App\Models\MusterRoll;
 use App\Models\MusterRollItem;
 use App\Models\Project;
@@ -68,12 +69,47 @@ class MusterRollController extends Controller
             'pending_approval' => MusterRoll::whereIn('status', [MusterRoll::STATUS_DRAFT, MusterRoll::STATUS_SUBMITTED])->count(),
             'paid_rolls' => MusterRoll::where('status', MusterRoll::STATUS_PAID)->count(),
             'total_workers_active' => CasualLaborer::where('is_active', true)->count(),
+            'permanent_staff_monthly_payroll' => (float) Employee::where(function ($q) {
+                $q->where('status', 'active')->orWhereNull('status');
+            })->sum('salary'),
+            'permanent_staff_count' => Employee::where(function ($q) {
+                $q->where('status', 'active')->orWhereNull('status');
+            })->count(),
         ];
+
+        // Labor cost allocation by project site for Donut Chart
+        $projectLaborSpend = MusterRoll::query()
+            ->where('muster_rolls.status', MusterRoll::STATUS_PAID)
+            ->join('projects', 'muster_rolls.project_id', '=', 'projects.id')
+            ->select('projects.name as category', DB::raw('SUM(muster_rolls.total_net_amount) as total'))
+            ->groupBy('projects.name')
+            ->orderByDesc('total')
+            ->limit(6)
+            ->get()
+            ->map(fn ($r) => [
+                'category' => $r->category,
+                'total' => (float) $r->total,
+            ]);
+
+        // Trade/craft skill breakdown for workforce allocation
+        $tradeBreakdown = CasualLaborer::query()
+            ->where('is_active', true)
+            ->select('trade as category', DB::raw('count(*) as total'))
+            ->groupBy('trade')
+            ->orderByDesc('total')
+            ->limit(6)
+            ->get()
+            ->map(fn ($r) => [
+                'category' => $r->category ?: 'General Laborer',
+                'total' => (int) $r->total,
+            ]);
 
         return Inertia::render('Labor/MusterRolls/Index', [
             'musterRolls' => $musterRolls,
             'projects' => Project::select('id', 'name')->orderBy('name')->get(),
             'stats' => $stats,
+            'projectLaborSpend' => $projectLaborSpend,
+            'tradeBreakdown' => $tradeBreakdown,
             'filters' => $request->only(['search', 'project_id', 'status', 'from_date', 'to_date']),
         ]);
     }

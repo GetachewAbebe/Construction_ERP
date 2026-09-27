@@ -69,7 +69,7 @@ export default function Create({
 
         // Check if already added
         if (data.items.some((item) => String(item.casual_laborer_id) === String(worker.id))) {
-            alert(`${worker.full_name} is already added to this muster roll sheet.`);
+            alert(`${worker.full_name} is already added to this daily wage sheet.`);
             return;
         }
 
@@ -179,14 +179,14 @@ export default function Create({
     const handleSubmit = (e) => {
         e.preventDefault();
         if (data.items.length === 0) {
-            alert('Please add at least one casual worker to the muster roll sheet.');
+            alert('Please add at least one casual worker to the wage sheet.');
             return;
         }
         post('/labor/muster-rolls');
     };
 
     return (
-        <AuthenticatedLayout title="New Daily Muster Roll" header="Site Operations">
+        <AuthenticatedLayout title="New Daily Labor Wage Sheet" header="Site Operations">
             <form onSubmit={handleSubmit} className="space-y-6 pb-24">
                 {/* Header */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200 dark:border-slate-800">
@@ -200,7 +200,7 @@ export default function Create({
                         <div>
                             <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white flex items-center gap-2.5">
                                 <FileSpreadsheet className="w-7 h-7 text-emerald-600 dark:text-emerald-400" />
-                                Record Daily Site Muster Roll
+                                Log Daily Labor Wage Sheet
                             </h1>
                             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
                                 Rapid daily attendance check-in, overtime logs, and casual labor wage calculation sheet.
@@ -226,7 +226,7 @@ export default function Create({
                             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-500/20 transition-all cursor-pointer disabled:opacity-50"
                         >
                             <CheckCircle2 className="w-4 h-4" />
-                            <span>{processing ? 'Processing...' : 'Submit Muster Roll'}</span>
+                            <span>{processing ? 'Processing...' : 'Submit Wage Sheet'}</span>
                         </button>
                     </div>
                 </div>
@@ -545,7 +545,7 @@ export default function Create({
                                 className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-lg shadow-emerald-500/25 transition-all cursor-pointer disabled:opacity-50"
                             >
                                 <CheckCircle2 className="w-4 h-4" />
-                                <span>{processing ? 'Saving...' : 'Submit Muster Roll'}</span>
+                                <span>{processing ? 'Saving...' : 'Submit Wage Sheet'}</span>
                             </button>
                         </div>
                     </div>

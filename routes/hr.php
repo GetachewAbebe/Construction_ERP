@@ -72,18 +72,18 @@ Route::middleware([
         Route::post('/attendance/check-out/{id}', [App\Http\Controllers\HR\AttendanceController::class, 'checkOut'])
             ->name('attendance.check-out');
 
-        // ✅ NEW: Monthly summary & export (Admin + HR only, via gate)
+        // ✅ Payroll calculation & export (Finance + HR via view-payroll gate)
         Route::get('/attendance/monthly-summary', [App\Http\Controllers\HR\AttendanceController::class, 'monthlySummary'])
-            ->middleware('can:manage-attendance')
+            ->middleware('can:view-payroll')
             ->name('attendance.monthly-summary');
 
         Route::get('/attendance/monthly-summary/export', [App\Http\Controllers\HR\AttendanceController::class, 'exportMonthlySummaryCsv'])
-            ->middleware('can:manage-attendance')
+            ->middleware('can:view-payroll')
             ->name('attendance.monthly-summary.export');
 
-        // ✅ NEW: Weekly Salary Analysis
+        // ✅ Weekly Salary Analysis
         Route::get('/attendance/weekly-salary', [App\Http\Controllers\HR\AttendanceController::class, 'weeklySalary'])
-            ->middleware('can:manage-attendance')
+            ->middleware('can:view-payroll')
             ->name('attendance.weekly-salary');
 
         // Fetch employee leave dates for UI validation

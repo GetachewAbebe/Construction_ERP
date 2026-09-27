@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import AttendanceSubNav from '@/Components/HR/AttendanceSubNav';
 import CalendarDate from '@/Components/CalendarDate';
@@ -98,8 +98,17 @@ export default function WeeklySalary({
         return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase() || 'ST';
     };
 
+    const { auth } = usePage().props;
+    const user = auth?.user;
+    const directRole = (user?.role || '').toLowerCase();
+    const rolesString = Array.isArray(user?.roles)
+        ? user.roles.map(r => (typeof r === 'string' ? r : r?.name || '')).join(' ').toLowerCase()
+        : (typeof user?.roles === 'string' ? user.roles.toLowerCase() : '');
+    const roleString = directRole || rolesString;
+    const isFinance = roleString.includes('financ') || roleString.includes('account');
+
     return (
-        <AuthenticatedLayout title="Weekly Salary Credits" header="Financial Operations & HR">
+        <AuthenticatedLayout title="Weekly Wage Projections" header={isFinance ? "Finance & Payroll Operations" : "Human Resources"}>
             <Head title={`Weekly Salary Analysis (${weekStart} to ${weekEnd})`} />
 
             <div className="space-y-6">
@@ -108,15 +117,15 @@ export default function WeeklySalary({
                     <div>
                         <div className="flex items-center gap-2 text-xs font-semibold text-teal-600 dark:text-teal-400 uppercase tracking-wider">
                             <Building2 className="w-3.5 h-3.5" />
-                            <span>Staff Compensation &amp; Attendance</span>
+                            <span>{isFinance ? 'Finance & Payroll Operations' : 'Staff Compensation & HR'}</span>
                             <span>•</span>
                             <span className="text-slate-400">Weekly Wage Projections</span>
                         </div>
                         <h1 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white mt-1">
-                            Weekly Salary &amp; Credit Projections
+                            Weekly Salary &amp; Wage Projections
                         </h1>
                         <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-                            Attendance units, standard daily rates, and verified weekly payroll forecasts.
+                            Weekly earnings calculated from verified HR attendance records based on a 22-working-day monthly rate.
                         </p>
                     </div>
 
@@ -154,12 +163,12 @@ export default function WeeklySalary({
                         </div>
                     </div>
 
-                    {/* Card 2: Total Recorded Credits */}
+                    {/* Card 2: Total Recorded Days */}
                     <div className="rounded-2xl sm:rounded-3xl border border-slate-100 dark:border-slate-800/80 bg-white dark:bg-slate-900 p-5 shadow-xs flex flex-col justify-between hover:border-blue-500/40 transition-colors">
                         <div className="flex items-start justify-between gap-2">
                             <div>
                                 <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
-                                    Total Weekly Work Credits
+                                    Total Days Worked
                                 </span>
                                 <div className="text-2xl font-black text-blue-600 dark:text-blue-400 font-mono mt-1">
                                     {totalCredits.toFixed(1)}
@@ -170,8 +179,8 @@ export default function WeeklySalary({
                             </div>
                         </div>
                         <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500">
-                            <span>Attendance sessions recorded</span>
-                            <span className="font-semibold text-blue-600 dark:text-blue-400">Units</span>
+                            <span>Verified days worked</span>
+                            <span className="font-semibold text-blue-600 dark:text-blue-400">Days</span>
                         </div>
                     </div>
 
@@ -273,8 +282,8 @@ export default function WeeklySalary({
                             <thead>
                                 <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">
                                     <th className="py-3 px-4">Associate</th>
-                                    <th className="py-3 px-4 text-center">Sessions / Credits</th>
-                                    <th className="py-3 px-4 text-center">Standard Daily Yield</th>
+                                    <th className="py-3 px-4 text-center">Days Worked</th>
+                                    <th className="py-3 px-4 text-center">Daily Wage Rate</th>
                                     <th className="py-3 px-4 text-center">Projected Gross Pay</th>
                                     <th className="py-3 px-4 text-right">Fulfillment Status</th>
                                 </tr>
@@ -316,7 +325,7 @@ export default function WeeklySalary({
                                                     <div className="text-base font-black text-blue-600 dark:text-blue-400 font-mono">
                                                         {credits.toFixed(1)}
                                                     </div>
-                                                    <div className="text-[9px] uppercase font-bold text-slate-400">credits</div>
+                                                    <div className="text-[9px] uppercase font-bold text-slate-400">days</div>
                                                 </td>
 
                                                 <td className="py-3.5 px-4 text-center font-mono text-xs font-semibold text-slate-600 dark:text-slate-300">

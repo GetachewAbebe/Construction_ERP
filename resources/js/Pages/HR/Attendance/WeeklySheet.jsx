@@ -268,7 +268,7 @@ export default function WeeklySheet({
                 <div className="flex items-center gap-3 p-4 rounded-2xl border border-blue-200/80 dark:border-blue-900/40 bg-blue-50/60 dark:bg-blue-950/20 text-xs text-blue-950 dark:text-blue-200">
                     <ShieldAlert className="w-4 h-4 shrink-0 text-blue-600 dark:text-blue-400" />
                     <span>
-                        <strong>Live Session Sync:</strong> The blue column indicates today's session. You can record live IN/OUT clock events directly for today's session; historical days are archived for payroll audits.
+                        <strong>Live Attendance Sync:</strong> The highlighted column indicates today's date. You can record live IN/OUT clock events directly for today; historical records are archived for payroll audits.
                     </span>
                 </div>
 

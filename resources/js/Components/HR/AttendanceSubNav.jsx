@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import {
     ClipboardList,
     Calendar,
@@ -10,41 +10,69 @@ import {
 
 /**
  * Universal attendance & payroll navigation tab bar.
- * Provides unified theme consistency across all HR & Finance attendance views.
+ * Context-aware: Financial managers only see payroll & wage audit tabs;
+ * operational daily attendance sheets remain strictly within HR scope.
  */
 export default function AttendanceSubNav({ active = 'monthly-summary', exportUrl = null }) {
-    const tabs = [
+    const { auth } = usePage().props;
+    const user = auth?.user;
+
+    const getNormalizedRole = () => {
+        const directRole = (user?.role || '').toLowerCase();
+        if (directRole) return directRole;
+        if (Array.isArray(user?.roles)) {
+            return user.roles.map(r => (typeof r === 'string' ? r : r?.name || '')).join(' ').toLowerCase();
+        }
+        if (typeof user?.roles === 'string') {
+            return user.roles.toLowerCase();
+        }
+        return '';
+    };
+
+    const roleString = getNormalizedRole();
+    const isAdmin = roleString.includes('admin');
+    const isFinance = !isAdmin && (roleString.includes('financ') || roleString.includes('account'));
+
+    const allTabs = [
         {
             id: 'overview',
-            label: 'Attendance Ledger',
+            label: 'Attendance Register',
             href: '/hr/attendance',
             icon: ClipboardList,
+            hrOnly: true,
         },
         {
             id: 'daily-sheet',
-            label: 'Daily Live Sheet',
+            label: 'Daily Attendance Sheet',
             href: '/hr/attendance/daily-sheet',
             icon: Calendar,
+            hrOnly: true,
         },
         {
             id: 'weekly-sheet',
-            label: 'Weekly Matrix',
+            label: 'Weekly Attendance Roster',
             href: '/hr/attendance/weekly-sheet',
             icon: FileSpreadsheet,
+            hrOnly: true,
         },
         {
             id: 'monthly-summary',
             label: 'Monthly Staff Payroll',
             href: '/hr/attendance/monthly-summary',
             icon: BarChart3,
+            hrOnly: false,
         },
         {
             id: 'weekly-salary',
-            label: 'Salary Credits',
+            label: 'Weekly Wage Projections',
             href: '/hr/attendance/weekly-salary',
             icon: DollarSign,
+            hrOnly: false,
         },
     ];
+
+    // Finance only sees payroll calculation and salary credit audit tabs
+    const tabs = isFinance ? allTabs.filter(tab => !tab.hrOnly) : allTabs;
 
     return (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">

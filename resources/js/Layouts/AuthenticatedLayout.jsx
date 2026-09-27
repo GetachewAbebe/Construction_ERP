@@ -165,7 +165,7 @@ export default function AuthenticatedLayout({ title, header, children }) {
                     active: Boolean(currentUrl.startsWith('/labor/workers')),
                 },
                 {
-                    label: 'Site Muster Rolls',
+                    label: 'Daily Labor Wages',
                     href: '/labor/muster-rolls',
                     active: Boolean(currentUrl.startsWith('/labor/muster-rolls')),
                 },
@@ -319,7 +319,7 @@ export default function AuthenticatedLayout({ title, header, children }) {
                     color: 'text-blue-400',
                 },
                 {
-                    label: 'Record Site Muster Roll',
+                    label: 'Log Daily Labor Wages',
                     href: '/labor/muster-rolls/create',
                     icon: FileSpreadsheet,
                     color: 'text-emerald-400',
@@ -401,7 +401,7 @@ export default function AuthenticatedLayout({ title, header, children }) {
                     color: 'text-indigo-400',
                 },
                 {
-                    label: 'Record Site Muster Roll',
+                    label: 'Log Daily Labor Wages',
                     href: '/labor/muster-rolls/create',
                     icon: FileSpreadsheet,
                     color: 'text-emerald-400',

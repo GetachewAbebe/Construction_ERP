@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Finance;
 
 use App\Http\Controllers\Controller;
+use App\Models\ClientPaymentCertificate;
+use App\Models\Expense;
 use App\Models\Project;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class ProjectController extends Controller
@@ -32,8 +35,51 @@ class ProjectController extends Controller
             ->latest()
             ->paginate(10);
 
+        $totalBudget = (float) Project::sum('budget');
+        $totalApprovedSpending = (float) Expense::where('status', 'approved')->sum('amount');
+        $activeProjectsCount = Project::whereIn('status', ['active', 'In Progress', 'operational'])->count();
+        $completedProjectsCount = Project::where('status', 'completed')->count();
+        $totalProjectsCount = Project::count();
+
+        // Top projects by budget for Donut chart
+        $budgetDistribution = Project::query()
+            ->whereNotNull('budget')
+            ->where('budget', '>', 0)
+            ->orderByDesc('budget')
+            ->limit(6)
+            ->get(['name as category', 'budget as total'])
+            ->map(fn ($p) => [
+                'category' => $p->category,
+                'total' => (float) $p->total,
+            ]);
+
+        // Status breakdown
+        $statusBreakdown = Project::query()
+            ->select('status as category', DB::raw('count(*) as total'))
+            ->groupBy('status')
+            ->get()
+            ->map(fn ($s) => [
+                'category' => ucfirst($s->category ?: 'Draft'),
+                'total' => (int) $s->total,
+            ]);
+
+        $totalCertified = (float) (ClientPaymentCertificate::whereIn('status', ['certified', 'partially_paid', 'paid'])->sum('total_certified_amount') ?? 0);
+
+        $stats = [
+            'total_budget' => $totalBudget,
+            'total_approved_spending' => $totalApprovedSpending,
+            'burn_rate_pct' => $totalBudget > 0 ? round(($totalApprovedSpending / $totalBudget) * 100, 1) : 0,
+            'active_projects' => $activeProjectsCount,
+            'completed_projects' => $completedProjectsCount,
+            'total_projects' => $totalProjectsCount,
+            'total_certified' => $totalCertified,
+        ];
+
         return \Inertia\Inertia::render('Finance/Projects/Index', [
             'projects' => $projects,
+            'stats' => $stats,
+            'budgetDistribution' => $budgetDistribution,
+            'statusBreakdown' => $statusBreakdown,
             'status' => $status ?? '',
             'q' => $search ?? '',
         ]);

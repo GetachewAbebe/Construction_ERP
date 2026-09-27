@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import AttendanceSubNav from '@/Components/HR/AttendanceSubNav';
 import CalendarDate from '@/Components/CalendarDate';
@@ -71,10 +71,10 @@ export default function MonthlySummary({
         });
 
         return [
-            { category: 'Full Standard (≥22 Credits)', total: perfect },
-            { category: 'High Yield (16–21.5 Credits)', total: good },
-            { category: 'Moderate (10–15.5 Credits)', total: moderate },
-            { category: 'Low / Leave (<10 Credits)', total: low },
+            { category: 'Full Standard (≥22 Days Worked)', total: perfect },
+            { category: 'High Attendance (16–21.5 Days)', total: good },
+            { category: 'Moderate Attendance (10–15.5 Days)', total: moderate },
+            { category: 'Low Attendance / Leave (<10 Days)', total: low },
         ].filter(item => item.total > 0);
     }, [perEmployee]);
 
@@ -116,8 +116,17 @@ export default function MonthlySummary({
         return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase() || 'ST';
     };
 
+    const { auth } = usePage().props;
+    const user = auth?.user;
+    const directRole = (user?.role || '').toLowerCase();
+    const rolesString = Array.isArray(user?.roles)
+        ? user.roles.map(r => (typeof r === 'string' ? r : r?.name || '')).join(' ').toLowerCase()
+        : (typeof user?.roles === 'string' ? user.roles.toLowerCase() : '');
+    const roleString = directRole || rolesString;
+    const isFinance = roleString.includes('financ') || roleString.includes('account');
+
     return (
-        <AuthenticatedLayout title={`Staff Monthly Payroll • ${monthLabel} ${selectedYear}`} header="Financial Operations & HR">
+        <AuthenticatedLayout title={`Staff Monthly Payroll • ${monthLabel} ${selectedYear}`} header={isFinance ? "Finance & Payroll Operations" : "Human Resources"}>
             <Head title={`Staff Monthly Payroll (${monthLabel} ${selectedYear})`} />
 
             <div className="space-y-6">
@@ -126,22 +135,22 @@ export default function MonthlySummary({
                     <div>
                         <div className="flex items-center gap-2 text-xs font-semibold text-teal-600 dark:text-teal-400 uppercase tracking-wider">
                             <Building2 className="w-3.5 h-3.5" />
-                            <span>Staff Compensation &amp; Attendance</span>
+                            <span>{isFinance ? 'Finance & Payroll Operations' : 'Staff Compensation & HR'}</span>
                             <span>•</span>
-                            <span className="text-slate-400">Monthly Payroll Audit</span>
+                            <span className="text-slate-400">Monthly Payroll Summary</span>
                         </div>
                         <h1 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white mt-1">
-                            Permanent Staff Monthly Payroll Audit
+                            Permanent Staff Monthly Payroll Summary
                         </h1>
                         <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-                            Audit cycle for <strong className="text-slate-700 dark:text-slate-200">{monthLabel} {selectedYear}</strong> {selectedDept ? `• ${selectedDept}` : '• All Enterprise Divisions'}
+                            Payroll calculations for <strong className="text-slate-700 dark:text-slate-200">{monthLabel} {selectedYear}</strong> based on approved attendance records and verified days worked {selectedDept ? `• ${selectedDept}` : '• All Departments'}.
                         </p>
                     </div>
 
                     <div className="flex items-center gap-2.5">
                         <div className="px-3.5 py-1.5 rounded-full bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-900/60 text-teal-700 dark:text-teal-300 font-bold text-xs flex items-center gap-1.5">
                             <CheckCircle2 className="w-3.5 h-3.5" />
-                            <span>Audit Status: Active</span>
+                            <span>Payroll Status: Active</span>
                         </div>
                     </div>
                 </div>
@@ -156,7 +165,7 @@ export default function MonthlySummary({
                         <div className="flex items-start justify-between gap-2">
                             <div>
                                 <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
-                                    Total Workforce In Scope
+                                    Total Eligible Staff
                                 </span>
                                 <div className="text-2xl font-black text-slate-900 dark:text-white font-mono mt-1">
                                     {totalEmployeesInScope}
@@ -172,12 +181,12 @@ export default function MonthlySummary({
                         </div>
                     </div>
 
-                    {/* Card 2: Approved Attendance Credits */}
+                    {/* Card 2: Approved Working Days */}
                     <div className="rounded-2xl sm:rounded-3xl border border-slate-100 dark:border-slate-800/80 bg-white dark:bg-slate-900 p-5 shadow-xs flex flex-col justify-between hover:border-emerald-500/40 transition-colors">
                         <div className="flex items-start justify-between gap-2">
                             <div>
                                 <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
-                                    Approved Credits
+                                    Approved Working Days
                                 </span>
                                 <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400 font-mono mt-1">
                                     {Number(totalCreditsInScope).toFixed(1)}
@@ -188,8 +197,8 @@ export default function MonthlySummary({
                             </div>
                         </div>
                         <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500">
-                            <span>Session credit units</span>
-                            <span className="font-semibold text-emerald-600 dark:text-emerald-400">Accredited</span>
+                            <span>Payable working days</span>
+                            <span className="font-semibold text-emerald-600 dark:text-emerald-400">Verified</span>
                         </div>
                     </div>
 
@@ -219,7 +228,7 @@ export default function MonthlySummary({
                         <div className="flex items-start justify-between gap-2">
                             <div>
                                 <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
-                                    Audit Cycle Span
+                                    Payroll Period
                                 </span>
                                 <div className="text-sm font-bold text-slate-900 dark:text-white font-mono mt-1 flex items-center gap-1">
                                     {startOfMonth ? <CalendarDate date={startOfMonth} /> : 'Start'} &rarr; {endOfMonth ? <CalendarDate date={endOfMonth} /> : 'End'}
@@ -230,7 +239,7 @@ export default function MonthlySummary({
                             </div>
                         </div>
                         <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500">
-                            <span>Late incidents: <strong className="text-amber-600">{totalLateDays}</strong></span>
+                            <span>Late arrivals: <strong className="text-amber-600">{totalLateDays}</strong></span>
                             <span className="font-semibold text-purple-600 dark:text-purple-400">{monthLabel}</span>
                         </div>
                     </div>
@@ -252,8 +261,8 @@ export default function MonthlySummary({
                         </div>
                         <div className="lg:col-span-6 flex flex-col">
                             <DonutBreakdownChart
-                                title="Workforce Attendance Health"
-                                subtitle="Personnel shift credit consistency and presence brackets"
+                                title="Workforce Attendance Distribution"
+                                subtitle="Distribution of monthly attendance and working day compliance"
                                 data={attendanceYieldData}
                                 valueKey="total"
                                 labelKey="category"
@@ -270,7 +279,7 @@ export default function MonthlySummary({
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1">
                             <div>
                                 <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
-                                    Audit Year
+                                    Payroll Year
                                 </label>
                                 <select
                                     value={selectedYear}
@@ -285,7 +294,7 @@ export default function MonthlySummary({
 
                             <div>
                                 <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
-                                    Audit Month
+                                    Payroll Month
                                 </label>
                                 <select
                                     value={selectedMonth}
@@ -300,14 +309,14 @@ export default function MonthlySummary({
 
                             <div>
                                 <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
-                                    Department Scope
+                                    Department
                                 </label>
                                 <select
                                     value={selectedDept}
                                     onChange={(e) => setSelectedDept(e.target.value)}
                                     className="w-full text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white py-2 px-3 focus:outline-none focus:ring-2 focus:ring-teal-500"
                                 >
-                                    <option value="">All Enterprise Departments</option>
+                                    <option value="">All Departments</option>
                                     {departments.map(dept => (
                                         <option key={dept} value={dept}>{dept}</option>
                                     ))}
@@ -335,7 +344,7 @@ export default function MonthlySummary({
                     </form>
                 </div>
 
-                {/* 5. Master Payroll Audit Ledger Table */}
+                {/* 5. Master Staff Payroll Register Table */}
                 <div className="rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
                     <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
@@ -346,7 +355,7 @@ export default function MonthlySummary({
                                 </span>
                             </h2>
                             <p className="text-[11px] text-slate-400 mt-0.5">
-                                Accurate gross wage calculations synced from session attendance check-ins.
+                                Gross wage calculations derived from verified daily attendance records.
                             </p>
                         </div>
 
@@ -366,11 +375,11 @@ export default function MonthlySummary({
                         <table className="w-full text-left border-collapse text-xs">
                             <thead>
                                 <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">
-                                    <th className="py-3 px-4">Employee Associate</th>
+                                    <th className="py-3 px-4">Staff Member</th>
                                     <th className="py-3 px-4">Department / Position</th>
-                                    <th className="py-3 px-4 text-center">Present Sessions</th>
-                                    <th className="py-3 px-4 text-center">Late Sessions</th>
-                                    <th className="py-3 px-4 text-center">Approved Credits</th>
+                                    <th className="py-3 px-4 text-center">Present Days</th>
+                                    <th className="py-3 px-4 text-center">Late Days</th>
+                                    <th className="py-3 px-4 text-center">Days Worked</th>
                                     <th className="py-3 px-4 text-right">Gross Monthly Pay (ETB)</th>
                                 </tr>
                             </thead>
@@ -378,7 +387,7 @@ export default function MonthlySummary({
                                 {filteredList.length === 0 ? (
                                     <tr>
                                         <td colSpan={6} className="py-12 text-center text-slate-400 text-xs">
-                                            No employee records registered for {monthLabel} {selectedYear}.
+                                            No attendance or payroll records found for {monthLabel} {selectedYear}.
                                         </td>
                                     </tr>
                                 ) : (
@@ -398,7 +407,7 @@ export default function MonthlySummary({
                                                                 {emp.first_name} {emp.last_name}
                                                             </div>
                                                             <div className="text-[10px] text-slate-400 font-mono mt-0.5">
-                                                                ID: #{emp.employee_id || emp.id}
+                                                                Emp ID: #{emp.employee_id || emp.id}
                                                             </div>
                                                         </div>
                                                     </div>
@@ -435,7 +444,7 @@ export default function MonthlySummary({
                                                         {Number(row.payable_amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                                     </div>
                                                     <div className="text-[10px] text-teal-600 dark:text-teal-400 font-mono">
-                                                        ETB Net
+                                                        Gross (ETB)
                                                     </div>
                                                 </td>
                                             </tr>

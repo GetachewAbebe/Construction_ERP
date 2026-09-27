@@ -141,7 +141,7 @@ export default function Index({
                             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs transition-all cursor-pointer"
                         >
                             <FileSpreadsheet className="w-4 h-4 text-emerald-500" />
-                            <span>Muster Rolls</span>
+                            <span>Daily Wage Sheets</span>
                         </Link>
                         <button
                             onClick={openCreateModal}
@@ -174,7 +174,7 @@ export default function Index({
                         <div className="mt-2 text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
                             {stats.active_workers}
                         </div>
-                        <span className="text-[11px] text-emerald-600/80">Available for muster rolls</span>
+                        <span className="text-[11px] text-emerald-600/80">Available for site deployment</span>
                     </div>
 
                     <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
@@ -602,7 +602,7 @@ export default function Index({
                                             className="rounded text-amber-500 focus:ring-amber-500 h-4 w-4"
                                         />
                                         <label htmlFor="is_active" className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                                            Active (Available for Site Muster Rolls)
+                                            Active (Available for Site Work &amp; Wages)
                                         </label>
                                     </div>
                                 )}

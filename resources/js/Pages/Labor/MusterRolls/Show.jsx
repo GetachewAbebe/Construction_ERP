@@ -29,7 +29,7 @@ export default function Show({ musterRoll }) {
     });
 
     const handleApprove = () => {
-        if (confirm(`Approve Muster Roll ${musterRoll.muster_roll_no} for cash wage disbursement?`)) {
+        if (confirm(`Approve Wage Sheet ${musterRoll.muster_roll_no} for cash wage disbursement?`)) {
             router.post(`/labor/muster-rolls/${musterRoll.id}/approve`);
         }
     };
@@ -78,7 +78,7 @@ export default function Show({ musterRoll }) {
     const items = musterRoll.items || [];
 
     return (
-        <AuthenticatedLayout title={`Muster Roll ${musterRoll.muster_roll_no}`} header="Site Operations">
+        <AuthenticatedLayout title={`Daily Labor Wage Sheet ${musterRoll.muster_roll_no}`} header="Site Operations">
             <div className="space-y-6 pb-12">
                 {/* Header */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200 dark:border-slate-800">
@@ -121,7 +121,7 @@ export default function Show({ musterRoll }) {
                                 className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md shadow-blue-500/20 transition-all cursor-pointer"
                             >
                                 <CheckCircle2 className="w-4 h-4" />
-                                <span>Approve Muster Roll</span>
+                                <span>Approve Wage Sheet</span>
                             </button>
                         )}
 

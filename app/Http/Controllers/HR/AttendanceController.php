@@ -331,7 +331,7 @@ class AttendanceController extends Controller
      */
     public function weeklySalary(Request $request)
     {
-        $this->authorize('manage-attendance');
+        $this->authorize('view-payroll');
 
         // Default to current week (starting Monday)
         $date = $request->filled('week_start') ? Carbon::parse($request->week_start) : Carbon::now()->startOfWeek();
@@ -417,6 +417,8 @@ class AttendanceController extends Controller
      */
     public function monthlySummary(Request $request)
     {
+        $this->authorize('view-payroll');
+
         $now = Carbon::now();
 
         $year = (int) $request->input('year', $now->year);
@@ -446,6 +448,8 @@ class AttendanceController extends Controller
      */
     public function exportMonthlySummaryCsv(Request $request)
     {
+        $this->authorize('view-payroll');
+
         $now = Carbon::now();
 
         $year = (int) $request->input('year', $now->year);

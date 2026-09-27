@@ -11,6 +11,7 @@ use App\Models\Project;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class ExpenseController extends Controller
@@ -22,19 +23,80 @@ class ExpenseController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Expense::with('project');
+        $status = $request->input('status');
+        $search = $request->input('q');
+        $projectId = $request->input('project_id');
 
-        if ($request->filled('q')) {
-            $search = $request->input('q');
-            $query->where('category', 'like', "%{$search}%")
-                ->orWhere('description', 'like', "%{$search}%");
-        }
+        $query = Expense::with('project')
+            ->when($status, fn ($q) => $q->where('status', $status))
+            ->when($projectId, fn ($q) => $q->where('project_id', $projectId))
+            ->when($search, function ($q) use ($search) {
+                $q->where(function ($sub) use ($search) {
+                    $sub->where('category', 'like', "%{$search}%")
+                        ->orWhere('description', 'like', "%{$search}%")
+                        ->orWhere('reference_no', 'like', "%{$search}%")
+                        ->orWhereHas('project', fn ($pq) => $pq->where('name', 'like', "%{$search}%"));
+                });
+            });
 
-        $expenses = $query->latest('expense_date')->paginate(15);
+        $expenses = $query->latest('expense_date')->paginate(15)->withQueryString();
+
+        // High-level KPI metrics
+        $totalExpenses = (float) Expense::sum('amount');
+        $approvedAmount = (float) Expense::where('status', 'approved')->sum('amount');
+        $pendingAmount = (float) Expense::where('status', 'pending')->sum('amount');
+        $pendingCount = Expense::where('status', 'pending')->count();
+        $approvedCount = Expense::where('status', 'approved')->count();
+        $rejectedCount = Expense::where('status', 'rejected')->count();
+        $thisMonthAmount = (float) Expense::whereMonth('expense_date', now()->month)
+            ->whereYear('expense_date', now()->year)
+            ->where('status', 'approved')
+            ->sum('amount');
+
+        $stats = [
+            'total_expenses' => $totalExpenses,
+            'approved_amount' => $approvedAmount,
+            'pending_amount' => $pendingAmount,
+            'pending_count' => $pendingCount,
+            'approved_count' => $approvedCount,
+            'rejected_count' => $rejectedCount,
+            'this_month_amount' => $thisMonthAmount,
+        ];
+
+        // Spending breakdown by Category for Donut chart
+        $categoryBreakdown = Expense::query()
+            ->select('category', DB::raw('SUM(amount) as total'))
+            ->groupBy('category')
+            ->orderByDesc('total')
+            ->limit(6)
+            ->get()
+            ->map(fn ($row) => [
+                'category' => $row->category ?: 'General Operational',
+                'total' => (float) $row->total,
+            ]);
+
+        // Status breakdown for summary cards
+        $statusBreakdown = Expense::query()
+            ->select('status as category', DB::raw('SUM(amount) as total'), DB::raw('COUNT(*) as count'))
+            ->groupBy('status')
+            ->get()
+            ->map(fn ($row) => [
+                'category' => ucfirst($row->category ?: 'Pending'),
+                'total' => (float) $row->total,
+                'count' => (int) $row->count,
+            ]);
+
+        $projects = Project::select('id', 'name')->orderBy('name')->get();
 
         return \Inertia\Inertia::render('Finance/Expenses/Index', [
             'expenses' => $expenses,
-            'q' => $request->input('q') ?? '',
+            'stats' => $stats,
+            'categoryBreakdown' => $categoryBreakdown,
+            'statusBreakdown' => $statusBreakdown,
+            'projects' => $projects,
+            'status' => $status ?? '',
+            'projectId' => $projectId ?? '',
+            'q' => $search ?? '',
         ]);
     }
 

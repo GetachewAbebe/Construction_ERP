@@ -70,4 +70,18 @@ class MonthlyPayrollAccessTest extends TestCase
 
         $response->assertStatus(200);
     }
+
+    public function test_financial_manager_cannot_access_operational_daily_attendance_sheet(): void
+    {
+        Role::findOrCreate('Financial Manager', 'web');
+
+        $financeUser = User::factory()->create([
+            'role' => 'Financial Manager',
+        ]);
+        $financeUser->assignRole('Financial Manager');
+
+        $response = $this->actingAs($financeUser)->get(route('hr.attendance.daily-sheet'));
+
+        $response->assertStatus(403);
+    }
 }

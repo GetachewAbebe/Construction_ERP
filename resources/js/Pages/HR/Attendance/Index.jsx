@@ -111,7 +111,7 @@ export default function Index({
                             </div>
                             <div>
                                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                                    Instant Session Terminal
+                                    Instant Attendance Terminal
                                 </h3>
                                 <p className="text-xs text-slate-500 dark:text-slate-400">
                                     Trigger live check-in or clock-out timestamp events for today's active shift.
@@ -331,10 +331,10 @@ export default function Index({
                                 <tr>
                                     <th className="py-3.5 px-4">Employee</th>
                                     <th className="py-3.5 px-4">Date</th>
-                                    <th className="py-3.5 px-4">Morning Session</th>
-                                    <th className="py-3.5 px-4">Afternoon Session</th>
+                                    <th className="py-3.5 px-4">Morning Shift</th>
+                                    <th className="py-3.5 px-4">Afternoon Shift</th>
                                     <th className="py-3.5 px-4">Clock In / Out</th>
-                                    <th className="py-3.5 px-4">Day Credit</th>
+                                    <th className="py-3.5 px-4">Days Credited</th>
                                     <th className="py-3.5 px-4 text-right">Quick Action</th>
                                 </tr>
                             </thead>

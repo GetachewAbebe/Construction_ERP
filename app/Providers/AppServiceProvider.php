@@ -37,12 +37,20 @@ class AppServiceProvider extends ServiceProvider
             $columnRole = strtolower(trim((string) ($user->role ?? '')));
             return $user->hasRole('HumanResourceManager') ||
                    $user->hasRole('Human Resource Manager') ||
-                   $user->hasRole('FinancialManager') ||
-                   $user->hasRole('Financial Manager') ||
                    str_contains($columnRole, 'hr') ||
-                   str_contains($columnRole, 'human') ||
+                   str_contains($columnRole, 'human');
+        });
+
+        Gate::define('view-payroll', function ($user) {
+            $columnRole = strtolower(trim((string) ($user->role ?? '')));
+            return $user->hasRole('FinancialManager') ||
+                   $user->hasRole('Financial Manager') ||
+                   $user->hasRole('HumanResourceManager') ||
+                   $user->hasRole('Human Resource Manager') ||
                    str_contains($columnRole, 'finance') ||
-                   str_contains($columnRole, 'financial');
+                   str_contains($columnRole, 'financial') ||
+                   str_contains($columnRole, 'hr') ||
+                   str_contains($columnRole, 'human');
         });
 
         \Illuminate\Support\Facades\Event::listen(

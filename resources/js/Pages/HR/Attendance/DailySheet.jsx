@@ -180,11 +180,11 @@ export default function DailySheet({
                                         : 'bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800'
                                 }`}>
                                     <Clock className="w-3.5 h-3.5" />
-                                    <span>{isToday ? 'Live Real-Time Verification' : 'Archived Historical Session'}</span>
+                                    <span>{isToday ? 'Live Real-Time Verification' : 'Archived Attendance Record'}</span>
                                 </span>
                             </div>
                             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 ml-9">
-                                Morning clock-ins, afternoon sign-outs, and single-day credit validation.
+                                Morning clock-ins, afternoon sign-outs, and daily attendance tracking.
                             </p>
                         </div>
                     </div>
@@ -249,7 +249,7 @@ export default function DailySheet({
                     <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm hover:border-amber-500/40 transition">
                         <div className="flex items-center justify-between">
                             <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                                Full-Day Credits
+                                Full Working Days
                             </span>
                             <div className="p-2 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400">
                                 <Sparkles className="w-4 h-4" />
@@ -259,7 +259,7 @@ export default function DailySheet({
                             {fullCreditCount}
                         </div>
                         <div className="mt-1 text-xs text-slate-400">
-                            1.0 full wage credit accrued
+                            Full daily attendance recorded
                         </div>
                     </div>
                 </div>
@@ -319,9 +319,9 @@ export default function DailySheet({
                             <thead>
                                 <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                                     <th className="py-3 px-4">Employee</th>
-                                    <th className="py-3 px-4 text-center">Morning Session (Clock-In)</th>
-                                    <th className="py-3 px-4 text-center">Evening Session (Clock-Out)</th>
-                                    <th className="py-3 px-4 text-center">Day Yield</th>
+                                    <th className="py-3 px-4 text-center">Morning Shift (Clock-In)</th>
+                                    <th className="py-3 px-4 text-center">Afternoon Shift (Clock-Out)</th>
+                                    <th className="py-3 px-4 text-center">Days Credited</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
@@ -438,7 +438,7 @@ export default function DailySheet({
                                                             ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300'
                                                             : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
                                                     }`}>
-                                                        {Number(totalCredit).toFixed(1)} Credit
+                                                        {Number(totalCredit).toFixed(1)} {Number(totalCredit) === 1 ? 'Day' : 'Days'}
                                                     </span>
                                                 </td>
                                             </tr>
