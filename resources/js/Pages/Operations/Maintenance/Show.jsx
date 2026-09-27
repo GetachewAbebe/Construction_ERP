@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import CalendarDate from '@/Components/CalendarDate';
 import {
     Wrench,
     ArrowLeft,
@@ -213,7 +214,7 @@ export default function Show({ workOrder }) {
                                 {workOrder.order_type} ({workOrder.priority})
                             </span>
                             <span className="text-slate-500 block">
-                                Opened: {workOrder.start_date ? new Date(workOrder.start_date).toLocaleDateString() : 'N/A'}
+                                Opened: {workOrder.start_date ? <CalendarDate date={workOrder.start_date} /> : 'N/A'}
                             </span>
                         </div>
                     </div>

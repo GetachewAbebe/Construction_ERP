@@ -62,10 +62,8 @@ export default function CalendarDate({
 
     const tooltip =
         preference === 'ec'
-            ? `Gregorian: ${gcFormatted}`
-            : preference === 'gc'
-            ? `Ethiopian: ${ec.formattedAm}`
-            : `GC: ${gcFormatted} | EC: ${ec.formattedAm}`;
+            ? `Gregorian (GC): ${gcFormatted}`
+            : `Ethiopian (ዓ.ም): ${ec.formattedAm}`;
 
     return (
         <span

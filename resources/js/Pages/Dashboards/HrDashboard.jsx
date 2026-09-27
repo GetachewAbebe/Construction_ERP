@@ -3,6 +3,7 @@ import { Head, Link } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import AttendanceTrendChart from '@/Components/Dashboard/AttendanceTrendChart';
 import DonutBreakdownChart from '@/Components/Dashboard/DonutBreakdownChart';
+import CalendarDate from '@/Components/CalendarDate';
 import {
     Users,
     UserCheck,
@@ -311,10 +312,10 @@ export default function HrDashboard({
                                             <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 bg-slate-50 dark:bg-slate-900/60 p-2 rounded-xl italic">
                                                 "{lv.reason || 'Personal time off requested'}"
                                             </p>
-                                            <div className="text-[11px] text-slate-500 mt-2 flex items-center gap-1">
-                                                <Calendar className="w-3.5 h-3.5 text-purple-500" />
+                                            <div className="text-[11px] text-slate-500 mt-2 flex items-center gap-1.5">
+                                                <Calendar className="w-3.5 h-3.5 text-purple-500 shrink-0" />
                                                 <span>
-                                                    {startDate ? startDate.toLocaleDateString() : 'N/A'} &rarr; {endDate ? endDate.toLocaleDateString() : 'N/A'}
+                                                    <CalendarDate date={lv.start_date} /> &rarr; <CalendarDate date={lv.end_date} />
                                                 </span>
                                             </div>
                                         </div>

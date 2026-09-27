@@ -16,11 +16,15 @@ class SimpleAuthController extends Controller
     {
         // Change this to 'username' if you log in with username
         $credentials = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required'],
+            'email' => ['required', 'string'],
+            'password' => ['required', 'string'],
         ]);
 
+        $credentials['email'] = strtolower(trim((string) $credentials['email']));
+
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+            \Illuminate\Support\Facades\Log::warning('LOGIN_FAILED', ['email' => $credentials['email']]);
+
             return back()
                 ->withErrors(['email' => 'The provided credentials do not match our records.'])
                 ->onlyInput('email');

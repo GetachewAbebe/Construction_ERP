@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import CalendarDate from '@/Components/CalendarDate';
 import {
     ClipboardList,
     Plus,
@@ -246,8 +247,8 @@ export default function Index({
                                                 <span className="font-bold text-slate-900 dark:text-white">{pr.items?.length || 0}</span>
                                                 <span className="text-[11px] text-slate-400 ml-1">item(s)</span>
                                             </td>
-                                            <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300 font-medium">
-                                                {pr.required_date ? new Date(pr.required_date).toLocaleDateString() : 'N/A'}
+                                            <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300 font-medium font-mono text-xs">
+                                                <CalendarDate date={pr.required_date} />
                                             </td>
                                             <td className="py-3.5 px-4">
                                                 {getPriorityBadge(pr.priority)}

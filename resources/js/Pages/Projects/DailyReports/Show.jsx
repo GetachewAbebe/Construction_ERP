@@ -1,5 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import CalendarDate from '@/Components/CalendarDate';
 import {
     FileText,
     ArrowLeft,
@@ -57,8 +58,8 @@ export default function Show({ report }) {
 
                     <div className="flex items-center gap-2.5">
                         <div className="flex items-center gap-2 text-xs text-slate-500 font-mono bg-white dark:bg-slate-900 px-3.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800">
-                            <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                            <span>{reportDate}</span>
+                            <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                            <CalendarDate date={report.report_date} />
                         </div>
                         <a
                             href={`/projects/daily-reports/${report.id}/print`}

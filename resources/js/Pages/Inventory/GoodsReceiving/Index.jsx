@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import CalendarDate from '@/Components/CalendarDate';
 import {
     FileInput,
     Plus,
@@ -187,8 +188,8 @@ export default function Index({
                                             <td className="py-3.5 px-4 font-mono font-medium text-slate-600 dark:text-slate-300">
                                                 {grn.delivery_note_no || 'N/A'}
                                             </td>
-                                            <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300 font-medium">
-                                                {grn.received_date ? new Date(grn.received_date).toLocaleDateString() : 'N/A'}
+                                            <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300 font-medium font-mono text-xs">
+                                                <CalendarDate date={grn.received_date} />
                                             </td>
                                             <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300">
                                                 {grn.receiver?.name || 'Storekeeper'}

@@ -29,7 +29,7 @@ class MaintenanceWorkOrderController extends Controller
             ->with([
                 'equipment:id,name,plate_number,type,operating_hours,next_service_hours,status',
                 'project:id,name',
-                'assignedMechanic:id,name',
+                'assignedMechanic:id,first_name,middle_name,last_name,email',
                 'expense:id,reference_no,amount',
             ]);
 
@@ -99,7 +99,10 @@ class MaintenanceWorkOrderController extends Controller
             ->get();
 
         $projects = Project::select('id', 'name', 'location')->orderBy('name')->get();
-        $mechanics = User::select('id', 'name')->orderBy('name')->get();
+        $mechanics = User::all()->map(fn ($u) => [
+            'id' => $u->id,
+            'name' => $u->name ?: trim("{$u->first_name} {$u->last_name}"),
+        ])->sortBy('name')->values();
 
         // Warehouse inventory spare parts & lubricants
         $stockParts = InventoryItem::query()
@@ -205,9 +208,9 @@ class MaintenanceWorkOrderController extends Controller
         $workOrder->load([
             'equipment:id,name,plate_number,type,operating_hours,next_service_hours,status,fuel_type,purchase_date',
             'project:id,name,location',
-            'assignedMechanic:id,name',
-            'creator:id,name',
-            'completer:id,name',
+            'assignedMechanic:id,first_name,middle_name,last_name,email',
+            'creator:id,first_name,middle_name,last_name,email',
+            'completer:id,first_name,middle_name,last_name,email',
             'expense:id,reference_no,amount,category,status',
             'parts.inventoryItem:id,item_no,name,quantity',
         ]);

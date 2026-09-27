@@ -1,3 +1,5 @@
+import { useState, useEffect } from 'react';
+
 /**
  * High-accuracy astronomical Ethiopian Calendar (EC / ዓ.ም) utility.
  * Implements the Kudlek-Beyene algorithm supporting leap year Pagume 5/6 variations.
@@ -143,10 +145,12 @@ export function ethiopianToGregorian(year, month, day) {
 
 /**
  * Format a date with user calendar preference.
- * preference: 'dual' | 'ec' | 'gc'
+ * preference: 'ec' (Ethiopian) | 'gc' (Gregorian)
  */
-export function formatCalendarDate(dateInput, preference = 'dual') {
+export function formatCalendarDate(dateInput, preference) {
     if (!dateInput) return '—';
+
+    const activePref = preference || getCalendarPreference();
 
     const ec = gregorianToEthiopian(dateInput);
     if (!ec) return String(dateInput);
@@ -169,28 +173,56 @@ export function formatCalendarDate(dateInput, preference = 'dual') {
         year: 'numeric',
     });
 
-    if (preference === 'ec') {
+    if (activePref === 'ec') {
         return ec.formattedAm;
     }
 
-    if (preference === 'gc') {
-        return gcFormatted;
-    }
-
-    // Default 'dual'
-    return `${gcFormatted} (${ec.formattedAm})`;
+    // Default 'gc' (Gregorian)
+    return gcFormatted;
 }
 
 /**
- * Preference storage helper
+ * Preference storage helper (Strictly 'gc' or 'ec')
  */
 export function getCalendarPreference() {
-    if (typeof window === 'undefined') return 'dual';
-    return localStorage.getItem('natanem_calendar_preference') || 'dual';
+    if (typeof window === 'undefined') return 'gc';
+    const stored = localStorage.getItem('natanem_calendar_preference');
+    if (stored === 'ec') return 'ec';
+    return 'gc';
 }
 
 export function setCalendarPreference(preference) {
     if (typeof window === 'undefined') return;
-    localStorage.setItem('natanem_calendar_preference', preference);
-    window.dispatchEvent(new CustomEvent('calendar-preference-changed', { detail: preference }));
+    const cleanPref = preference === 'ec' ? 'ec' : 'gc';
+    localStorage.setItem('natanem_calendar_preference', cleanPref);
+    window.dispatchEvent(new CustomEvent('calendar-preference-changed', { detail: cleanPref }));
+}
+
+/**
+ * Reactive React Hook for components needing calendar state & formatting
+ */
+export function useCalendar() {
+    const [preference, setPreferenceState] = useState(getCalendarPreference());
+
+    useEffect(() => {
+        const handlePrefChange = (e) => {
+            setPreferenceState(e.detail === 'ec' ? 'ec' : 'gc');
+        };
+        window.addEventListener('calendar-preference-changed', handlePrefChange);
+        return () => {
+            window.removeEventListener('calendar-preference-changed', handlePrefChange);
+        };
+    }, []);
+
+    const formatDate = (date) => formatCalendarDate(date, preference);
+    const toggle = () => setCalendarPreference(preference === 'ec' ? 'gc' : 'ec');
+
+    return {
+        preference,
+        isEthiopian: preference === 'ec',
+        isGregorian: preference === 'gc',
+        formatDate,
+        toggle,
+        setPreference: setCalendarPreference,
+    };
 }

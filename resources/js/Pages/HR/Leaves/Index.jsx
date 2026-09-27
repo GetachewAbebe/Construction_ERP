@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import CalendarDate from '@/Components/CalendarDate';
 import {
     CalendarDays,
     PlusCircle,
@@ -206,8 +207,8 @@ export default function Index({
                                                     </div>
                                                 </td>
                                                 <td className="py-3 px-4">
-                                                    <div className="font-semibold text-slate-800 dark:text-slate-200">
-                                                        {req.start_date ? new Date(req.start_date).toLocaleDateString() : '—'} &rarr; {req.end_date ? new Date(req.end_date).toLocaleDateString() : '—'}
+                                                    <div className="font-semibold text-slate-800 dark:text-slate-200 font-mono text-xs">
+                                                        <CalendarDate date={req.start_date} /> &rarr; <CalendarDate date={req.end_date} />
                                                     </div>
                                                 </td>
                                                 <td className="py-3 px-4 text-slate-600 dark:text-slate-300 max-w-xs truncate">
@@ -225,7 +226,7 @@ export default function Index({
                                                     </span>
                                                 </td>
                                                 <td className="py-3 px-4 text-slate-500 font-mono text-[11px]">
-                                                    {req.created_at ? new Date(req.created_at).toLocaleDateString() : '—'}
+                                                    <CalendarDate date={req.created_at} />
                                                 </td>
                                                 <td className="py-3 px-4 text-right">
                                                     <div className="flex items-center justify-end gap-1.5">

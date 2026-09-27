@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import AttendanceSubNav from '@/Components/HR/AttendanceSubNav';
+import CalendarDate from '@/Components/CalendarDate';
 import {
     Calendar,
     FileSpreadsheet,
@@ -14,6 +16,7 @@ import {
     AlertCircle,
     Loader2,
     ShieldAlert,
+    Building2,
 } from 'lucide-react';
 
 const DAYS_OF_WEEK = [
@@ -168,117 +171,104 @@ export default function WeeklySheet({
             )}
 
             <div className="space-y-6">
-                {/* Header */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200 dark:border-slate-800">
-                    <div>
-                        <div className="flex items-center gap-2">
-                            <Link
-                                href="/hr/attendance"
-                                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
-                            >
-                                <ArrowLeft className="w-4 h-4" />
-                            </Link>
-                            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-                                Weekly Workforce Presence
-                            </h1>
+                {/* Header & Sub-Navigation */}
+                <div className="flex flex-col gap-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <div className="flex items-center gap-2 text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider mb-1">
+                                <span>Staff Compensation & Attendance</span>
+                                <span>•</span>
+                                <span>Weekly Shift Matrix</span>
+                            </div>
+                            <div className="flex items-center gap-3">
+                                <Link
+                                    href="/hr/attendance"
+                                    className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                                    title="Back to Attendance Ledger"
+                                >
+                                    <ArrowLeft className="w-5 h-5" />
+                                </Link>
+                                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                                    Weekly Workforce Presence
+                                </h1>
+                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                                    <FileSpreadsheet className="w-3.5 h-3.5" />
+                                    <span>Mon – Sat Active Matrix</span>
+                                </span>
+                            </div>
+                            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 ml-9">
+                                Interactive multi-day roster tracking morning entry check-ins and afternoon exit sign-outs.
+                            </p>
                         </div>
-                        <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5 ml-7">
-                            Monday through Saturday attendance grid with shift check-ins and check-outs.
-                        </p>
                     </div>
 
-                    {/* Quick Access Nav Tabs */}
-                    <div className="flex flex-wrap items-center gap-2">
-                        <Link
-                            href="/hr/attendance/daily-sheet"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
-                        >
-                            <Calendar className="w-3.5 h-3.5" />
-                            <span>Daily Sheet</span>
-                        </Link>
-                        <Link
-                            href="/hr/attendance/weekly-sheet"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-blue-600 bg-blue-50 dark:bg-blue-900/30 text-xs font-semibold text-blue-700 dark:text-blue-300"
-                        >
-                            <FileSpreadsheet className="w-3.5 h-3.5" />
-                            <span>Weekly Batch</span>
-                        </Link>
-                        <Link
-                            href="/hr/attendance/monthly-summary"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
-                        >
-                            <BarChart3 className="w-3.5 h-3.5" />
-                            <span>Monthly Audit</span>
-                        </Link>
-                        <Link
-                            href="/hr/attendance/weekly-salary"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
-                        >
-                            <DollarSign className="w-3.5 h-3.5" />
-                            <span>Salary Credits</span>
-                        </Link>
-                    </div>
+                    {/* Universal Module Navigation */}
+                    <AttendanceSubNav active="weekly-sheet" />
                 </div>
 
                 {/* Filter / Week Navigation Bar */}
-                <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
-                    <div className="flex items-center gap-2 w-full md:w-auto">
-                        <button
-                            type="button"
-                            onClick={() => navigateWeek(-7)}
-                            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition"
-                            title="Previous week"
-                        >
-                            <ChevronLeft className="w-4 h-4" />
-                        </button>
-
-                        <div className="flex items-center gap-2">
-                            <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                                Week of {weekDays[0].display} — {weekDays[5].display}
-                            </span>
-                            <input
-                                type="date"
-                                value={selectedDate}
-                                onChange={(e) => handleDateChange(e.target.value)}
-                                className="px-2.5 py-1 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:ring-2 focus:ring-blue-500"
-                            />
+                <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+                    <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
+                        <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200/80 dark:border-slate-700/80">
+                            <button
+                                type="button"
+                                onClick={() => navigateWeek(-7)}
+                                className="p-1.5 rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition shadow-xs"
+                                title="Previous week"
+                            >
+                                <ChevronLeft className="w-4 h-4" />
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => handleDateChange(todayStr)}
+                                className="px-2.5 py-1 text-xs font-bold rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition"
+                            >
+                                Today
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => navigateWeek(7)}
+                                className="p-1.5 rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition shadow-xs"
+                                title="Next week"
+                            >
+                                <ChevronRight className="w-4 h-4" />
+                            </button>
                         </div>
 
-                        <button
-                            type="button"
-                            onClick={() => navigateWeek(7)}
-                            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition"
-                            title="Next week"
-                        >
-                            <ChevronRight className="w-4 h-4" />
-                        </button>
+                        <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-800/60 px-3 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-700/80 text-xs">
+                            <span className="font-semibold text-slate-500 dark:text-slate-400">Week Span:</span>
+                            <span className="font-bold text-slate-900 dark:text-white inline-flex items-center gap-1">
+                                <CalendarDate date={weekDays[0].dateStr} />
+                                <span className="text-slate-400">—</span>
+                                <CalendarDate date={weekDays[5].dateStr} />
+                            </span>
+                        </div>
 
-                        <button
-                            type="button"
-                            onClick={() => handleDateChange(todayStr)}
-                            className="ml-2 px-3 py-1.5 text-xs font-semibold rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 hover:bg-blue-100 transition"
-                        >
-                            Current Week
-                        </button>
+                        <input
+                            type="date"
+                            value={selectedDate}
+                            onChange={(e) => handleDateChange(e.target.value)}
+                            className="px-3 py-1.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:ring-2 focus:ring-blue-500 shadow-xs"
+                        />
                     </div>
 
-                    <div className="relative w-full md:w-72">
-                        <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <div className="relative w-full md:w-80">
+                        <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                         <input
                             type="text"
-                            placeholder="Filter employee or department..."
+                            placeholder="Search employee or department..."
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            className="w-full pl-10 pr-3.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
                         />
                     </div>
                 </div>
 
                 {/* Info Alert */}
-                <div className="flex items-center gap-2.5 p-3.5 rounded-xl border border-blue-200 dark:border-blue-900/40 bg-blue-50/50 dark:bg-blue-950/20 text-xs sm:text-sm text-blue-900 dark:text-blue-300">
+                <div className="flex items-center gap-3 p-4 rounded-2xl border border-blue-200/80 dark:border-blue-900/40 bg-blue-50/60 dark:bg-blue-950/20 text-xs text-blue-950 dark:text-blue-200">
                     <ShieldAlert className="w-4 h-4 shrink-0 text-blue-600 dark:text-blue-400" />
                     <span>
-                        <strong>Weekly Matrix Overview:</strong> The highlighted column represents today's active session. Live check-in/out buttons are operational for today; prior days reflect archived records.
+                        <strong>Live Session Sync:</strong> The blue column indicates today's session. You can record live IN/OUT clock events directly for today's session; historical days are archived for payroll audits.
                     </span>
                 </div>
 
@@ -301,7 +291,9 @@ export default function WeeklySheet({
                                             }`}
                                         >
                                             <div>{day.name}</div>
-                                            <div className="text-[10px] font-medium opacity-70">{day.display}</div>
+                                            <div className="text-[10px] font-medium opacity-70 font-mono">
+                                                <CalendarDate date={day.dateStr} />
+                                            </div>
                                         </th>
                                     ))}
                                 </tr>
@@ -320,12 +312,20 @@ export default function WeeklySheet({
                                         return (
                                             <tr key={emp.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
                                                 {/* Sticky Employee column */}
-                                                <td className="py-3 px-4 sticky left-0 bg-white dark:bg-slate-900 z-10">
-                                                    <div className="font-semibold text-slate-900 dark:text-white">
-                                                        {emp.first_name} {emp.last_name}
-                                                    </div>
-                                                    <div className="text-[11px] text-slate-400">
-                                                        {emp.department || 'General'}
+                                                <td className="py-3 px-4 sticky left-0 bg-white dark:bg-slate-900 z-10 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.05)] dark:shadow-[2px_0_5px_-2px_rgba(0,0,0,0.3)]">
+                                                    <div className="flex items-center gap-3">
+                                                        <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white text-xs font-bold shadow-xs shrink-0">
+                                                            {emp.first_name ? emp.first_name[0] : ''}
+                                                            {emp.last_name ? emp.last_name[0] : ''}
+                                                        </div>
+                                                        <div className="min-w-0">
+                                                            <div className="font-semibold text-slate-900 dark:text-white truncate">
+                                                                {emp.first_name} {emp.last_name}
+                                                            </div>
+                                                            <div className="text-[11px] text-slate-400 dark:text-slate-500 truncate">
+                                                                {emp.department || 'General'}
+                                                            </div>
+                                                        </div>
                                                     </div>
                                                 </td>
 

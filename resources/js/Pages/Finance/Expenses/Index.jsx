@@ -15,6 +15,7 @@ import {
     FileSpreadsheet,
     Paperclip,
 } from 'lucide-react';
+import CalendarDate from '@/Components/CalendarDate';
 
 export default function Index({ expenses, q = '' }) {
     const [search, setSearch] = useState(q);
@@ -138,7 +139,7 @@ export default function Index({ expenses, q = '' }) {
                                                 </div>
                                             </td>
                                             <td className="py-3 px-4 font-mono text-slate-600 dark:text-slate-300 text-[11px]">
-                                                {exp.expense_date ? new Date(exp.expense_date).toLocaleDateString() : '—'}
+                                                {exp.expense_date ? <CalendarDate date={exp.expense_date} /> : '—'}
                                             </td>
                                             <td className="py-3 px-4">
                                                 <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 font-semibold text-slate-700 dark:text-slate-300 text-[11px]">

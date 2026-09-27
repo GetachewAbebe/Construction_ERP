@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import CalendarDate from '@/Components/CalendarDate';
 import {
     Trash2,
     RotateCcw,
@@ -167,7 +168,7 @@ export default function Index({ trashedItems = [] }) {
                                                     </div>
                                                 </td>
                                                 <td className="py-3 px-4 text-xs text-slate-500 font-mono">
-                                                    {formatDate(item.deleted_at)}
+                                                    <CalendarDate date={item.deleted_at} />
                                                 </td>
                                                 <td className="py-3 px-4 text-right">
                                                     <button

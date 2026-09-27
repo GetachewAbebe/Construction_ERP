@@ -1,5 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import CalendarDate from '@/Components/CalendarDate';
 import { Activity, Clock, User, Shield, ArrowLeft } from 'lucide-react';
 
 export default function Index({ logs }) {
@@ -42,7 +43,7 @@ export default function Index({ logs }) {
                                     logList.map((log) => (
                                         <tr key={log.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
                                             <td className="py-3 px-4 font-mono text-slate-500 text-[11px]">
-                                                {log.created_at ? new Date(log.created_at).toLocaleString() : '—'}
+                                                <CalendarDate date={log.created_at} />
                                             </td>
                                             <td className="py-3 px-4">
                                                 <div className="font-bold text-slate-900 dark:text-white">

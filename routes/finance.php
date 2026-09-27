@@ -15,11 +15,11 @@ Route::middleware([
     'role:Administrator,Admin,Financial Manager,FinancialManager',
     'prevent-back-history',
 ])->group(function () {
-    Route::redirect('/finance', '/finance/dashboard');
+    Route::get('/finance', [App\Http\Controllers\DashboardController::class, 'finance'])->name('finance.dashboard');
+    Route::redirect('/finance/dashboard', '/finance');
 
     // Finance Management
     Route::prefix('finance')->name('finance.')->group(function () {
-        Route::get('/dashboard', [App\Http\Controllers\DashboardController::class, 'finance'])->name('dashboard');
         Route::get('/notifications', [App\Http\Controllers\NotificationController::class, 'index'])->name('notifications');
 
         // Professional Identity Management

@@ -34,8 +34,15 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Gate::define('manage-attendance', function ($user) {
+            $columnRole = strtolower(trim((string) ($user->role ?? '')));
             return $user->hasRole('HumanResourceManager') ||
-                   $user->hasRole('Human Resource Manager');
+                   $user->hasRole('Human Resource Manager') ||
+                   $user->hasRole('FinancialManager') ||
+                   $user->hasRole('Financial Manager') ||
+                   str_contains($columnRole, 'hr') ||
+                   str_contains($columnRole, 'human') ||
+                   str_contains($columnRole, 'finance') ||
+                   str_contains($columnRole, 'financial');
         });
 
         \Illuminate\Support\Facades\Event::listen(

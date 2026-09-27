@@ -1,5 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import CalendarDate from '@/Components/CalendarDate';
 import { ArrowLeft, Clock, User, Shield, Activity, Globe } from 'lucide-react';
 
 export default function Show({ log }) {
@@ -21,7 +22,7 @@ export default function Show({ log }) {
                                 Audit Log Record #{log.id}
                             </h1>
                             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-                                Recorded at {log.created_at ? new Date(log.created_at).toLocaleString() : '—'}
+                                Recorded at <CalendarDate date={log.created_at} />
                             </p>
                         </div>
                     </div>

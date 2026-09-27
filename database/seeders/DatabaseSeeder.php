@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
             RolesAndAdminSeeder::class,
             ComprehensiveSeeder::class,
             EquipmentAndReportsSeeder::class,
+            FinanceAndLaborSeeder::class,
         ]);
     }
 }

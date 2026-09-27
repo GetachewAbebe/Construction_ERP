@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import CalendarDate from '@/Components/CalendarDate';
 import {
     FileSpreadsheet,
     PlusCircle,
@@ -160,7 +161,7 @@ export default function Index({ reports, projects = [], filters = {} }) {
                                                     {rep.project ? rep.project.name : 'Unassigned Site'}
                                                 </div>
                                                 <div className="text-[11px] text-slate-400 font-mono">
-                                                    {rep.report_date ? new Date(rep.report_date).toLocaleDateString() : '—'}
+                                                    <CalendarDate date={rep.report_date} />
                                                 </div>
                                             </td>
                                             <td className="py-3 px-4 text-slate-700 dark:text-slate-300">

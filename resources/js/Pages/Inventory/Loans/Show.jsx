@@ -1,5 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import CalendarDate from '@/Components/CalendarDate';
 import {
     ArrowLeft,
     Printer,
@@ -136,7 +137,7 @@ export default function Show({ loan }) {
                                 #{passId}
                             </div>
                             <div className="text-[10px] font-mono text-slate-600 dark:text-slate-300 print:text-black mt-0.5">
-                                Issue Date: <span className="font-bold">{issueDate}</span>
+                                Issue Date: <span className="font-bold"><CalendarDate date={loan.requested_at || loan.created_at} /></span>
                             </div>
 
                             {/* Barcode Visual Simulation */}
@@ -251,10 +252,10 @@ export default function Show({ loan }) {
                                     Scheduled Return Timeline (የመመለሻ ቀን)
                                 </span>
                                 <div className="font-mono font-bold text-slate-900 dark:text-white print:text-black mt-0.5">
-                                    {returnDate}
+                                    {loan.due_date || loan.expected_return_date ? <CalendarDate date={loan.due_date || loan.expected_return_date} /> : 'Indefinite / Project Duration'}
                                 </div>
                                 <div className="text-[10px] text-slate-500 print:text-slate-600 mt-0.5">
-                                    Current Status: <span className="font-semibold">{returnedAt}</span>
+                                    Current Status: <span className="font-semibold">{loan.returned_at ? <CalendarDate date={loan.returned_at} /> : 'Pending Return (In Field)'}</span>
                                 </div>
                             </div>
 

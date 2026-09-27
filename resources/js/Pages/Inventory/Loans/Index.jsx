@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import CalendarDate from '@/Components/CalendarDate';
 import {
     Repeat,
     Plus,
@@ -146,8 +147,8 @@ export default function Index({ loans, q = '', status = '' }) {
                                                     Quantity: {loan.quantity} {loan.item?.unit_of_measurement || 'pcs'}
                                                 </div>
                                             </td>
-                                            <td className="py-3 px-4 font-mono text-slate-600 dark:text-slate-300">
-                                                {loan.expected_return_date ? new Date(loan.expected_return_date).toLocaleDateString() : 'Indefinite'}
+                                            <td className="py-3 px-4 font-mono text-xs text-slate-600 dark:text-slate-300">
+                                                {loan.expected_return_date ? <CalendarDate date={loan.expected_return_date} /> : 'Indefinite'}
                                             </td>
                                             <td className="py-3 px-4">
                                                 <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold capitalize ${

@@ -57,6 +57,47 @@ class AttendanceController extends Controller
         $today = Carbon::today();
         $todayStats = $this->attendanceService->getDailyStats($today);
 
+        // 7-Day Trend Data for Embedded Analytics Chart
+        $startDate = Carbon::today()->subDays(6);
+        $recentAttendances = Attendance::whereBetween('date', [$startDate->toDateString(), $today->toDateString()])->get();
+
+        $chartLabels = [];
+        $onTimeData = [];
+        $lateData = [];
+        $attendanceDailyTotals = [];
+
+        for ($i = 6; $i >= 0; $i--) {
+            $dateObj = Carbon::today()->subDays($i);
+            $dateStr = $dateObj->toDateString();
+            $dayRecords = $recentAttendances->filter(function ($a) use ($dateStr) {
+                $aDate = $a->date instanceof Carbon ? $a->date->toDateString() : substr((string) $a->date, 0, 10);
+                return $aDate === $dateStr;
+            });
+
+            $onTime = $dayRecords->filter(fn ($a) => $a->morning_status === 'present' || $a->status === 'present')->count();
+            $late = $dayRecords->filter(fn ($a) => $a->morning_status === 'late' || $a->status === 'late')->count();
+
+            $chartLabels[] = $dateObj->format('D');
+            $onTimeData[] = $onTime;
+            $lateData[] = $late;
+            $attendanceDailyTotals[] = [
+                'day' => $dateObj->format('D'),
+                'date' => $dateObj->format('M j'),
+                'onTime' => $onTime,
+                'late' => $late,
+                'total' => $onTime + $late,
+            ];
+        }
+
+        // Department distribution
+        $departmentStats = Employee::select('department', DB::raw('count(*) as count'))
+            ->groupBy('department')
+            ->get()
+            ->map(fn ($d) => [
+                'category' => $d->department ?: 'General Operations',
+                'total' => (int) $d->count,
+            ]);
+
         // Current user's open attendance for quick check-out
         $myOpenAttendance = null;
         if (Auth::check() && Auth::user()->employee_id) {
@@ -71,6 +112,11 @@ class AttendanceController extends Controller
             'employees' => $employees,
             'todayStats' => $todayStats,
             'myOpenAttendance' => $myOpenAttendance,
+            'chartLabels' => $chartLabels,
+            'onTimeData' => $onTimeData,
+            'lateData' => $lateData,
+            'attendanceDailyTotals' => $attendanceDailyTotals,
+            'departmentStats' => $departmentStats,
             'filters' => $request->only(['date_from', 'date_to', 'employee_filter', 'status']),
         ]);
     }

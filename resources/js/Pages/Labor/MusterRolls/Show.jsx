@@ -18,6 +18,7 @@ import {
     AlertCircle,
     X,
 } from 'lucide-react';
+import CalendarDate from '@/Components/CalendarDate';
 
 export default function Show({ musterRoll }) {
     const [isPayoutModalOpen, setIsPayoutModalOpen] = useState(false);
@@ -95,9 +96,11 @@ export default function Show({ musterRoll }) {
                                 </h1>
                                 {getStatusBadge(musterRoll.status)}
                             </div>
-                            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-                                {musterRoll.project?.name} • {new Date(musterRoll.date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
-                            </p>
+                            <div className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1.5">
+                                <span>{musterRoll.project?.name}</span>
+                                <span>•</span>
+                                <CalendarDate date={musterRoll.date} />
+                            </div>
                         </div>
                     </div>
 
@@ -199,7 +202,7 @@ export default function Show({ musterRoll }) {
                             )}
                         </div>
                         <span className="text-[11px] text-slate-500">
-                            {musterRoll.paid_at ? new Date(musterRoll.paid_at).toLocaleDateString() : 'Awaiting payout'}
+                            {musterRoll.paid_at ? <CalendarDate date={musterRoll.paid_at} /> : 'Awaiting payout'}
                         </span>
                     </div>
                 </div>

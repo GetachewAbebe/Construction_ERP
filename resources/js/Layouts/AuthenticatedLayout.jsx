@@ -133,7 +133,7 @@ export default function AuthenticatedLayout({ title, header, children }) {
     const dashboardUrl = (() => {
         if (isHr) return '/hr';
         if (isInventory) return '/inventory';
-        if (isFinance) return '/finance/dashboard';
+        if (isFinance) return '/finance';
         return '/admin';
     })();
 
@@ -236,38 +236,33 @@ export default function AuthenticatedLayout({ title, header, children }) {
             return [
                 {
                     label: 'Dashboard',
-                    href: '/finance/dashboard',
+                    href: '/finance',
                     active: Boolean(currentUrl === '/finance' || currentUrl.startsWith('/finance/dashboard')),
                 },
                 {
-                    label: 'Projects & Budgets',
+                    label: 'Projects & Billing',
                     href: '/finance/projects',
-                    active: Boolean(currentUrl.startsWith('/finance/projects')),
+                    active: Boolean(
+                        currentUrl.startsWith('/finance/projects') ||
+                        currentUrl.startsWith('/finance/client-certificates') ||
+                        currentUrl.startsWith('/contracts')
+                    ),
                 },
                 {
-                    label: 'Client IPC (Billing)',
-                    href: '/finance/client-certificates',
-                    active: Boolean(currentUrl.startsWith('/finance/client-certificates')),
-                },
-                {
-                    label: 'Expense Vouchers',
+                    label: 'Expenses & Vouchers',
                     href: '/finance/expenses',
-                    active: Boolean(currentUrl.startsWith('/finance/expenses')),
+                    active: Boolean(
+                        currentUrl.startsWith('/finance/expenses') ||
+                        currentUrl.startsWith('/admin/requests/finance')
+                    ),
                 },
                 {
-                    label: 'Trade Contracts',
-                    href: '/contracts/subcontractors',
-                    active: Boolean(currentUrl.startsWith('/contracts')),
-                },
-                {
-                    label: 'Site Muster Rolls',
+                    label: 'Payroll & Labor',
                     href: '/labor/muster-rolls',
-                    active: Boolean(currentUrl.startsWith('/labor/muster-rolls')),
-                },
-                {
-                    label: 'Site Daily Logs',
-                    href: '/projects/daily-reports',
-                    active: Boolean(currentUrl.startsWith('/projects/daily-reports')),
+                    active: Boolean(
+                        currentUrl.startsWith('/labor') ||
+                        currentUrl.startsWith('/hr/attendance')
+                    ),
                 },
             ];
         }
@@ -424,10 +419,10 @@ export default function AuthenticatedLayout({ title, header, children }) {
                     color: 'text-amber-400',
                 },
                 {
-                    label: 'Daily Construction Report',
-                    href: '/projects/daily-reports',
-                    icon: FileText,
-                    color: 'text-emerald-400',
+                    label: 'Staff Monthly Payroll',
+                    href: '/hr/attendance/monthly-summary',
+                    icon: Users,
+                    color: 'text-teal-400',
                 },
                 {
                     label: 'Trade Contracts & IPCs',
@@ -706,7 +701,11 @@ export default function AuthenticatedLayout({ title, header, children }) {
                                 {item.label}
                             </Link>
                         ))}
-                        <div className="pt-2 mt-2 border-t border-slate-800 space-y-1">
+                        <div className="pt-2 mt-2 border-t border-slate-800 space-y-2">
+                            <div className="flex items-center justify-between px-1 py-1">
+                                <span className="text-xs font-semibold text-slate-400">Calendar:</span>
+                                <CalendarToggle />
+                            </div>
                             <Link
                                 href={profileUrl}
                                 onClick={() => setMobileOpen(false)}

@@ -16,6 +16,7 @@ import {
     PiggyBank,
     TrendingUp,
 } from 'lucide-react';
+import CalendarDate from '@/Components/CalendarDate';
 
 export default function Index({
     certificates,
@@ -225,8 +226,12 @@ export default function Index({
                                                 <div className="font-semibold">{ipc.project?.name}</div>
                                                 <div className="text-[10px] text-slate-400">{ipc.client_name}</div>
                                             </td>
-                                            <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300 font-medium">
-                                                {ipc.period_start ? new Date(ipc.period_start).toLocaleDateString() : ''} - {ipc.period_end ? new Date(ipc.period_end).toLocaleDateString() : ''}
+                                            <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300 font-medium text-xs">
+                                                <div className="flex items-center gap-1">
+                                                    {ipc.period_start && <CalendarDate date={ipc.period_start} />}
+                                                    <span>–</span>
+                                                    {ipc.period_end && <CalendarDate date={ipc.period_end} />}
+                                                </div>
                                             </td>
                                             <td className="py-3.5 px-4 text-right font-semibold text-slate-800 dark:text-slate-200">
                                                 {Number(ipc.current_gross_amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}

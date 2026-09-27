@@ -15,6 +15,7 @@ import {
     ExternalLink,
     Download,
 } from 'lucide-react';
+import CalendarDate from '@/Components/CalendarDate';
 
 export default function Show({ expense }) {
     const handlePrint = () => {
@@ -78,7 +79,7 @@ export default function Show({ expense }) {
                                 #{voucherId}
                             </div>
                             <div className="text-[11px] text-slate-400 font-mono mt-0.5">
-                                {expense.expense_date ? new Date(expense.expense_date).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) : '—'}
+                                {expense.expense_date ? <CalendarDate date={expense.expense_date} /> : '—'}
                             </div>
                         </div>
                     </div>

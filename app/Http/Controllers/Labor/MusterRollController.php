@@ -26,9 +26,9 @@ class MusterRollController extends Controller
         $query = MusterRoll::query()
             ->with([
                 'project:id,name',
-                'supervisor:id,name',
-                'approvedBy:id,name',
-                'paidBy:id,name',
+                'supervisor:id,first_name,middle_name,last_name,email',
+                'approvedBy:id,first_name,middle_name,last_name,email',
+                'paidBy:id,first_name,middle_name,last_name,email',
                 'expense:id,reference_no,amount',
             ]);
 
@@ -83,7 +83,10 @@ class MusterRollController extends Controller
         $selectedProjectId = $request->input('project_id') ? (int) $request->input('project_id') : null;
 
         $projects = Project::select('id', 'name', 'location')->orderBy('name')->get();
-        $supervisors = User::select('id', 'name')->orderBy('name')->get();
+        $supervisors = User::all()->map(fn ($u) => [
+            'id' => $u->id,
+            'name' => $u->name ?: trim("{$u->first_name} {$u->last_name}"),
+        ])->sortBy('name')->values();
 
         $activeWorkers = CasualLaborer::query()
             ->where('is_active', true)
@@ -185,9 +188,9 @@ class MusterRollController extends Controller
     {
         $musterRoll->load([
             'project:id,name,location,budget',
-            'supervisor:id,name',
-            'approvedBy:id,name',
-            'paidBy:id,name',
+            'supervisor:id,first_name,middle_name,last_name,email',
+            'approvedBy:id,first_name,middle_name,last_name,email',
+            'paidBy:id,first_name,middle_name,last_name,email',
             'expense:id,reference_no,amount,category,status',
             'items.casualLaborer',
         ]);

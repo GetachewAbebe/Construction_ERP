@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import CalendarDate from '@/Components/CalendarDate';
 import {
     ShoppingCart,
     Plus,
@@ -235,8 +236,8 @@ export default function Index({
                                                 <div className="font-semibold">{po.project ? po.project.name : 'Central Warehouse'}</div>
                                                 <div className="text-[10px] text-slate-400">{po.delivery_site}</div>
                                             </td>
-                                            <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300 font-medium">
-                                                {po.order_date ? new Date(po.order_date).toLocaleDateString() : 'N/A'}
+                                            <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300 font-medium font-mono text-xs">
+                                                <CalendarDate date={po.order_date} />
                                             </td>
                                             <td className="py-3.5 px-4 text-right font-black text-slate-900 dark:text-white">
                                                 {Number(po.total_amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}

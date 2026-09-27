@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Head, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import CalendarDate from '@/Components/CalendarDate';
 import {
     CalendarCheck,
     Clock,
@@ -252,8 +253,8 @@ export default function LeaveApprovals({ pending = { data: [] }, approved = { da
                                                         </div>
                                                     </td>
 
-                                                    <td className="px-6 py-4 text-slate-500 whitespace-nowrap">
-                                                        {leave.created_at ? new Date(leave.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—'}
+                                                    <td className="px-6 py-4 text-slate-500 whitespace-nowrap font-mono text-xs">
+                                                        <CalendarDate date={leave.created_at} />
                                                     </td>
 
                                                     <td className="px-6 py-4 text-right whitespace-nowrap">
@@ -370,8 +371,8 @@ export default function LeaveApprovals({ pending = { data: [] }, approved = { da
                                                         <div className="font-semibold text-slate-800 dark:text-slate-200 text-xs">
                                                             {record.approver?.name || 'Administrator'}
                                                         </div>
-                                                        <div className="text-[10px] text-slate-400 mt-0.5">
-                                                            {record.approved_at ? new Date(record.approved_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Approved'}
+                                                        <div className="text-[10px] text-slate-400 mt-0.5 font-mono">
+                                                            {record.approved_at ? <CalendarDate date={record.approved_at} /> : 'Approved'}
                                                         </div>
                                                     </td>
                                                 </tr>

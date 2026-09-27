@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import DonutBreakdownChart from '@/Components/Dashboard/DonutBreakdownChart';
+import CalendarDate from '@/Components/CalendarDate';
 import {
     Package,
     AlertTriangle,
@@ -514,7 +515,7 @@ export default function InventoryDashboard({
                                                 <span>·</span>
                                                 <span>{loan.employee?.department_rel?.name || 'Operations'}</span>
                                                 <span>·</span>
-                                                <span>Due: {loan.due_date ? new Date(loan.due_date).toLocaleDateString() : 'Open'}</span>
+                                                <span>Due: {loan.due_date ? <CalendarDate date={loan.due_date} /> : 'Open'}</span>
                                             </div>
                                         </div>
                                     </div>

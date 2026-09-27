@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import CalendarDate from '@/Components/CalendarDate';
 import {
     FileInput,
     ArrowLeft,
@@ -34,7 +35,7 @@ export default function Show({ note }) {
                             </span>
                         </div>
                         <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-                            Received on {note.received_date ? new Date(note.received_date).toLocaleDateString() : 'N/A'} by <strong>{note.receiver?.name || 'Storekeeper'}</strong>
+                            Received on <CalendarDate date={note.received_date} /> by <strong>{note.receiver?.name || 'Storekeeper'}</strong>
                         </p>
                     </div>
 

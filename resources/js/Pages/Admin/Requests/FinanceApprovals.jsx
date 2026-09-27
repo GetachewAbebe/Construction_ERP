@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Head, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import CalendarDate from '@/Components/CalendarDate';
 import {
     Banknote,
     Clock,
@@ -271,8 +272,8 @@ export default function FinanceApprovals({ pendingExpenses = { data: [] }, histo
                                                         </div>
                                                     </td>
 
-                                                    <td className="px-6 py-4 whitespace-nowrap text-slate-500">
-                                                        {expense.expense_date ? new Date(expense.expense_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—'}
+                                                    <td className="px-6 py-4 whitespace-nowrap text-slate-500 font-mono text-xs">
+                                                        <CalendarDate date={expense.expense_date} />
                                                     </td>
 
                                                     <td className="px-6 py-4 text-right whitespace-nowrap">
@@ -403,8 +404,8 @@ export default function FinanceApprovals({ pendingExpenses = { data: [] }, histo
                                                         </span>
                                                     </td>
 
-                                                    <td className="px-6 py-4 text-right whitespace-nowrap text-slate-400">
-                                                        {record.updated_at ? new Date(record.updated_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—'}
+                                                    <td className="px-6 py-4 text-right whitespace-nowrap text-slate-400 font-mono text-xs">
+                                                        <CalendarDate date={record.updated_at} />
                                                     </td>
                                                 </tr>
                                             );

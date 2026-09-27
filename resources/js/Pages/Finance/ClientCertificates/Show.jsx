@@ -15,6 +15,7 @@ import {
     Plus,
     X,
 } from 'lucide-react';
+import CalendarDate from '@/Components/CalendarDate';
 
 export default function Show({ certificate }) {
     const [paymentModalOpen, setPaymentModalOpen] = useState(false);
@@ -75,9 +76,16 @@ export default function Show({ certificate }) {
                             </h1>
                             {getStatusBadge(certificate.status)}
                         </div>
-                        <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-                            {certificate.project?.name} • IPC #{certificate.ipc_sequence} • Period: {certificate.period_start ? new Date(certificate.period_start).toLocaleDateString() : ''} - {certificate.period_end ? new Date(certificate.period_end).toLocaleDateString() : ''}
-                        </p>
+                        <div className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 flex flex-wrap items-center gap-1.5">
+                            <span>{certificate.project?.name}</span>
+                            <span>•</span>
+                            <span>IPC #{certificate.ipc_sequence}</span>
+                            <span>•</span>
+                            <span>Period:</span>
+                            {certificate.period_start && <CalendarDate date={certificate.period_start} />}
+                            <span>–</span>
+                            {certificate.period_end && <CalendarDate date={certificate.period_end} />}
+                        </div>
                     </div>
 
                     <div className="flex items-center gap-2">
@@ -233,8 +241,14 @@ export default function Show({ certificate }) {
                                 <div key={rcp.id} className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs">
                                     <div>
                                         <div className="font-bold text-emerald-600">{rcp.receipt_no}</div>
-                                        <div className="text-[11px] text-slate-500 mt-0.5">
-                                            {rcp.payment_method} • {rcp.bank_name || 'Bank'} • Ref: <strong>{rcp.transaction_reference || 'N/A'}</strong> • {new Date(rcp.payment_date).toLocaleDateString()}
+                                        <div className="text-[11px] text-slate-500 mt-0.5 flex flex-wrap items-center gap-1.5">
+                                            <span>{rcp.payment_method}</span>
+                                            <span>•</span>
+                                            <span>{rcp.bank_name || 'Bank'}</span>
+                                            <span>•</span>
+                                            <span>Ref: <strong>{rcp.transaction_reference || 'N/A'}</strong></span>
+                                            <span>•</span>
+                                            <CalendarDate date={rcp.payment_date} />
                                         </div>
                                     </div>
                                     <div className="text-right">

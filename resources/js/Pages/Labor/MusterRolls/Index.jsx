@@ -17,6 +17,7 @@ import {
     Users,
     Receipt,
 } from 'lucide-react';
+import CalendarDate from '@/Components/CalendarDate';
 
 export default function Index({
     musterRolls,
@@ -268,7 +269,7 @@ export default function Index({
                                             <td className="py-3 px-4 text-slate-700 dark:text-slate-300 font-medium">
                                                 <span className="flex items-center gap-1.5">
                                                     <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                                                    {new Date(roll.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                                                    <CalendarDate date={roll.date} />
                                                 </span>
                                             </td>
                                             <td className="py-3 px-4 font-medium text-slate-900 dark:text-white">

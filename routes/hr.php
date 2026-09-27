@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Route;
  */
 Route::middleware([
     'auth',
-    'role:Administrator,Admin,Human Resource Manager,HumanResourceManager',
+    'role:Administrator,Admin,Human Resource Manager,HumanResourceManager,Financial Manager,FinancialManager',
     'prevent-back-history',
 ])->group(function () {
     Route::get('/hr', [DashboardController::class, 'hr'])->name('hr.dashboard');

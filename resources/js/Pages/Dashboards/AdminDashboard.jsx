@@ -24,6 +24,7 @@ import {
     Activity,
     ExternalLink,
 } from 'lucide-react';
+import CalendarDate from '@/Components/CalendarDate';
 
 export default function AdminDashboard({
     pendingLoanCount = 0,
@@ -92,7 +93,7 @@ export default function AdminDashboard({
                                     Live Enterprise Command &amp; C-Suite Operations
                                 </span>
                                 <span className="text-xs text-slate-300 hidden sm:inline">
-                                    {new Date().toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}
+                                    <CalendarDate date={new Date()} />
                                 </span>
                             </div>
                             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
@@ -467,7 +468,7 @@ export default function AdminDashboard({
                                                     {loan.employee?.user?.name || loan.employee?.name || 'Staff Member'}
                                                 </td>
                                                 <td className="py-3 px-4 text-slate-400">
-                                                    {loan.created_at ? new Date(loan.created_at).toLocaleDateString() : 'Recent'}
+                                                    {loan.created_at ? <CalendarDate date={loan.created_at} /> : 'Recent'}
                                                 </td>
                                                 <td className="py-3 px-4">
                                                     <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
@@ -520,8 +521,12 @@ export default function AdminDashboard({
                                                 <td className="py-3 px-4 font-semibold text-slate-800 dark:text-slate-200">
                                                     {leave.employee?.user?.name || leave.employee?.first_name || `Leave #${leave.id}`}
                                                 </td>
-                                                <td className="py-3 px-4 text-slate-500">
-                                                    {leave.start_date ? new Date(leave.start_date).toLocaleDateString() : 'N/A'} - {leave.end_date ? new Date(leave.end_date).toLocaleDateString() : 'N/A'}
+                                                <td className="py-3 px-4 text-slate-500 font-mono text-xs">
+                                                    <div className="flex items-center gap-1">
+                                                        {leave.start_date && <CalendarDate date={leave.start_date} />}
+                                                        <span>–</span>
+                                                        {leave.end_date && <CalendarDate date={leave.end_date} />}
+                                                    </div>
                                                 </td>
                                                 <td className="py-3 px-4 text-slate-500">
                                                     {leave.leave_type || 'Annual Leave'}

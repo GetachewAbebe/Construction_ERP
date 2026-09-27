@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import CalendarDate from '@/Components/CalendarDate';
 import {
     Package,
     Plus,
@@ -222,7 +223,7 @@ export default function Index({
                                                     </div>
                                                 </td>
                                                 <td className="py-3 px-4 text-slate-500 font-mono text-[11px]">
-                                                    {item.in_date ? new Date(item.in_date).toLocaleDateString() : '—'}
+                                                    <CalendarDate date={item.in_date} />
                                                 </td>
                                                 <td className="py-3 px-4 text-right">
                                                     <div className="flex items-center justify-end gap-1.5">

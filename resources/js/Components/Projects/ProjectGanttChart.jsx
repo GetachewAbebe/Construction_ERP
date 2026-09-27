@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef } from 'react';
+import CalendarDate from '@/Components/CalendarDate';
 import {
     Calendar,
     Clock,
@@ -140,7 +141,7 @@ export default function ProjectGanttChart({
                             Interactive Gantt Schedule Timeline
                         </h3>
                         <p className="text-[11px] text-slate-400">
-                            Span: {timelineStart.toLocaleDateString()} – {timelineEnd.toLocaleDateString()} ({totalDays} calendar days)
+                            Span: <CalendarDate date={timelineStart} /> – <CalendarDate date={timelineEnd} /> ({totalDays} calendar days)
                         </p>
                     </div>
                 </div>

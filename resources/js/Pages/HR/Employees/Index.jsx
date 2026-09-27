@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import CalendarDate from '@/Components/CalendarDate';
 import {
     Users,
     UserPlus,
@@ -155,7 +156,7 @@ export default function Index({ employees, q = '', status = '' }) {
                                                 </span>
                                             </td>
                                             <td className="py-3 px-4 text-slate-500 font-mono text-[11px]">
-                                                {emp.hire_date ? new Date(emp.hire_date).toLocaleDateString() : '—'}
+                                                <CalendarDate date={emp.hire_date} />
                                             </td>
                                             <td className="py-3 px-4 text-right">
                                                 <div className="flex items-center justify-end gap-1.5">

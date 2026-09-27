@@ -8,12 +8,17 @@ use App\Enums\ExpenseStatus;
 use App\Enums\LeaveStatus;
 use App\Enums\LoanStatus;
 use App\Models\Attendance;
+use App\Models\ClientPaymentCertificate;
+use App\Models\ClientPaymentReceipt;
 use App\Models\Employee;
 use App\Models\Expense;
 use App\Models\InventoryItem;
 use App\Models\InventoryLoan;
 use App\Models\LeaveRequest;
+use App\Models\MusterRoll;
 use App\Models\Project;
+use App\Models\Subcontractor;
+use App\Models\SubcontractorCertificate;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -425,7 +430,7 @@ class DashboardController extends Controller
         $remainingBudget = max(0, $totalBudget - $totalExpenses);
         $usagePercentage = $totalBudget > 0 ? min(100, round(($totalExpenses / $totalBudget) * 100, 1)) : 0;
 
-        // Pending expenses queue
+        // 1. Pending expenses queue
         $pendingExpenses = Expense::with(['project', 'user'])
             ->where('status', ExpenseStatus::Pending->value)
             ->latest('id')
@@ -434,14 +439,58 @@ class DashboardController extends Controller
         $pendingExpenseCount = Expense::where('status', ExpenseStatus::Pending->value)->count();
         $pendingExpenseAmount = (float) Expense::where('status', ExpenseStatus::Pending->value)->sum('amount');
 
-        // Recent Approved Transactions with vouchers
+        // 2. Recent Approved Transactions with vouchers
         $recentTransactions = Expense::with(['project', 'user'])
             ->whereIn('status', [ExpenseStatus::Approved->value, 'approved', 'Approved'])
             ->latest('expense_date')
             ->take(6)
             ->get();
 
-        // Expense Categories Breakdown
+        // 3. Client Billing (IPC) Metrics
+        $totalCertifiedRevenue = (float) ClientPaymentCertificate::whereIn('status', ['certified', 'partially_paid', 'paid'])
+            ->sum('total_certified_amount');
+        $totalClientCollected = (float) ClientPaymentCertificate::sum('amount_paid');
+        $outstandingReceivables = (float) ClientPaymentCertificate::whereIn('status', ['submitted', 'certified', 'partially_paid'])
+            ->sum('balance_due');
+        $totalRetentionHeld = (float) ClientPaymentCertificate::sum('retention_deduction');
+        $pendingIpcCount = ClientPaymentCertificate::whereIn('status', ['submitted', 'certified', 'partially_paid'])->count();
+        $recentCertificates = ClientPaymentCertificate::with('project')
+            ->latest('id')
+            ->take(5)
+            ->get();
+
+        // 4. Subcontractor Commitments & Certificates
+        $totalSubcontractorGross = (float) SubcontractorCertificate::sum('gross_amount');
+        $totalSubcontractorPaid = (float) SubcontractorCertificate::where('status', 'paid')->sum('net_payable');
+        $totalSubcontractorRetention = (float) SubcontractorCertificate::sum('retention_amount');
+        $pendingSubcontractorCount = SubcontractorCertificate::whereIn('status', ['submitted', 'approved'])->count();
+        $pendingSubcontractorAmount = (float) SubcontractorCertificate::whereIn('status', ['submitted', 'approved'])->sum('net_payable');
+        $recentSubcontractorCertificates = SubcontractorCertificate::with(['subcontractor', 'project'])
+            ->latest('id')
+            ->take(5)
+            ->get();
+
+        // 5. Workforce Payroll & Site Casual Labor Metrics
+        $activeEmployeesCount = Employee::where('status', 'Active')->count();
+        $permanentStaffMonthlyPayroll = (float) Employee::where('status', 'Active')->sum('salary');
+        $totalCasualLaborPaid = (float) MusterRoll::whereIn('status', [MusterRoll::STATUS_APPROVED, MusterRoll::STATUS_PAID])
+            ->sum('total_net_amount');
+        $pendingMusterRollPayout = (float) MusterRoll::where('status', MusterRoll::STATUS_APPROVED)
+            ->sum('total_net_amount');
+        $pendingMusterRollCount = MusterRoll::whereIn('status', [MusterRoll::STATUS_DRAFT, MusterRoll::STATUS_SUBMITTED])->count();
+        $totalWorkforceBurn = $permanentStaffMonthlyPayroll + $totalCasualLaborPaid;
+        $recentMusterRolls = MusterRoll::with('project')
+            ->latest('date')
+            ->take(5)
+            ->get();
+
+        // 6. Net Treasury Liquidity Position
+        $totalCashInflows = $totalClientCollected;
+        $totalCashOutflows = $totalExpenses + $totalCasualLaborPaid + $totalSubcontractorPaid;
+        $netCashPosition = $totalCashInflows - $totalCashOutflows;
+        $netRetentionSurplus = $totalRetentionHeld - $totalSubcontractorRetention;
+
+        // 7. Expense Categories Breakdown
         $expenseCategories = DB::table('expenses')
             ->whereIn('status', [ExpenseStatus::Approved->value, 'approved', 'Approved'])
             ->whereNull('deleted_at')
@@ -455,7 +504,7 @@ class DashboardController extends Controller
                 'total_formatted' => number_format((float) $c->total, 2),
             ]);
 
-        // Trailing 6-month monthly cash outflow
+        // 8. Trailing 6-month monthly cash flow (Dual Inflows & Outflows)
         $monthlyCashFlow = [];
         $monthlyBaseline = $totalBudget > 0 ? round($totalBudget / 12, 2) : 500000;
         for ($i = 5; $i >= 0; $i--) {
@@ -466,22 +515,51 @@ class DashboardController extends Controller
                 ->whereNull('deleted_at')
                 ->sum('amount');
 
+            $monthInflow = (float) ClientPaymentReceipt::whereYear('payment_date', $monthDate->year)
+                ->whereMonth('payment_date', $monthDate->month)
+                ->sum('amount');
+
             $monthlyCashFlow[] = [
                 'month' => $monthDate->format('M'),
                 'actual' => round($monthSpent, 2),
+                'inflow' => round($monthInflow, 2),
                 'baseline' => $monthlyBaseline,
             ];
         }
 
-        // Projects with actual allocated vs spent
-        $projectsParams = Project::with(['expenses' => function ($q) {
-            $q->whereIn('status', [ExpenseStatus::Approved->value, 'approved', 'Approved']);
-        }])->orderByDesc('budget')->take(8)->get();
+        // 9. Projects with actual allocated vs spent + certified revenue + subcontractor + margins
+        $projectsParams = Project::with([
+            'expenses' => function ($q) {
+                $q->whereIn('status', [ExpenseStatus::Approved->value, 'approved', 'Approved']);
+            },
+            'clientCertificates',
+            'musterRolls' => function ($q) {
+                $q->whereIn('status', [MusterRoll::STATUS_APPROVED, MusterRoll::STATUS_PAID]);
+            },
+        ])->orderByDesc('budget')->take(10)->get();
 
         $projectBreakdown = $projectsParams->map(function ($p) {
             $spent = (float) $p->expenses->sum('amount');
             $budget = (float) ($p->budget ?? 0);
             $usagePct = $budget > 0 ? min(100, round(($spent / $budget) * 100, 1)) : 0;
+
+            $certifiedRevenue = (float) $p->clientCertificates
+                ->whereIn('status', ['certified', 'partially_paid', 'paid'])
+                ->sum('total_certified_amount');
+            $collectedRevenue = (float) $p->clientCertificates->sum('amount_paid');
+            $receivables = (float) $p->clientCertificates
+                ->whereIn('status', ['submitted', 'certified', 'partially_paid'])
+                ->sum('balance_due');
+            $casualLaborSpent = (float) $p->musterRolls->sum('total_net_amount');
+
+            $subcontractorSpent = (float) SubcontractorCertificate::where('project_id', $p->id)
+                ->whereIn('status', ['approved', 'paid'])
+                ->sum('net_payable');
+
+            $totalCommittedCost = $spent + $casualLaborSpent + $subcontractorSpent;
+            $revenueBase = $certifiedRevenue > 0 ? $certifiedRevenue : $budget;
+            $grossProfit = $revenueBase - $totalCommittedCost;
+            $marginPct = $revenueBase > 0 ? round(($grossProfit / $revenueBase) * 100, 1) : 0;
 
             return [
                 'id' => $p->id,
@@ -490,13 +568,21 @@ class DashboardController extends Controller
                 'status' => $p->status ?: 'active',
                 'budget' => $budget,
                 'spent' => $spent,
-                'remaining' => max(0, $budget - $spent),
+                'casual_labor' => $casualLaborSpent,
+                'subcontractor_cost' => $subcontractorSpent,
+                'total_committed_cost' => $totalCommittedCost,
+                'remaining' => max(0, $budget - $totalCommittedCost),
                 'usage_pct' => $usagePct,
+                'certified_revenue' => $certifiedRevenue,
+                'collected_revenue' => $collectedRevenue,
+                'receivables' => $receivables,
+                'gross_profit' => $grossProfit,
+                'margin_pct' => $marginPct,
                 'status_label' => $usagePct > 90 ? 'Critical' : ($usagePct > 75 ? 'Caution' : 'On Track'),
             ];
         });
 
-        // 30-Day Outflow run rate
+        // 10. 30-Day Outflow run rate
         $last30DaysSpend = (float) Expense::whereIn('status', [ExpenseStatus::Approved->value, 'approved', 'Approved'])
             ->where('expense_date', '>=', now()->subDays(30))
             ->whereNull('deleted_at')
@@ -520,7 +606,38 @@ class DashboardController extends Controller
             'portfolioLabels' => $projectBreakdown->pluck('name')->toArray(),
             'portfolioBudgets' => $projectBreakdown->pluck('budget')->toArray(),
             'portfolioExpenses' => $projectBreakdown->pluck('spent')->toArray(),
-            'recentProjects' => Project::latest()->take(3)->get(),
+            'recentProjects' => Project::latest()->take(5)->get(),
+
+            // Net Treasury Liquidity
+            'totalCashInflows' => $totalCashInflows,
+            'totalCashOutflows' => $totalCashOutflows,
+            'netCashPosition' => $netCashPosition,
+            'netRetentionSurplus' => $netRetentionSurplus,
+
+            // Client Billing (IPC) Metrics
+            'totalCertifiedRevenue' => $totalCertifiedRevenue,
+            'totalClientCollected' => $totalClientCollected,
+            'outstandingReceivables' => $outstandingReceivables,
+            'totalRetentionHeld' => $totalRetentionHeld,
+            'pendingIpcCount' => $pendingIpcCount,
+            'recentCertificates' => $recentCertificates,
+
+            // Subcontractor Commitments & Retentions
+            'totalSubcontractorGross' => $totalSubcontractorGross,
+            'totalSubcontractorPaid' => $totalSubcontractorPaid,
+            'totalSubcontractorRetention' => $totalSubcontractorRetention,
+            'pendingSubcontractorCount' => $pendingSubcontractorCount,
+            'pendingSubcontractorAmount' => $pendingSubcontractorAmount,
+            'recentSubcontractorCertificates' => $recentSubcontractorCertificates,
+
+            // Workforce Payroll & Casual Labor Metrics
+            'permanentStaffMonthlyPayroll' => $permanentStaffMonthlyPayroll,
+            'activeEmployeesCount' => $activeEmployeesCount,
+            'totalCasualLaborPaid' => $totalCasualLaborPaid,
+            'pendingMusterRollPayout' => $pendingMusterRollPayout,
+            'pendingMusterRollCount' => $pendingMusterRollCount,
+            'totalWorkforceBurn' => $totalWorkforceBurn,
+            'recentMusterRolls' => $recentMusterRolls,
         ]);
     }
 }

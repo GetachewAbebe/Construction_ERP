@@ -67,7 +67,7 @@ export default function Show({ user = {}, status }) {
     const dashboardUrl = (() => {
         if (isHr) return '/hr';
         if (isInventory) return '/inventory';
-        if (isFinance) return '/finance/dashboard';
+        if (isFinance) return '/finance';
         return '/admin';
     })();
 

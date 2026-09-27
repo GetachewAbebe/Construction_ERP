@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware([
     'auth',
     // ✅ allow all management roles into the /admin area
-    'role:Administrator,Admin,Human Resource Manager,Inventory Manager,Financial Manager',
+    'role:Administrator,Admin,Human Resource Manager,Inventory Manager,Financial Manager,HumanResourceManager,InventoryManager,FinancialManager',
     'prevent-back-history',
 ])->group(function () {
 

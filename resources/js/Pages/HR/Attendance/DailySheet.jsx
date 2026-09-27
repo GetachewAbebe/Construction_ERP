@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import AttendanceSubNav from '@/Components/HR/AttendanceSubNav';
+import CalendarDate from '@/Components/CalendarDate';
 import {
     Calendar,
     Clock,
@@ -14,6 +16,8 @@ import {
     AlertCircle,
     Loader2,
     ShieldAlert,
+    Users,
+    Sparkles,
 } from 'lucide-react';
 
 export default function DailySheet({
@@ -119,6 +123,20 @@ export default function DailySheet({
         return timeVal;
     };
 
+    const totalCount = employees.length;
+    const morningCount = employees.filter(e => {
+        const a = attendances[e.id];
+        return a && ['present', 'late'].includes(a.morning_status);
+    }).length;
+    const afternoonCount = employees.filter(e => {
+        const a = attendances[e.id];
+        return a && a.afternoon_status === 'present';
+    }).length;
+    const fullCreditCount = employees.filter(e => {
+        const a = attendances[e.id];
+        return a && Number(a.total_credit) >= 1.0;
+    }).length;
+
     return (
         <AuthenticatedLayout title={`Daily Sheet • ${selectedDate}`} header="Human Resources">
             <Head title={`Daily Attendance Sheet (${selectedDate})`} />
@@ -136,98 +154,160 @@ export default function DailySheet({
             )}
 
             <div className="space-y-6">
-                {/* Navigation Bar */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200 dark:border-slate-800">
-                    <div>
-                        <div className="flex items-center gap-2">
-                            <Link
-                                href="/hr/attendance"
-                                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
-                            >
-                                <ArrowLeft className="w-4 h-4" />
-                            </Link>
-                            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-                                Daily Attendance Roster
-                            </h1>
+                {/* Header & Sub-Navigation */}
+                <div className="flex flex-col gap-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <div className="flex items-center gap-2 text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider mb-1">
+                                <span>Staff Compensation & Attendance</span>
+                                <span>•</span>
+                                <span>Daily Verification Sheet</span>
+                            </div>
+                            <div className="flex items-center gap-3">
+                                <Link
+                                    href="/hr/attendance"
+                                    className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                                    title="Back to Attendance Ledger"
+                                >
+                                    <ArrowLeft className="w-5 h-5" />
+                                </Link>
+                                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                                    Daily Attendance Roster
+                                </h1>
+                                <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${
+                                    isToday
+                                        ? 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800'
+                                        : 'bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800'
+                                }`}>
+                                    <Clock className="w-3.5 h-3.5" />
+                                    <span>{isToday ? 'Live Real-Time Verification' : 'Archived Historical Session'}</span>
+                                </span>
+                            </div>
+                            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 ml-9">
+                                Morning clock-ins, afternoon sign-outs, and single-day credit validation.
+                            </p>
                         </div>
-                        <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5 ml-7">
-                            Live morning check-ins and afternoon check-outs for staff presence.
-                        </p>
                     </div>
 
-                    {/* Quick Access Nav Tabs */}
-                    <div className="flex flex-wrap items-center gap-2">
-                        <Link
-                            href="/hr/attendance/daily-sheet"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-blue-600 bg-blue-50 dark:bg-blue-900/30 text-xs font-semibold text-blue-700 dark:text-blue-300"
-                        >
-                            <Calendar className="w-3.5 h-3.5" />
-                            <span>Daily Sheet</span>
-                        </Link>
-                        <Link
-                            href="/hr/attendance/weekly-sheet"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
-                        >
-                            <FileSpreadsheet className="w-3.5 h-3.5" />
-                            <span>Weekly Batch</span>
-                        </Link>
-                        <Link
-                            href="/hr/attendance/monthly-summary"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
-                        >
-                            <BarChart3 className="w-3.5 h-3.5" />
-                            <span>Monthly Audit</span>
-                        </Link>
-                        <Link
-                            href="/hr/attendance/weekly-salary"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
-                        >
-                            <DollarSign className="w-3.5 h-3.5" />
-                            <span>Salary Credits</span>
-                        </Link>
+                    {/* Universal Module Navigation */}
+                    <AttendanceSubNav active="daily-sheet" />
+                </div>
+
+                {/* KPI Overview Cards */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm hover:border-blue-500/40 transition">
+                        <div className="flex items-center justify-between">
+                            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                Total Workforce
+                            </span>
+                            <div className="p-2 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400">
+                                <Users className="w-4 h-4" />
+                            </div>
+                        </div>
+                        <div className="mt-2 text-2xl font-extrabold text-slate-900 dark:text-white">
+                            {totalCount}
+                        </div>
+                        <div className="mt-1 text-xs text-slate-400">
+                            Enrolled salaried personnel
+                        </div>
+                    </div>
+
+                    <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm hover:border-emerald-500/40 transition">
+                        <div className="flex items-center justify-between">
+                            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                Morning Check-Ins
+                            </span>
+                            <div className="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400">
+                                <UserCheck className="w-4 h-4" />
+                            </div>
+                        </div>
+                        <div className="mt-2 text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
+                            {morningCount}
+                        </div>
+                        <div className="mt-1 text-xs text-slate-400">
+                            Present or late arrivals
+                        </div>
+                    </div>
+
+                    <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm hover:border-indigo-500/40 transition">
+                        <div className="flex items-center justify-between">
+                            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                Evening Check-Outs
+                            </span>
+                            <div className="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400">
+                                <Clock className="w-4 h-4" />
+                            </div>
+                        </div>
+                        <div className="mt-2 text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">
+                            {afternoonCount}
+                        </div>
+                        <div className="mt-1 text-xs text-slate-400">
+                            Completed afternoon exit sign-outs
+                        </div>
+                    </div>
+
+                    <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm hover:border-amber-500/40 transition">
+                        <div className="flex items-center justify-between">
+                            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                Full-Day Credits
+                            </span>
+                            <div className="p-2 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400">
+                                <Sparkles className="w-4 h-4" />
+                            </div>
+                        </div>
+                        <div className="mt-2 text-2xl font-extrabold text-amber-600 dark:text-amber-400">
+                            {fullCreditCount}
+                        </div>
+                        <div className="mt-1 text-xs text-slate-400">
+                            1.0 full wage credit accrued
+                        </div>
                     </div>
                 </div>
 
                 {/* Filters & Date Selector Bar */}
-                <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
-                    <div className="flex items-center gap-3 w-full md:w-auto">
-                        <label className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 shrink-0">
-                            Sheet Date:
-                        </label>
+                <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+                    <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
+                        <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-800/60 px-3 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-700/80 text-xs">
+                            <span className="font-semibold text-slate-500 dark:text-slate-400">Active Date:</span>
+                            <span className="font-bold text-slate-900 dark:text-white">
+                                <CalendarDate date={selectedDate} />
+                            </span>
+                        </div>
+
                         <input
                             type="date"
                             value={selectedDate}
                             onChange={(e) => handleDateChange(e.target.value)}
-                            className="px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                            className="px-3 py-1.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none shadow-xs"
                         />
                         {!isToday && (
                             <button
                                 type="button"
                                 onClick={() => handleDateChange(new Date().toISOString().split('T')[0])}
-                                className="px-3 py-2 text-xs font-semibold rounded-xl bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 hover:bg-blue-200 transition"
+                                className="px-3 py-1.5 text-xs font-semibold rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 hover:bg-blue-100 transition"
                             >
                                 Jump to Today
                             </button>
                         )}
                     </div>
 
-                    <div className="relative w-full md:w-72">
-                        <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <div className="relative w-full md:w-80">
+                        <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                         <input
                             type="text"
-                            placeholder="Filter employee or department..."
+                            placeholder="Search employee or department..."
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            className="w-full pl-10 pr-3.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
                         />
                     </div>
                 </div>
 
                 {!isToday && (
-                    <div className="flex items-center gap-2.5 p-3.5 rounded-xl border border-amber-200 dark:border-amber-900/50 bg-amber-50 dark:bg-amber-950/20 text-xs sm:text-sm text-amber-800 dark:text-amber-300">
+                    <div className="flex items-center gap-3 p-4 rounded-2xl border border-amber-200/80 dark:border-amber-900/50 bg-amber-50/60 dark:bg-amber-950/20 text-xs text-amber-900 dark:text-amber-300">
                         <ShieldAlert className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400" />
                         <span>
-                            <strong>Historical Read-Only View:</strong> Active check-in & check-out actions are disabled for past or future dates. Select today's date to perform real-time verification.
+                            <strong>Historical Read-Only View:</strong> Active live check-in & check-out toggles are restricted to the current date. Please switch to today's date to perform live clocking.
                         </span>
                     </div>
                 )}
@@ -276,14 +356,15 @@ export default function DailySheet({
                                                 {/* Employee details */}
                                                 <td className="py-3 px-4">
                                                     <div className="flex items-center gap-3">
-                                                        <div className="h-9 w-9 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 font-bold flex items-center justify-center text-xs shrink-0">
+                                                        <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-bold flex items-center justify-center text-xs shrink-0 shadow-xs">
                                                             {emp.first_name ? emp.first_name.charAt(0).toUpperCase() : 'E'}
+                                                            {emp.last_name ? emp.last_name.charAt(0).toUpperCase() : ''}
                                                         </div>
-                                                        <div>
-                                                            <div className="font-semibold text-slate-900 dark:text-white text-sm">
+                                                        <div className="min-w-0">
+                                                            <div className="font-semibold text-slate-900 dark:text-white text-sm truncate">
                                                                 {emp.first_name} {emp.last_name}
                                                             </div>
-                                                            <div className="text-xs text-slate-400">
+                                                            <div className="text-xs text-slate-400 dark:text-slate-500 truncate">
                                                                 {emp.department || 'General'} • ID #{emp.id}
                                                             </div>
                                                         </div>

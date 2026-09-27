@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import CalendarDate from '@/Components/CalendarDate';
 import {
     ClipboardList,
     ArrowLeft,
@@ -72,7 +73,7 @@ export default function Show({ requisition }) {
                             {getStatusBadge(requisition.status)}
                         </div>
                         <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-                            Submitted on {new Date(requisition.created_at).toLocaleDateString()} by <strong>{requisition.requester?.name || 'Staff'}</strong>
+                            Submitted on <CalendarDate date={requisition.created_at} /> by <strong>{requisition.requester?.name || 'Staff'}</strong>
                         </p>
                     </div>
 
@@ -144,7 +145,7 @@ export default function Show({ requisition }) {
                     <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
                         <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Required Date</div>
                         <div className="text-sm font-bold text-slate-800 dark:text-slate-100 mt-1">
-                            {requisition.required_date ? new Date(requisition.required_date).toLocaleDateString() : 'N/A'}
+                            <CalendarDate date={requisition.required_date} />
                         </div>
                     </div>
 

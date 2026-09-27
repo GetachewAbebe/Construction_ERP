@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import CalendarDate from '@/Components/CalendarDate';
 import {
     ShoppingCart,
     ArrowLeft,
@@ -55,7 +56,7 @@ export default function Show({ order }) {
                             {getStatusBadge(order.status)}
                         </div>
                         <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-                            Issued to <strong>{order.vendor?.name}</strong> on {order.order_date ? new Date(order.order_date).toLocaleDateString() : 'N/A'}
+                            Issued to <strong>{order.vendor?.name}</strong> on <CalendarDate date={order.order_date} />
                         </p>
                     </div>
 
@@ -143,7 +144,7 @@ export default function Show({ order }) {
                             {order.payment_terms || 'Standard Terms'}
                         </div>
                         <div className="text-[11px] text-slate-500">
-                            Due: {order.delivery_due_date ? new Date(order.delivery_due_date).toLocaleDateString() : 'N/A'}
+                            Due: <CalendarDate date={order.delivery_due_date} />
                         </div>
                     </div>
 
@@ -255,7 +256,7 @@ export default function Show({ order }) {
                                             {grn.grn_no}
                                         </Link>
                                         <span className="text-slate-500 ml-2">
-                                            Received on {grn.received_date ? new Date(grn.received_date).toLocaleDateString() : 'N/A'} by {grn.receiver?.name || 'Storekeeper'}
+                                            Received on <CalendarDate date={grn.received_date} /> by {grn.receiver?.name || 'Storekeeper'}
                                         </span>
                                     </div>
                                     <div className="flex items-center gap-3">

@@ -581,7 +581,7 @@ export default function Show({ project }) {
                                                 />
                                             </div>
                                             <div className="flex items-center justify-between text-[10px] text-slate-400 mt-2">
-                                                <span>{m.due_date ? new Date(m.due_date).toLocaleDateString() : 'No deadline'}</span>
+                                                <span>{m.due_date ? <CalendarDate date={m.due_date} /> : 'No deadline'}</span>
                                                 <span>Weight: {m.weight_pct}%</span>
                                             </div>
                                         </div>
@@ -669,9 +669,10 @@ export default function Show({ project }) {
                                                         )}
                                                     </td>
                                                     <td className="py-3.5 px-4 font-mono text-[11px] text-slate-600 dark:text-slate-400">
-                                                        <div>{m.start_date ? new Date(m.start_date).toLocaleDateString() : '—'}</div>
-                                                        <div className="text-[10px] text-slate-400">
-                                                            due {m.due_date ? new Date(m.due_date).toLocaleDateString() : '—'}
+                                                        <div>{m.start_date ? <CalendarDate date={m.start_date} /> : '—'}</div>
+                                                        <div className="text-[10px] text-slate-400 flex items-center gap-1">
+                                                            <span>due</span>
+                                                            {m.due_date ? <CalendarDate date={m.due_date} /> : <span>—</span>}
                                                         </div>
                                                     </td>
                                                     <td className="py-3.5 px-4 font-mono font-bold text-slate-700 dark:text-slate-300">
@@ -814,7 +815,7 @@ export default function Show({ project }) {
                                             expenses.map((exp) => (
                                                 <tr key={exp.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
                                                     <td className="py-3 px-4 font-mono text-slate-600 dark:text-slate-400 text-[11px]">
-                                                        {exp.expense_date ? new Date(exp.expense_date).toLocaleDateString() : '—'}
+                                                        {exp.expense_date ? <CalendarDate date={exp.expense_date} /> : '—'}
                                                     </td>
                                                     <td className="py-3 px-4">
                                                         <div className="font-bold text-slate-900 dark:text-white">
@@ -873,13 +874,13 @@ export default function Show({ project }) {
                                     <div className="flex justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
                                         <span className="text-slate-500">Kickoff Date</span>
                                         <span className="font-semibold text-slate-800 dark:text-slate-200">
-                                            {project.start_date ? new Date(project.start_date).toLocaleDateString() : '—'}
+                                            {project.start_date ? <CalendarDate date={project.start_date} /> : '—'}
                                         </span>
                                     </div>
                                     <div className="flex justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
                                         <span className="text-slate-500">Target Handover</span>
                                         <span className="font-semibold text-slate-800 dark:text-slate-200">
-                                            {project.end_date ? new Date(project.end_date).toLocaleDateString() : '—'}
+                                            {project.end_date ? <CalendarDate date={project.end_date} /> : '—'}
                                         </span>
                                     </div>
                                     <div className="flex justify-between">
