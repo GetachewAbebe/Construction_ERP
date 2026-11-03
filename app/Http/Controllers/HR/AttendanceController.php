@@ -9,9 +9,13 @@ use App\Models\Attendance;
 use App\Models\Employee;
 use App\Services\AttendanceService;
 use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Inertia\Response as InertiaResponse;
 
 class AttendanceController extends Controller
 {
@@ -25,7 +29,7 @@ class AttendanceController extends Controller
     /**
      * Daily attendance listing with filters & stats.
      */
-    public function index(Request $request)
+    public function index(Request $request): InertiaResponse
     {
         $employees = Employee::orderBy('first_name')->orderBy('last_name')->get();
 
@@ -100,8 +104,9 @@ class AttendanceController extends Controller
 
         // Current user's open attendance for quick check-out
         $myOpenAttendance = null;
-        if (Auth::check() && Auth::user()->employee_id) {
-            $myOpenAttendance = Attendance::where('employee_id', Auth::user()->employee_id)
+        $user = Auth::user();
+        if ($user !== null && isset($user->employee_id) && $user->employee_id) {
+            $myOpenAttendance = Attendance::where('employee_id', $user->employee_id)
                 ->whereDate('date', $today)
                 ->whereNull('clock_out')
                 ->first();
@@ -124,7 +129,7 @@ class AttendanceController extends Controller
     /**
      * Display the daily batch attendance sheet for HR.
      */
-    public function dailySheet(Request $request)
+    public function dailySheet(Request $request): InertiaResponse
     {
         $this->authorize('manage-attendance');
 
@@ -144,7 +149,7 @@ class AttendanceController extends Controller
     /**
      * Store bulk session-based attendance.
      */
-    public function storeDailySheet(Request $request)
+    public function storeDailySheet(Request $request): RedirectResponse
     {
         $this->authorize('manage-attendance');
 
@@ -181,7 +186,7 @@ class AttendanceController extends Controller
     /**
      * Display the weekly batch attendance sheet (Monday to Saturday).
      */
-    public function weeklySheet(Request $request)
+    public function weeklySheet(Request $request): InertiaResponse
     {
         $this->authorize('manage-attendance');
 
@@ -211,7 +216,7 @@ class AttendanceController extends Controller
     /**
      * Store bulk weekly attendance.
      */
-    public function storeWeeklySheet(Request $request)
+    public function storeWeeklySheet(Request $request): RedirectResponse
     {
         $this->authorize('manage-attendance');
 
@@ -251,7 +256,7 @@ class AttendanceController extends Controller
     /**
      * AJAX Toggle for button-based attendance.
      */
-    public function toggleSession(Request $request)
+    public function toggleSession(Request $request): JsonResponse
     {
         $this->authorize('manage-attendance');
 
@@ -288,8 +293,13 @@ class AttendanceController extends Controller
                 $newStatus = Attendance::SESSION_ABSENT;
             } else {
                 if ($date->isToday()) {
-                    $tempAtt = $this->attendanceService->autoCheckIn(Employee::find($employeeId), $date);
-                    $newStatus = $tempAtt->morning_status;
+                    $foundEmployee = Employee::find($employeeId);
+                    if ($foundEmployee instanceof Employee) {
+                        $tempAtt = $this->attendanceService->autoCheckIn($foundEmployee, $date);
+                        $newStatus = $tempAtt->morning_status;
+                    } else {
+                        $newStatus = Attendance::SESSION_PRESENT;
+                    }
                 } else {
                     $newStatus = Attendance::SESSION_PRESENT;
                 }
@@ -301,10 +311,17 @@ class AttendanceController extends Controller
             } else {
                 if ($date->isToday()) {
                     if (! $att) {
-                        $att = $this->attendanceService->autoCheckIn(Employee::find($employeeId), $date);
+                        $foundEmployee = Employee::find($employeeId);
+                        if ($foundEmployee instanceof Employee) {
+                            $att = $this->attendanceService->autoCheckIn($foundEmployee, $date);
+                        }
                     }
-                    $tempAtt = $this->attendanceService->autoCheckOut($att, $date);
-                    $newStatus = $tempAtt->afternoon_status;
+                    if ($att instanceof Attendance) {
+                        $tempAtt = $this->attendanceService->autoCheckOut($att, $date);
+                        $newStatus = $tempAtt->afternoon_status;
+                    } else {
+                        $newStatus = Attendance::SESSION_PRESENT;
+                    }
                 } else {
                     $newStatus = Attendance::SESSION_PRESENT;
                 }
@@ -329,7 +346,7 @@ class AttendanceController extends Controller
     /**
      * Weekly Salary Analysis report based on attendance credits.
      */
-    public function weeklySalary(Request $request)
+    public function weeklySalary(Request $request): InertiaResponse
     {
         $this->authorize('view-payroll');
 
@@ -355,7 +372,7 @@ class AttendanceController extends Controller
     /**
      * Check-in logic with simple role-based behavior.
      */
-    public function checkIn(\App\Http\Requests\HR\CheckInRequest $request)
+    public function checkIn(\App\Http\Requests\HR\CheckInRequest $request): RedirectResponse
     {
         $data = $request->validated();
         $user = Auth::user();
@@ -363,9 +380,9 @@ class AttendanceController extends Controller
 
         // Determine target employee
         $employeeId = null;
-        if ($user->can('manage-attendance') && ! empty($data['employee_id'])) {
+        if ($user !== null && $user->can('manage-attendance') && ! empty($data['employee_id'])) {
             $employeeId = $data['employee_id'];
-        } else {
+        } elseif ($user !== null && isset($user->employee_id)) {
             $employeeId = $user->employee_id;
         }
 
@@ -379,7 +396,7 @@ class AttendanceController extends Controller
             // Record attendance via automated rule-based service
             $attendance = $this->attendanceService->autoCheckIn($employee);
 
-            return back()->with('success', "Access granted: {$employee->name} checked in successfully at ".$attendance->clock_in->format('H:i').' ('.strtoupper($attendance->morning_status).')');
+            return back()->with('success', "Access granted: {$employee->name} checked in successfully at ".$attendance->clock_in?->format('H:i').' ('.strtoupper((string) $attendance->morning_status).')');
 
         } catch (\Exception $e) {
             \Log::error('Attendance check-in failed: '.$e->getMessage());
@@ -391,14 +408,14 @@ class AttendanceController extends Controller
     /**
      * Check-out logic with basic authorization.
      */
-    public function checkOut(Request $request, $id)
+    public function checkOut(Request $request, int $id): RedirectResponse
     {
         $attendance = Attendance::with('employee')->findOrFail($id);
         $user = Auth::user();
 
         // If user is not HR/admin, they can only check out themselves
-        if ($user && ! $user->can('manage-attendance')) {
-            if ($user->employee_id !== $attendance->employee_id) {
+        if ($user !== null && ! $user->can('manage-attendance')) {
+            if (isset($user->employee_id) && $user->employee_id !== $attendance->employee_id) {
                 abort(403, 'You are not allowed to check out this employee.');
             }
         }
@@ -409,13 +426,13 @@ class AttendanceController extends Controller
 
         $this->attendanceService->autoCheckOut($attendance);
 
-        return back()->with('success', 'Checked out successfully at '.$attendance->clock_out->format('H:i').' ('.strtoupper($attendance->afternoon_status).')');
+        return back()->with('success', 'Checked out successfully at '.$attendance->clock_out?->format('H:i').' ('.strtoupper((string) $attendance->afternoon_status).')');
     }
 
     /**
      * Monthly summary page (per employee & department).
      */
-    public function monthlySummary(Request $request)
+    public function monthlySummary(Request $request): InertiaResponse
     {
         $this->authorize('view-payroll');
 
@@ -446,7 +463,7 @@ class AttendanceController extends Controller
     /**
      * CSV export for monthly summary (same filters as page).
      */
-    public function exportMonthlySummaryCsv(Request $request)
+    public function exportMonthlySummaryCsv(Request $request): Response
     {
         $this->authorize('view-payroll');
 
@@ -476,6 +493,9 @@ class AttendanceController extends Controller
 
         return response()->streamDownload(function () use ($perEmployee, $startOfMonth) {
             $handle = fopen('php://output', 'w');
+            if ($handle === false) {
+                return;
+            }
 
             // Header row
             fputcsv($handle, [
@@ -545,6 +565,9 @@ class AttendanceController extends Controller
 
         $callback = function () use ($query) {
             $handle = fopen('php://output', 'w');
+            if ($handle === false) {
+                return;
+            }
             fputs($handle, "\xEF\xBB\xBF");
 
             fputcsv($handle, [

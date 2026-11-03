@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Traits\LogsActivity;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -41,6 +43,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class Employee extends Model
 {
+    /** @use HasFactory<\Database\Factories\EmployeeFactory> */
     use HasFactory, LogsActivity, SoftDeletes;
 
     protected $fillable = [
@@ -101,7 +104,7 @@ class Employee extends Model
     /**
      * Get the employee's full name.
      */
-    public function getNameAttribute()
+    public function getNameAttribute(): string
     {
         // If the 'name' column exists and is not empty, return it.
         if (! empty($this->attributes['name'])) {
@@ -118,7 +121,7 @@ class Employee extends Model
     /**
      * Get the employee's full name (alias for name).
      */
-    public function getFullNameAttribute()
+    public function getFullNameAttribute(): string
     {
         return $this->name;
     }
@@ -126,7 +129,7 @@ class Employee extends Model
     /**
      * Get Department Name
      */
-    public function getDepartmentAttribute()
+    public function getDepartmentAttribute(): string
     {
         // If the raw attribute exists (legacy string column), use it
         if (! empty($this->attributes['department'])) {
@@ -140,7 +143,7 @@ class Employee extends Model
     /**
      * Set Department Name (resolves to department_id)
      */
-    public function setDepartmentAttribute($value)
+    public function setDepartmentAttribute(mixed $value): void
     {
         if (empty($value)) {
             $this->attributes['department_id'] = null;
@@ -155,7 +158,7 @@ class Employee extends Model
     /**
      * Get Position Title
      */
-    public function getPositionAttribute()
+    public function getPositionAttribute(): string
     {
         // If the raw attribute exists (legacy string column), use it
         if (! empty($this->attributes['position'])) {
@@ -169,7 +172,7 @@ class Employee extends Model
     /**
      * Set Position Title (resolves to position_id)
      */
-    public function setPositionAttribute($value)
+    public function setPositionAttribute(mixed $value): void
     {
         if (empty($value)) {
             $this->attributes['position_id'] = null;
@@ -183,8 +186,10 @@ class Employee extends Model
 
     /**
      * Get the attendances for the employee.
+     *
+     * @return HasMany<Attendance, $this>
      */
-    public function attendances()
+    public function attendances(): HasMany
     {
         return $this->hasMany(Attendance::class);
     }
@@ -193,7 +198,7 @@ class Employee extends Model
      * PREMIUM SOLUTION: Get profile picture URL with intelligent fallback
      * Works regardless of symlink configuration or server setup
      */
-    public function getProfilePictureUrlAttribute()
+    public function getProfilePictureUrlAttribute(): ?string
     {
         $path = trim((string) $this->profile_picture, ' /\\');
         if (! $path) {
@@ -213,7 +218,7 @@ class Employee extends Model
     /**
      * Check if employee has a profile picture
      */
-    public function hasProfilePicture()
+    public function hasProfilePicture(): bool
     {
         return ! empty($this->profile_picture) && $this->profile_picture_url !== null;
     }
