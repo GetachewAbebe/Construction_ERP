@@ -45,8 +45,9 @@ class InventoryLoanApprovalController extends Controller
                     })
                     ->update(['read_at' => now()]);
             }
-            if (auth()->check()) {
-                auth()->user()->unsetRelation('unreadNotifications');
+            $currentUser = auth()->user();
+            if ($currentUser) {
+                $currentUser->unsetRelation('unreadNotifications');
             }
         } catch (\Exception $e) {
             Log::warning('Failed to auto-clear processed loan notifications: '.$e->getMessage());
@@ -98,7 +99,7 @@ class InventoryLoanApprovalController extends Controller
 
             // Lock the item row so two loans on the same item can't both pass the
             // stock check against a stale quantity.
-            $item = $loan->item()->lockForUpdate()->first();
+            $item = \App\Models\InventoryItem::whereKey($loan->inventory_item_id)->lockForUpdate()->first();
 
             if (! $item) {
                 return back()->with('error', 'Linked item not found for this request.');
@@ -108,11 +109,13 @@ class InventoryLoanApprovalController extends Controller
                 return back()->with('error', 'Not enough stock to approve this request.');
             }
 
+            $employeeName = $loan->employee ? $loan->employee->name : 'N/A';
+
             $this->inventoryService->logLoanChange(
                 $item,
                 -$loan->quantity,
                 'loan_approved',
-                "Approved loan ID: {$loan->id} for employee: {$loan->employee->name}"
+                "Approved loan ID: {$loan->id} for employee: {$employeeName}"
             );
 
             $loan->status = LoanStatus::Approved->value;
@@ -199,8 +202,9 @@ class InventoryLoanApprovalController extends Controller
                 })
                 ->update(['read_at' => now()]);
 
-            if (auth()->check()) {
-                auth()->user()->unsetRelation('unreadNotifications');
+            $currentUser = auth()->user();
+            if ($currentUser) {
+                $currentUser->unsetRelation('unreadNotifications');
             }
         } catch (\Exception $e) {
             Log::warning('Failed to mark loan notification as read: '.$e->getMessage());

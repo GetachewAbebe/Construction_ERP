@@ -11,11 +11,11 @@ use App\Models\EmployeeOnLeave;
 use App\Models\LeaveRequest;
 use App\Models\User;
 use App\Notifications\LeaveRequestStatusNotification;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
-
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -40,8 +40,9 @@ class LeaveApprovalController extends Controller
                     })
                     ->update(['read_at' => now()]);
             }
-            if (auth()->check()) {
-                auth()->user()->unsetRelation('unreadNotifications');
+            $currentUser = auth()->user();
+            if ($currentUser) {
+                $currentUser->unsetRelation('unreadNotifications');
             }
         } catch (\Exception $e) {
             Log::warning('Failed to auto-clear processed leave notifications: '.$e->getMessage());
@@ -73,7 +74,7 @@ class LeaveApprovalController extends Controller
         ]);
     }
 
-    public function approve(LeaveRequest $leave)
+    public function approve(LeaveRequest $leave): RedirectResponse
     {
         $this->markLeaveNotificationAsRead($leave);
 
@@ -103,7 +104,7 @@ class LeaveApprovalController extends Controller
         return back()->with('success', 'Leave approved and recorded.');
     }
 
-    public function reject(LeaveRequest $leave)
+    public function reject(LeaveRequest $leave): RedirectResponse
     {
         $this->markLeaveNotificationAsRead($leave);
 
@@ -166,8 +167,9 @@ class LeaveApprovalController extends Controller
                 })
                 ->update(['read_at' => now()]);
 
-            if (auth()->check()) {
-                auth()->user()->unsetRelation('unreadNotifications');
+            $currentUser = auth()->user();
+            if ($currentUser) {
+                $currentUser->unsetRelation('unreadNotifications');
             }
         } catch (\Exception $e) {
             Log::warning('Failed to mark leave notification as read: '.$e->getMessage());

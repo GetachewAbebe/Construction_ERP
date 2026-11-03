@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Mail;
 
+use App\Models\Expense;
+use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -15,14 +17,14 @@ class NewExpenseRequestMail extends Mailable implements ShouldQueue
 {
     use Queueable, SerializesModels;
 
-    public $expense;
+    public Expense $expense;
 
-    public $user;
+    public User $user;
 
     /**
      * Create a new message instance.
      */
-    public function __construct($expense, $user)
+    public function __construct(Expense $expense, User $user)
     {
         $this->expense = $expense;
         $this->user = $user;

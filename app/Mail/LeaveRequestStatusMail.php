@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Mail;
 
+use App\Models\LeaveRequest;
+use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -15,14 +17,14 @@ class LeaveRequestStatusMail extends Mailable implements ShouldQueue
 {
     use Queueable, SerializesModels;
 
-    public $leave;
+    public LeaveRequest $leave;
 
-    public $user;
+    public User $user;
 
     /**
      * Create a new message instance.
      */
-    public function __construct($leave, $user)
+    public function __construct(LeaveRequest $leave, User $user)
     {
         $this->leave = $leave;
         $this->user = $user;

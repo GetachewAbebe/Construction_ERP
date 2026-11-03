@@ -10,12 +10,12 @@ use App\Mail\ExpenseRequestStatusMail;
 use App\Models\Expense;
 use App\Models\User;
 use App\Notifications\ExpenseStatusNotification;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
-
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -74,7 +74,7 @@ class ExpenseApprovalController extends Controller
         ]);
     }
 
-    public function approve(Expense $expense)
+    public function approve(Expense $expense): RedirectResponse
     {
         $this->markExpenseNotificationAsRead($expense);
 
@@ -94,7 +94,7 @@ class ExpenseApprovalController extends Controller
         return back()->with('status', 'Requisition authorized successfully.')->with('success', 'Requisition authorized successfully.');
     }
 
-    public function reject(Request $request, Expense $expense)
+    public function reject(Request $request, Expense $expense): RedirectResponse
     {
         $this->markExpenseNotificationAsRead($expense);
 
