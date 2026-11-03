@@ -124,7 +124,7 @@ export default function InventoryDashboard({
                 </div>
 
                 {/* 5 TOP LOGISTICS KPI METRICS */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-5 gap-3.5 sm:gap-4">
                     {/* 1. Total Items */}
                     <div className="rounded-2xl sm:rounded-3xl border border-slate-100 dark:border-slate-800/80 bg-white dark:bg-slate-900 p-5 shadow-xs flex flex-col justify-between">
                         <div className="flex items-start justify-between gap-2">

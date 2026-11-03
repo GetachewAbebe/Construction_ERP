@@ -32,7 +32,7 @@ export default function CalendarToggle({ className = '' }) {
             <button
                 type="button"
                 onClick={() => setCalendarPreference('gc')}
-                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold transition-all cursor-pointer shrink-0 ${
+                className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold transition-all cursor-pointer shrink-0 ${
                     preference === 'gc'
                         ? 'bg-blue-600 text-white shadow-sm'
                         : 'text-slate-400 hover:text-slate-200 hover:bg-white/5'
@@ -40,23 +40,23 @@ export default function CalendarToggle({ className = '' }) {
                 title="Switch to Gregorian Calendar"
             >
                 <CalendarIcon className="w-3 h-3 shrink-0" />
-                <span className="hidden xl:inline">Gregorian</span>
-                <span className="xl:hidden">GC</span>
+                <span className="hidden lg:inline">Gregorian</span>
+                <span className="lg:hidden">GC</span>
             </button>
 
             {/* 2. Ethiopian Calendar Option */}
             <button
                 type="button"
                 onClick={() => setCalendarPreference('ec')}
-                className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold transition-all cursor-pointer shrink-0 ${
+                className={`flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold transition-all cursor-pointer shrink-0 ${
                     preference === 'ec'
                         ? 'bg-emerald-600 text-white shadow-sm'
                         : 'text-slate-400 hover:text-slate-200 hover:bg-white/5'
                 }`}
                 title="Switch to Ethiopian Calendar (ዓ.ም)"
             >
-                <span className="hidden xl:inline">Ethiopian (ዓ.ም)</span>
-                <span className="xl:hidden">EC (ዓ.ም)</span>
+                <span className="hidden lg:inline">Ethiopian (ዓ.ም)</span>
+                <span className="lg:hidden">EC</span>
             </button>
         </div>
     );

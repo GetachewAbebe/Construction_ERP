@@ -14,30 +14,30 @@ export default function MetricCard({
     const formattedTrend = `${trendPositive ? '+' : '-'}${String(trend).replace(/^[+-]/, '')}`;
 
     return (
-        <div className="group relative rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800/80 p-5 sm:p-6 shadow-sm hover:shadow-md transition-all duration-300 h-full flex flex-col justify-between">
+        <div className="group relative rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800/80 p-4 sm:p-5 xl:p-6 shadow-sm hover:shadow-md transition-all duration-300 h-full flex flex-col justify-between min-w-0">
             {/* Top Bar: Title & Link */}
-            <div className="flex items-center justify-between gap-2">
-                <span className="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-400">
+            <div className="flex items-center justify-between gap-2 min-w-0">
+                <span className="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-400 truncate">
                     {title}
                 </span>
                 {href ? (
                     <Link
                         href={href}
-                        className="w-7 h-7 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                        className="w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
                         title="View details"
                     >
-                        <ArrowUpRight className="w-4 h-4" />
+                        <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     </Link>
                 ) : (
-                    <span className="w-7 h-7 rounded-full flex items-center justify-center text-slate-300 dark:text-slate-700">
-                        <ArrowUpRight className="w-4 h-4" />
+                    <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center text-slate-300 dark:text-slate-700 shrink-0">
+                        <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     </span>
                 )}
             </div>
 
             {/* Middle: Value & Visualizer */}
-            <div className="my-3 flex items-end justify-between gap-3">
-                <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white truncate">
+            <div className="my-2.5 sm:my-3 flex items-end justify-between gap-2 sm:gap-3 min-w-0">
+                <div className="text-xl sm:text-2xl 2xl:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white truncate">
                     {value}
                 </div>
 

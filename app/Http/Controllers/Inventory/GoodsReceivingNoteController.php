@@ -160,12 +160,12 @@ class GoodsReceivingNoteController extends Controller
                 if ($qtyAccepted > 0) {
                     $invItem = null;
                     if (!empty($itemData['inventory_item_id'])) {
-                        $invItem = InventoryItem::find($itemData['inventory_item_id']);
+                        $invItem = InventoryItem::where('id', $itemData['inventory_item_id'])->lockForUpdate()->first();
                     }
 
                     // If not directly linked by ID, attempt matching by item_name
                     if (!$invItem) {
-                        $invItem = InventoryItem::where(DB::raw('LOWER(name)'), mb_strtolower(trim($itemData['item_name'])))->first();
+                        $invItem = InventoryItem::where(DB::raw('LOWER(name)'), mb_strtolower(trim($itemData['item_name'])))->lockForUpdate()->first();
                     }
 
                     if ($invItem) {

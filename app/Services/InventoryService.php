@@ -16,20 +16,26 @@ class InventoryService
      */
     public function adjustQuantity(InventoryItem $item, int $newQuantity, string $reason, ?string $remarks = null): void
     {
-        $previousQuantity = $item->quantity;
-        $changeAmount = $newQuantity - $previousQuantity;
-
-        if ($changeAmount === 0) {
-            $item->update(['quantity' => $newQuantity]); // Still update in case other fields changed
-
-            return;
+        if ($newQuantity < 0) {
+            throw new \InvalidArgumentException('Quantity cannot be negative.');
         }
 
-        DB::transaction(function () use ($item, $newQuantity, $previousQuantity, $changeAmount, $reason, $remarks) {
-            $item->update(['quantity' => $newQuantity]);
+        DB::transaction(function () use ($item, $newQuantity, $reason, $remarks) {
+            /** @var InventoryItem $lockedItem */
+            $lockedItem = InventoryItem::where('id', $item->id)->lockForUpdate()->firstOrFail();
+            $previousQuantity = $lockedItem->quantity;
+            $changeAmount = $newQuantity - $previousQuantity;
+
+            if ($changeAmount === 0) {
+                $lockedItem->update(['quantity' => $newQuantity]);
+
+                return;
+            }
+
+            $lockedItem->update(['quantity' => $newQuantity]);
 
             InventoryLog::create([
-                'inventory_item_id' => $item->id,
+                'inventory_item_id' => $lockedItem->id,
                 'user_id' => Auth::id(),
                 'change_amount' => $changeAmount,
                 'previous_quantity' => $previousQuantity,
@@ -38,7 +44,7 @@ class InventoryService
                 'remarks' => $remarks,
             ]);
 
-            $this->checkLowStock($item);
+            $this->checkLowStock($lockedItem);
         });
     }
 
@@ -47,14 +53,20 @@ class InventoryService
      */
     public function logLoanChange(InventoryItem $item, int $amount, string $reason, ?string $remarks = null): void
     {
-        $previousQuantity = $item->quantity;
-        $newQuantity = $previousQuantity + $amount; // $amount should be negative for deductions
+        DB::transaction(function () use ($item, $amount, $reason, $remarks) {
+            /** @var InventoryItem $lockedItem */
+            $lockedItem = InventoryItem::where('id', $item->id)->lockForUpdate()->firstOrFail();
+            $previousQuantity = $lockedItem->quantity;
+            $newQuantity = $previousQuantity + $amount; // $amount should be negative for deductions
 
-        DB::transaction(function () use ($item, $newQuantity, $previousQuantity, $amount, $reason, $remarks) {
-            $item->update(['quantity' => $newQuantity]);
+            if ($newQuantity < 0) {
+                throw new \InvalidArgumentException("Cannot reduce stock below zero for {$lockedItem->name}. Available: {$previousQuantity}, requested change: {$amount}");
+            }
+
+            $lockedItem->update(['quantity' => $newQuantity]);
 
             InventoryLog::create([
-                'inventory_item_id' => $item->id,
+                'inventory_item_id' => $lockedItem->id,
                 'user_id' => Auth::id(),
                 'change_amount' => $amount,
                 'previous_quantity' => $previousQuantity,
@@ -63,7 +75,7 @@ class InventoryService
                 'remarks' => $remarks,
             ]);
 
-            $this->checkLowStock($item);
+            $this->checkLowStock($lockedItem);
         });
     }
 

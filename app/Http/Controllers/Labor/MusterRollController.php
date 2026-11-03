@@ -238,13 +238,24 @@ class MusterRollController extends Controller
 
     public function approve(Request $request, MusterRoll $musterRoll): RedirectResponse
     {
-        if ($musterRoll->status === MusterRoll::STATUS_PAID) {
+        $approvedRoll = DB::transaction(function () use ($musterRoll) {
+            /** @var MusterRoll $lockedRoll */
+            $lockedRoll = MusterRoll::where('id', $musterRoll->id)->lockForUpdate()->firstOrFail();
+
+            if ($lockedRoll->status === MusterRoll::STATUS_PAID) {
+                return null;
+            }
+
+            $lockedRoll->approve(Auth::user());
+
+            return $lockedRoll;
+        });
+
+        if (! $approvedRoll) {
             return redirect()->back()->with('error', 'Cannot alter an already paid muster roll.');
         }
 
-        $musterRoll->approve(Auth::user());
-
-        return redirect()->back()->with('success', "Muster Roll {$musterRoll->muster_roll_no} approved for cash disbursement.");
+        return redirect()->back()->with('success', "Muster Roll {$approvedRoll->muster_roll_no} approved for cash disbursement.");
     }
 
     public function recordPayout(Request $request, MusterRoll $musterRoll): RedirectResponse
@@ -255,7 +266,14 @@ class MusterRollController extends Controller
         ]);
 
         $expense = DB::transaction(function () use ($musterRoll, $validated) {
-            return $musterRoll->recordPayout($validated, Auth::user());
+            /** @var MusterRoll $lockedRoll */
+            $lockedRoll = MusterRoll::where('id', $musterRoll->id)->lockForUpdate()->firstOrFail();
+
+            if ($lockedRoll->status === MusterRoll::STATUS_PAID) {
+                throw new \DomainException('Wage payout has already been disbursed for this muster roll.');
+            }
+
+            return $lockedRoll->recordPayout($validated, Auth::user());
         });
 
         return redirect()->back()->with('success', "Wage disbursement recorded! Project Expense #{$expense->reference_no} ({$musterRoll->total_net_amount} ETB) auto-posted.");

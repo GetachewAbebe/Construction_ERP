@@ -40,8 +40,9 @@ class ExpenseApprovalController extends Controller
                     })
                     ->update(['read_at' => now()]);
             }
-            if (Auth::check()) {
-                Auth::user()->unsetRelation('unreadNotifications');
+            $user = Auth::user();
+            if ($user instanceof User) {
+                $user->unsetRelation('unreadNotifications');
             }
         } catch (\Exception $e) {
             Log::warning('Failed to auto-clear processed expense notifications: '.$e->getMessage());
@@ -78,16 +79,27 @@ class ExpenseApprovalController extends Controller
     {
         $this->markExpenseNotificationAsRead($expense);
 
-        if ($expense->status !== ExpenseStatus::Pending->value) {
+        $processedExpense = \Illuminate\Support\Facades\DB::transaction(function () use ($expense) {
+            /** @var Expense|null $locked */
+            $locked = Expense::where('id', $expense->id)->lockForUpdate()->first();
+
+            if (! $locked || $locked->status !== ExpenseStatus::Pending->value) {
+                return null;
+            }
+
+            $locked->update([
+                'status' => ExpenseStatus::Approved->value,
+                'approved_by' => Auth::id(),
+            ]);
+
+            return $locked;
+        });
+
+        if (! $processedExpense) {
             return back()->with('status', 'This expenditure has already been processed.');
         }
 
-        $expense->update([
-            'status' => ExpenseStatus::Approved->value,
-            'approved_by' => Auth::id(),
-        ]);
-
-        event(new \App\Events\ExpenseApproved($expense));
+        event(new \App\Events\ExpenseApproved($processedExpense));
         $this->markExpenseNotificationAsRead($expense);
         \Illuminate\Support\Facades\Cache::forget('admin_dashboard_aggregates');
 
@@ -98,21 +110,32 @@ class ExpenseApprovalController extends Controller
     {
         $this->markExpenseNotificationAsRead($expense);
 
-        if ($expense->status !== ExpenseStatus::Pending->value) {
-            return back()->with('status', 'This expenditure has already been processed.');
-        }
-
         $request->validate([
             'rejection_reason' => 'required|string|max:500',
         ]);
 
-        $expense->update([
-            'status' => ExpenseStatus::Rejected->value,
-            'rejected_by' => Auth::id(),
-            'rejection_reason' => $request->rejection_reason,
-        ]);
+        $processedExpense = \Illuminate\Support\Facades\DB::transaction(function () use ($expense, $request) {
+            /** @var Expense|null $locked */
+            $locked = Expense::where('id', $expense->id)->lockForUpdate()->first();
 
-        event(new \App\Events\ExpenseRejected($expense));
+            if (! $locked || $locked->status !== ExpenseStatus::Pending->value) {
+                return null;
+            }
+
+            $locked->update([
+                'status' => ExpenseStatus::Rejected->value,
+                'rejected_by' => Auth::id(),
+                'rejection_reason' => $request->rejection_reason,
+            ]);
+
+            return $locked;
+        });
+
+        if (! $processedExpense) {
+            return back()->with('status', 'This expenditure has already been processed.');
+        }
+
+        event(new \App\Events\ExpenseRejected($processedExpense));
         $this->markExpenseNotificationAsRead($expense);
         \Illuminate\Support\Facades\Cache::forget('admin_dashboard_aggregates');
 
@@ -134,8 +157,9 @@ class ExpenseApprovalController extends Controller
                 })
                 ->update(['read_at' => now()]);
 
-            if (Auth::check()) {
-                Auth::user()->unsetRelation('unreadNotifications');
+            $user = Auth::user();
+            if ($user instanceof User) {
+                $user->unsetRelation('unreadNotifications');
             }
         } catch (\Exception $e) {
             Log::warning('Failed to mark expense notifications as read: '.$e->getMessage());

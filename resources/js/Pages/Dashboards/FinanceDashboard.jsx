@@ -479,7 +479,7 @@ export default function FinanceDashboard({
                 </div>
 
                 {/* 4. 6 CORE EXECUTIVE KPI TILES */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 2xl:grid-cols-6 gap-3.5 sm:gap-4">
                     {/* 1. Total Capital Budget */}
                     <div className="rounded-2xl sm:rounded-3xl border border-slate-100 dark:border-slate-800/80 bg-white dark:bg-slate-900 p-5 shadow-xs flex flex-col justify-between hover:border-blue-500/40 transition-colors">
                         <div className="flex items-start justify-between gap-2">

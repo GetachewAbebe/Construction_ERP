@@ -6,6 +6,7 @@
     "prod": "vite build"
   },
   "devDependencies": {
+    "@rollup/rollup-linux-x64-gnu": "^4.67.4",
     "@tailwindcss/vite": "^4.3.1",
     "autoprefixer": "^10.4.22",
     "baseline-browser-mapping": "^2.10.29",

@@ -1,52 +1,30 @@
 <?php
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+declare(strict_types=1);
 
-Route::post('/login', function (Request $request) {
-    $credentials = $request->validate([
-        'email' => ['required', 'email'],
-        'password' => ['required'],
-    ]);
+use App\Http\Controllers\Api\AuthController;
+use Illuminate\Support\Facades\Route;
 
-    if (! Auth::attempt($credentials)) {
-        return response()->json(['message' => 'Invalid credentials'], 401);
-    }
+/*
+|--------------------------------------------------------------------------
+| API Routes
+|--------------------------------------------------------------------------
+|
+| Here is where you can register API routes for your application.
+| These routes are loaded by the RouteServiceProvider and assigned to the "api" middleware group.
+|
+*/
 
-    /** @var \App\Models\User $user */
-    $user = $request->user();
+// Authentication with rate limiting (max 5 attempts/minute)
+Route::post('/login', [AuthController::class, 'login'])
+    ->middleware('throttle:5,1');
 
-    // Optional: add abilities like ['read', 'write'] instead of ['*']
-    $token = $user->createToken('api-login', ['*'])->plainTextToken;
+// Cryptographically signed deployment webhook with rate limiting
+Route::post('/webhooks/deploy', \App\Http\Controllers\Webhook\DeploymentWebhookController::class)
+    ->middleware('throttle:10,1');
 
-    return response()->json([
-        'token' => $token,
-        'user' => [
-            'id' => $user->id,
-            'name' => $user->name,
-            'email' => $user->email,
-            'roles' => $user->getRoleNames(),
-        ],
-    ]);
-});
-
-Route::middleware('auth:sanctum')->get('/me', function (Request $request) {
-    /** @var \App\Models\User $user */
-    $user = $request->user();
-
-    return [
-        'id' => $user->id,
-        'name' => $user->name,
-        'email' => $user->email,
-        'roles' => $user->getRoleNames(),
-    ];
-});
-Route::middleware('auth:sanctum')->post('/logout', function (Request $request) {
-    /** @var \App\Models\User $user */
-    $user = $request->user();
-
-    // Revoke all tokens...
-    $user->tokens()->delete();
-
-    return response()->json(['message' => 'Logged out']);
+// Protected API routes requiring valid Sanctum token
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/me', [AuthController::class, 'me']);
+    Route::post('/logout', [AuthController::class, 'logout']);
 });

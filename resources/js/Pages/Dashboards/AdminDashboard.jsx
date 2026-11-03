@@ -237,7 +237,7 @@ export default function AdminDashboard({
                 )}
 
                 {/* ROW 1: 4 TOP KPI METRIC CARDS */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 items-stretch">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5 items-stretch">
                     {/* 1. Budget */}
                     <MetricCard
                         title="Budget"
