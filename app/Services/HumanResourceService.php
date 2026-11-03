@@ -15,6 +15,10 @@ class HumanResourceService
 {
     /**
      * Get employees with filtering and pagination.
+     *
+     * @param  array<string, mixed>  $filters
+     * @param  int  $perPage
+     * @return LengthAwarePaginator<int, Employee>
      */
     public function getEmployees(array $filters = [], int $perPage = 20): LengthAwarePaginator
     {
@@ -47,6 +51,8 @@ class HumanResourceService
 
     /**
      * Store a new employee.
+     *
+     * @param  array<string, mixed>  $data
      */
     public function storeEmployee(array $data): Employee
     {
@@ -54,17 +60,17 @@ class HumanResourceService
             $data = $this->processEmployeeData($data);
 
             // Handle Profile Picture
-            if (! empty($data['profile_picture']) && is_object($data['profile_picture'])) {
+            if (! empty($data['profile_picture']) && is_object($data['profile_picture']) && method_exists($data['profile_picture'], 'store')) {
                 $data['profile_picture'] = $data['profile_picture']->store('employees', 'public');
             }
 
             // Sync Department & Position
             if (! empty($data['department_name'])) {
-                $data['department_id'] = $this->getOrCreateDepartment($data['department_name'])->id;
+                $data['department_id'] = $this->getOrCreateDepartment((string) $data['department_name'])->id;
             }
 
             if (! empty($data['position_title'])) {
-                $data['position_id'] = $this->getOrCreatePosition($data['position_title'])->id;
+                $data['position_id'] = $this->getOrCreatePosition((string) $data['position_title'])->id;
             }
 
             return Employee::create($data);
@@ -73,6 +79,8 @@ class HumanResourceService
 
     /**
      * Update an existing employee.
+     *
+     * @param  array<string, mixed>  $data
      */
     public function updateEmployee(Employee $employee, array $data): Employee
     {
@@ -80,7 +88,7 @@ class HumanResourceService
             $data = $this->processEmployeeData($data);
 
             // Handle Profile Picture
-            if (! empty($data['profile_picture']) && is_object($data['profile_picture'])) {
+            if (! empty($data['profile_picture']) && is_object($data['profile_picture']) && method_exists($data['profile_picture'], 'store')) {
                 if ($employee->profile_picture) {
                     Storage::disk('public')->delete($employee->profile_picture);
                 }
@@ -90,13 +98,13 @@ class HumanResourceService
             // Sync Department & Position
             if (array_key_exists('department_name', $data)) {
                 $data['department_id'] = ! empty($data['department_name'])
-                    ? $this->getOrCreateDepartment($data['department_name'])->id
+                    ? $this->getOrCreateDepartment((string) $data['department_name'])->id
                     : null;
             }
 
             if (array_key_exists('position_title', $data)) {
                 $data['position_id'] = ! empty($data['position_title'])
-                    ? $this->getOrCreatePosition($data['position_title'])->id
+                    ? $this->getOrCreatePosition((string) $data['position_title'])->id
                     : null;
             }
 
@@ -111,11 +119,14 @@ class HumanResourceService
      */
     public function deleteEmployee(Employee $employee): bool
     {
-        return $employee->delete();
+        return (bool) $employee->delete();
     }
 
     /**
      * Standardize employee data (Capitalization, etc.)
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
      */
     protected function processEmployeeData(array $data): array
     {

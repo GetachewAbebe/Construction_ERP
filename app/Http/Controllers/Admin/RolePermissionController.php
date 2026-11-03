@@ -5,37 +5,40 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 class RolePermissionController extends Controller
 {
-    public function index()
+    public function index(): InertiaResponse
     {
         $roles = Role::with('permissions')->get();
         $permissions = Permission::all()->groupBy(function ($permission) {
             // Group permissions by module (e.g., 'user.create' -> 'user')
-            $parts = explode('.', $permission->name);
+            $parts = explode('.', (string) $permission->name);
 
-            return $parts[0] ?? 'general';
+            return $parts[0] !== '' ? $parts[0] : 'general';
         });
 
-        return \Inertia\Inertia::render('Admin/Roles/Index', compact('roles', 'permissions'));
+        return Inertia::render('Admin/Roles/Index', compact('roles', 'permissions'));
     }
 
-    public function create()
+    public function create(): InertiaResponse
     {
         $permissions = Permission::all()->groupBy(function ($permission) {
-            $parts = explode('.', $permission->name);
+            $parts = explode('.', (string) $permission->name);
 
-            return $parts[0] ?? 'general';
+            return $parts[0] !== '' ? $parts[0] : 'general';
         });
 
-        return \Inertia\Inertia::render('Admin/Roles/Create', compact('permissions'));
+        return Inertia::render('Admin/Roles/Create', compact('permissions'));
     }
 
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:roles,name',
@@ -58,20 +61,20 @@ class RolePermissionController extends Controller
             ->with('success', "Authorization tier '{$validated['name']}' successfully provisioned with designated access privileges.");
     }
 
-    public function edit(Role $role)
+    public function edit(Role $role): InertiaResponse
     {
         $permissions = Permission::all()->groupBy(function ($permission) {
-            $parts = explode('.', $permission->name);
+            $parts = explode('.', (string) $permission->name);
 
-            return $parts[0] ?? 'general';
+            return $parts[0] !== '' ? $parts[0] : 'general';
         });
 
-        $rolePermissions = $role->permissions->pluck('id')->toArray();
+        $rolePermissions = $role->permissions()->pluck('id')->toArray();
 
-        return \Inertia\Inertia::render('Admin/Roles/Edit', compact('role', 'permissions', 'rolePermissions'));
+        return Inertia::render('Admin/Roles/Edit', compact('role', 'permissions', 'rolePermissions'));
     }
 
-    public function update(Request $request, Role $role)
+    public function update(Request $request, Role $role): RedirectResponse
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:roles,name,'.$role->id,
@@ -91,7 +94,7 @@ class RolePermissionController extends Controller
             ->with('success', "Authorization tier '{$validated['name']}' successfully reconfigured with updated access matrix.");
     }
 
-    public function destroy(Role $role)
+    public function destroy(Role $role): RedirectResponse
     {
         // Prevent deletion of core system roles
         $protectedRoles = ['Administrator', 'HumanResourceManager', 'InventoryManager', 'FinancialManager'];
@@ -107,18 +110,18 @@ class RolePermissionController extends Controller
             ->with('success', "Authorization tier '{$roleName}' has been successfully removed from the access control system.");
     }
 
-    public function permissions()
+    public function permissions(): InertiaResponse
     {
         $permissions = Permission::all()->groupBy(function ($permission) {
-            $parts = explode('.', $permission->name);
+            $parts = explode('.', (string) $permission->name);
 
-            return $parts[0] ?? 'general';
+            return $parts[0] !== '' ? $parts[0] : 'general';
         });
 
-        return \Inertia\Inertia::render('Admin/Roles/Permissions', compact('permissions'));
+        return Inertia::render('Admin/Roles/Permissions', compact('permissions'));
     }
 
-    public function storePermission(Request $request)
+    public function storePermission(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:permissions,name',
@@ -135,7 +138,7 @@ class RolePermissionController extends Controller
             ->with('success', "Access privilege '{$validated['name']}' successfully registered in the permission registry.");
     }
 
-    public function destroyPermission(Permission $permission)
+    public function destroyPermission(Permission $permission): RedirectResponse
     {
         $permissionName = $permission->name;
         $permission->delete();

@@ -34,6 +34,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class InventoryLoan extends Model
 {
+    /** @use HasFactory<\Database\Factories\InventoryLoanFactory> */
     use HasFactory, LogsActivity, SoftDeletes;
 
     protected $fillable = [
@@ -65,6 +66,9 @@ class InventoryLoan extends Model
     ];
 
     // Relationships
+    /**
+     * @return BelongsTo<InventoryItem, $this>
+     */
     public function item(): BelongsTo
     {
         return $this->belongsTo(InventoryItem::class, 'inventory_item_id');
@@ -86,19 +90,28 @@ class InventoryLoan extends Model
         return $this->belongsTo(User::class, 'requested_by_user_id');
     }
 
+    /**
+     * @return BelongsTo<Employee, $this>
+     */
     public function employee(): BelongsTo
     {
-        return $this->belongsTo(\App\Models\Employee::class, 'employee_id');
+        return $this->belongsTo(Employee::class, 'employee_id');
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function approvedBy(): BelongsTo
     {
-        return $this->belongsTo(\App\Models\User::class, 'approved_by');
+        return $this->belongsTo(User::class, 'approved_by');
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function rejectedBy(): BelongsTo
     {
-        return $this->belongsTo(\App\Models\User::class, 'rejected_by');
+        return $this->belongsTo(User::class, 'rejected_by');
     }
 
     public function getExpectedReturnDateAttribute(): mixed
