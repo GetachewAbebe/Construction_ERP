@@ -16,6 +16,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Inertia\Response as InertiaResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AttendanceController extends Controller
 {
@@ -463,7 +464,7 @@ class AttendanceController extends Controller
     /**
      * CSV export for monthly summary (same filters as page).
      */
-    public function exportMonthlySummaryCsv(Request $request): Response
+    public function exportMonthlySummaryCsv(Request $request): StreamedResponse
     {
         $this->authorize('view-payroll');
 
@@ -533,7 +534,7 @@ class AttendanceController extends Controller
     /**
      * Export filtered attendance records as a CSV spreadsheet.
      */
-    public function exportCsv(Request $request)
+    public function exportCsv(Request $request): StreamedResponse
     {
         $query = Attendance::with('employee');
 

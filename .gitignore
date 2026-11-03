@@ -16,6 +16,9 @@ npm-debug.log
 /public/storage
 /bootstrap/cache/*.php
 
+# Tests & Cache
+.phpunit.result.cache
+
 # Dependencies
 /vendor/
 composer.phar

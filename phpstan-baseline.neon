@@ -1,2 +1,1711 @@
 parameters:
-	ignoreErrors: []
+	ignoreErrors:
+		-
+			rawMessage: 'Cannot call method unsetRelation() on App\Models\User|null.'
+			identifier: method.nonObject
+			count: 2
+			path: app/Http/Controllers/Admin/ExpenseApprovalController.php
+
+		-
+			rawMessage: '''
+				Call to deprecated method get() of class Illuminate\Http\Request:
+				use ->input() instead
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: app/Http/Controllers/AdminUserController.php
+
+		-
+			rawMessage: 'Call to function method_exists() with App\Models\User and ''getRoleNames'' will always evaluate to true.'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Http/Controllers/Auth/AuthenticatedSessionController.php
+
+		-
+			rawMessage: 'Method App\Http\Controllers\Contracts\SubcontractorController::store() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Contracts/SubcontractorController.php
+
+		-
+			rawMessage: 'Method App\Http\Controllers\Contracts\SubcontractorController::storeCertificate() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Contracts/SubcontractorController.php
+
+		-
+			rawMessage: Access to an undefined property App\Models\Attendance::$count.
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/DashboardController.php
+
+		-
+			rawMessage: Access to an undefined property App\Models\InventoryItem::$count.
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/DashboardController.php
+
+		-
+			rawMessage: Access to an undefined property App\Models\InventoryItem::$total_qty.
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/DashboardController.php
+
+		-
+			rawMessage: Instanceof between Illuminate\Support\Carbon and Carbon\Carbon will always evaluate to true.
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: app/Http/Controllers/DashboardController.php
+
+		-
+			rawMessage: 'Access to an undefined property App\Models\Project|Illuminate\Database\Eloquent\Collection<int, App\Models\Project>::$id.'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Finance/ClientPaymentCertificateController.php
+
+		-
+			rawMessage: 'Access to an undefined property App\Models\Project|Illuminate\Database\Eloquent\Collection<int, App\Models\Project>::$name.'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Finance/ClientPaymentCertificateController.php
+
+		-
+			rawMessage: 'Method App\Http\Controllers\Finance\ClientPaymentCertificateController::certify() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Finance/ClientPaymentCertificateController.php
+
+		-
+			rawMessage: 'Method App\Http\Controllers\Finance\ClientPaymentCertificateController::create() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Finance/ClientPaymentCertificateController.php
+
+		-
+			rawMessage: 'Method App\Http\Controllers\Finance\ClientPaymentCertificateController::print() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Finance/ClientPaymentCertificateController.php
+
+		-
+			rawMessage: 'Method App\Http\Controllers\Finance\ClientPaymentCertificateController::recordPayment() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Finance/ClientPaymentCertificateController.php
+
+		-
+			rawMessage: 'Method App\Http\Controllers\Finance\ClientPaymentCertificateController::store() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Finance/ClientPaymentCertificateController.php
+
+		-
+			rawMessage: 'Parameter #1 $project of static method App\Models\ClientPaymentCertificate::generateCertificateNo() expects App\Models\Project, App\Models\Project|Illuminate\Database\Eloquent\Collection<int, App\Models\Project> given.'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/Finance/ClientPaymentCertificateController.php
+
+		-
+			rawMessage: Access to an undefined property App\Models\Expense::$count.
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Finance/ExpenseController.php
+
+		-
+			rawMessage: Access to an undefined property App\Models\Expense::$total.
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Finance/ExpenseController.php
+
+		-
+			rawMessage: Expression on left side of ?? is not nullable.
+			identifier: nullCoalesce.expr
+			count: 2
+			path: app/Http/Controllers/Finance/ExpenseController.php
+
+		-
+			rawMessage: 'Method App\Http\Controllers\Finance\ExpenseController::create() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Finance/ExpenseController.php
+
+		-
+			rawMessage: 'Method App\Http\Controllers\Finance\ExpenseController::edit() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Finance/ExpenseController.php
+
+		-
+			rawMessage: 'Method App\Http\Controllers\Finance\ExpenseController::exportCsv() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Finance/ExpenseController.php
+
+		-
+			rawMessage: 'Method App\Http\Controllers\Finance\ExpenseController::index() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Finance/ExpenseController.php
+
+		-
+			rawMessage: 'Method App\Http\Controllers\Finance\ExpenseController::show() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Finance/ExpenseController.php
+
+		-
+			rawMessage: 'Parameter #1 $stream of function fclose expects resource, resource|false given.'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Finance/ExpenseController.php
+
+		-
+			rawMessage: 'Parameter #1 $stream of function fputcsv expects resource, resource|false given.'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/Finance/ExpenseController.php
+
+		-
+			rawMessage: 'Parameter #1 $stream of function fputs expects resource, resource|false given.'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Finance/ExpenseController.php
+
+		-
+			rawMessage: 'Parameter #2 $user of class App\Mail\NewExpenseRequestMail constructor expects App\Models\User, App\Models\User|null given.'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Finance/ExpenseController.php
+
+		-
+			rawMessage: Using nullsafe method call on non-nullable type Illuminate\Support\Carbon. Use -> instead.
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Finance/ExpenseController.php
+
+		-
+			rawMessage: Using nullsafe property access "?->name" on left side of ?? is unnecessary. Use -> instead.
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Finance/ExpenseController.php
+
+		-
+			rawMessage: Access to an undefined property App\Models\Project::$category.
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Finance/ProjectController.php
+
+		-
+			rawMessage: Access to an undefined property App\Models\Project::$total.
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Finance/ProjectController.php
+
+		-
+			rawMessage: Expression on left side of ?? is not nullable.
+			identifier: nullCoalesce.expr
+			count: 1
+			path: app/Http/Controllers/Finance/ProjectController.php
+
+		-
+			rawMessage: 'Parameter #1 $callback of method Illuminate\Database\Eloquent\Collection<int,App\Models\Project>::map() contains unresolvable type.'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Finance/ProjectController.php
+
+		-
+			rawMessage: 'Return type of call to method Illuminate\Database\Eloquent\Collection<int,App\Models\Project>::map() contains unresolvable type.'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/Finance/ProjectController.php
+
+		-
+			rawMessage: 'Property App\Models\ProjectMilestone::$completed_at (Illuminate\Support\Carbon|null) does not accept Illuminate\Support\Carbon|string.'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Http/Controllers/Finance/ProjectMilestoneController.php
+
+		-
+			rawMessage: 'Property App\Models\ProjectMilestone::$completed_at (Illuminate\Support\Carbon|null) does not accept string.'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Http/Controllers/Finance/ProjectMilestoneController.php
+
+		-
+			rawMessage: 'Strict comparison using !== between mixed~(0|0.0|''''|''0''|''completed''|array{}|false|null) and ''completed'' will always evaluate to true.'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Http/Controllers/Finance/ProjectMilestoneController.php
+
+		-
+			rawMessage: Access to an undefined property App\Models\Employee::$count.
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/HR/AttendanceController.php
+
+		-
+			rawMessage: Access to an undefined property App\Models\Employee::$employee_id.
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/HR/AttendanceController.php
+
+		-
+			rawMessage: 'Access to an undefined property App\Models\Employee|Illuminate\Database\Eloquent\Collection<int, App\Models\Employee>::$name.'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/HR/AttendanceController.php
+
+		-
+			rawMessage: 'Cannot call method format() on null.'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/HR/AttendanceController.php
+
+		-
+			rawMessage: If condition is always true.
+			identifier: if.alwaysTrue
+			count: 2
+			path: app/Http/Controllers/HR/AttendanceController.php
+
+		-
+			rawMessage: Instanceof between Illuminate\Support\Carbon and Carbon\Carbon will always evaluate to true.
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: app/Http/Controllers/HR/AttendanceController.php
+
+		-
+			rawMessage: 'Parameter #1 $employee of method App\Services\AttendanceService::autoCheckIn() expects App\Models\Employee, App\Models\Employee|Illuminate\Database\Eloquent\Collection<int, App\Models\Employee> given.'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/HR/AttendanceController.php
+
+		-
+			rawMessage: 'Parameter #4 $status of method App\Services\AttendanceService::toggleSessionStatus() expects string, string|null given.'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/HR/AttendanceController.php
+
+		-
+			rawMessage: Ternary operator condition is always true.
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: app/Http/Controllers/HR/AttendanceController.php
+
+		-
+			rawMessage: Using nullsafe property access "?->employee_id" on left side of ?? is unnecessary. Use -> instead.
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/HR/AttendanceController.php
+
+		-
+			rawMessage: 'Parameter #1 $view of function view expects view-string|null, string given.'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/HR/EmployeeController.php
+
+		-
+			rawMessage: '''
+				Call to deprecated method get() of class Illuminate\Http\Request:
+				use ->input() instead
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: app/Http/Controllers/HR/LeaveRequestController.php
+
+		-
+			rawMessage: 'Access to an undefined property App\Models\InventoryItem|Illuminate\Database\Eloquent\Collection<int, App\Models\InventoryItem>::$id.'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Inventory/GoodsReceivingNoteController.php
+
+		-
+			rawMessage: 'Access to an undefined property App\Models\InventoryItem|Illuminate\Database\Eloquent\Collection<int, App\Models\InventoryItem>::$quantity.'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Inventory/GoodsReceivingNoteController.php
+
+		-
+			rawMessage: 'Access to an undefined property App\Models\PurchaseOrder|Illuminate\Database\Eloquent\Collection<int, App\Models\PurchaseOrder>::$id.'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Inventory/GoodsReceivingNoteController.php
+
+		-
+			rawMessage: 'Access to an undefined property App\Models\PurchaseOrder|Illuminate\Database\Eloquent\Collection<int, App\Models\PurchaseOrder>::$po_no.'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Inventory/GoodsReceivingNoteController.php
+
+		-
+			rawMessage: 'Access to an undefined property App\Models\PurchaseOrder|Illuminate\Database\Eloquent\Collection<int, App\Models\PurchaseOrder>::$project_id.'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Inventory/GoodsReceivingNoteController.php
+
+		-
+			rawMessage: 'Access to an undefined property App\Models\PurchaseOrder|Illuminate\Database\Eloquent\Collection<int, App\Models\PurchaseOrder>::$purchase_requisition_id.'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Inventory/GoodsReceivingNoteController.php
+
+		-
+			rawMessage: 'Access to an undefined property App\Models\PurchaseOrder|Illuminate\Database\Eloquent\Collection<int, App\Models\PurchaseOrder>::$vendor_id.'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Inventory/GoodsReceivingNoteController.php
+
+		-
+			rawMessage: Access to an undefined property Illuminate\Database\Eloquent\Model::$quantity.
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Inventory/GoodsReceivingNoteController.php
+
+		-
+			rawMessage: Access to an undefined property Illuminate\Database\Eloquent\Model::$quantity_received.
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Inventory/GoodsReceivingNoteController.php
+
+		-
+			rawMessage: 'Access to protected property App\Models\PurchaseOrder|Illuminate\Database\Eloquent\Collection<int, App\Models\PurchaseOrder>::$items.'
+			identifier: property.protected
+			count: 1
+			path: app/Http/Controllers/Inventory/GoodsReceivingNoteController.php
+
+		-
+			rawMessage: 'Call to an undefined method App\Models\InventoryItem|Illuminate\Database\Eloquent\Collection<int, App\Models\InventoryItem>::update().'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Inventory/GoodsReceivingNoteController.php
+
+		-
+			rawMessage: 'Call to an undefined method App\Models\PurchaseOrderItem|Illuminate\Database\Eloquent\Collection<int, App\Models\PurchaseOrderItem>::increment().'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Inventory/GoodsReceivingNoteController.php
+
+		-
+			rawMessage: 'Call to an undefined method App\Models\PurchaseOrder|Illuminate\Database\Eloquent\Collection<int, App\Models\PurchaseOrder>::refresh().'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Inventory/GoodsReceivingNoteController.php
+
+		-
+			rawMessage: 'Call to an undefined method App\Models\PurchaseOrder|Illuminate\Database\Eloquent\Collection<int, App\Models\PurchaseOrder>::update().'
+			identifier: method.notFound
+			count: 2
+			path: app/Http/Controllers/Inventory/GoodsReceivingNoteController.php
+
+		-
+			rawMessage: 'Method App\Http\Controllers\Inventory\GoodsReceivingNoteController::create() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Inventory/GoodsReceivingNoteController.php
+
+		-
+			rawMessage: 'Method App\Http\Controllers\Inventory\GoodsReceivingNoteController::print() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Inventory/GoodsReceivingNoteController.php
+
+		-
+			rawMessage: 'Method App\Http\Controllers\Inventory\GoodsReceivingNoteController::store() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Inventory/GoodsReceivingNoteController.php
+
+		-
+			rawMessage: 'Access to an undefined property App\Models\InventoryItem|Illuminate\Database\Eloquent\Collection<int, App\Models\InventoryItem>::$available_quantity.'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Inventory/InventoryLoanController.php
+
+		-
+			rawMessage: 'Method App\Http\Controllers\Inventory\InventoryLoanController::exportCsv() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Inventory/InventoryLoanController.php
+
+		-
+			rawMessage: 'Parameter #1 $stream of function fclose expects resource, resource|false given.'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Inventory/InventoryLoanController.php
+
+		-
+			rawMessage: 'Parameter #1 $stream of function fputcsv expects resource, resource|false given.'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/Inventory/InventoryLoanController.php
+
+		-
+			rawMessage: Ternary operator condition is always false.
+			identifier: ternary.alwaysFalse
+			count: 3
+			path: app/Http/Controllers/Inventory/InventoryLoanController.php
+
+		-
+			rawMessage: Using nullsafe property access "?->item_no" on left side of ?? is unnecessary. Use -> instead.
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Inventory/InventoryLoanController.php
+
+		-
+			rawMessage: Using nullsafe property access "?->name" on left side of ?? is unnecessary. Use -> instead.
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Http/Controllers/Inventory/InventoryLoanController.php
+
+		-
+			rawMessage: 'Method App\Http\Controllers\Inventory\PurchaseOrderController::cancel() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Inventory/PurchaseOrderController.php
+
+		-
+			rawMessage: 'Method App\Http\Controllers\Inventory\PurchaseOrderController::create() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Inventory/PurchaseOrderController.php
+
+		-
+			rawMessage: 'Method App\Http\Controllers\Inventory\PurchaseOrderController::print() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Inventory/PurchaseOrderController.php
+
+		-
+			rawMessage: 'Method App\Http\Controllers\Inventory\PurchaseOrderController::store() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Inventory/PurchaseOrderController.php
+
+		-
+			rawMessage: 'Method App\Http\Controllers\Inventory\PurchaseRequisitionController::approve() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Inventory/PurchaseRequisitionController.php
+
+		-
+			rawMessage: 'Method App\Http\Controllers\Inventory\PurchaseRequisitionController::create() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Inventory/PurchaseRequisitionController.php
+
+		-
+			rawMessage: 'Method App\Http\Controllers\Inventory\PurchaseRequisitionController::destroy() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Inventory/PurchaseRequisitionController.php
+
+		-
+			rawMessage: 'Method App\Http\Controllers\Inventory\PurchaseRequisitionController::reject() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Inventory/PurchaseRequisitionController.php
+
+		-
+			rawMessage: 'Method App\Http\Controllers\Inventory\PurchaseRequisitionController::store() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Inventory/PurchaseRequisitionController.php
+
+		-
+			rawMessage: Access to an undefined property App\Models\CasualLaborer::$category.
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Labor/MusterRollController.php
+
+		-
+			rawMessage: Access to an undefined property App\Models\CasualLaborer::$total.
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Labor/MusterRollController.php
+
+		-
+			rawMessage: Access to an undefined property App\Models\MusterRoll::$category.
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Labor/MusterRollController.php
+
+		-
+			rawMessage: Access to an undefined property App\Models\MusterRoll::$total.
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Labor/MusterRollController.php
+
+		-
+			rawMessage: 'Parameter #1 $callback of method Illuminate\Database\Eloquent\Collection<int,App\Models\CasualLaborer>::map() contains unresolvable type.'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Labor/MusterRollController.php
+
+		-
+			rawMessage: 'Parameter #1 $callback of method Illuminate\Database\Eloquent\Collection<int,App\Models\MusterRoll>::map() contains unresolvable type.'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Labor/MusterRollController.php
+
+		-
+			rawMessage: 'Parameter #1 $user of method App\Models\MusterRoll::approve() expects App\Models\User, App\Models\User|null given.'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Labor/MusterRollController.php
+
+		-
+			rawMessage: 'Parameter #2 $user of method App\Models\MusterRoll::recordPayout() expects App\Models\User, App\Models\User|null given.'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Labor/MusterRollController.php
+
+		-
+			rawMessage: 'Return type of call to method Illuminate\Database\Eloquent\Collection<int,App\Models\CasualLaborer>::map() contains unresolvable type.'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/Labor/MusterRollController.php
+
+		-
+			rawMessage: 'Return type of call to method Illuminate\Database\Eloquent\Collection<int,App\Models\MusterRoll>::map() contains unresolvable type.'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/Labor/MusterRollController.php
+
+		-
+			rawMessage: Left side of && is always true.
+			identifier: booleanAnd.leftAlwaysTrue
+			count: 1
+			path: app/Http/Controllers/Operations/DailyReportController.php
+
+		-
+			rawMessage: 'Method App\Http\Controllers\Operations\DailyReportController::index() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Operations/DailyReportController.php
+
+		-
+			rawMessage: 'Method App\Http\Controllers\Operations\DailyReportController::print() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Operations/DailyReportController.php
+
+		-
+			rawMessage: 'Method App\Http\Controllers\Operations\DailyReportController::show() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Operations/DailyReportController.php
+
+		-
+			rawMessage: 'Method App\Http\Controllers\Operations\DailyReportController::store() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Operations/DailyReportController.php
+
+		-
+			rawMessage: 'Parameter #1 $path of static method Illuminate\Filesystem\FilesystemAdapter::url() expects string, string|false given.'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Operations/DailyReportController.php
+
+		-
+			rawMessage: 'Method App\Http\Controllers\Operations\EquipmentController::destroy() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Operations/EquipmentController.php
+
+		-
+			rawMessage: 'Method App\Http\Controllers\Operations\EquipmentController::exportCsv() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Operations/EquipmentController.php
+
+		-
+			rawMessage: 'Method App\Http\Controllers\Operations\EquipmentController::index() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Operations/EquipmentController.php
+
+		-
+			rawMessage: 'Method App\Http\Controllers\Operations\EquipmentController::store() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Operations/EquipmentController.php
+
+		-
+			rawMessage: 'Method App\Http\Controllers\Operations\EquipmentController::storeLog() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Operations/EquipmentController.php
+
+		-
+			rawMessage: 'Method App\Http\Controllers\Operations\EquipmentController::update() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Operations/EquipmentController.php
+
+		-
+			rawMessage: 'Parameter #1 $stream of function fclose expects resource, resource|false given.'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Operations/EquipmentController.php
+
+		-
+			rawMessage: 'Parameter #1 $stream of function fputcsv expects resource, resource|false given.'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/Operations/EquipmentController.php
+
+		-
+			rawMessage: 'Parameter #1 $stream of function fputs expects resource, resource|false given.'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Operations/EquipmentController.php
+
+		-
+			rawMessage: Using nullsafe property access "?->name" on left side of ?? is unnecessary. Use -> instead.
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Operations/EquipmentController.php
+
+		-
+			rawMessage: 'Access to an undefined property App\Models\Equipment|Illuminate\Database\Eloquent\Collection<int, App\Models\Equipment>::$id.'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Operations/MaintenanceWorkOrderController.php
+
+		-
+			rawMessage: 'Access to an undefined property App\Models\Equipment|Illuminate\Database\Eloquent\Collection<int, App\Models\Equipment>::$project_id.'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Operations/MaintenanceWorkOrderController.php
+
+		-
+			rawMessage: 'Access to an undefined property App\Models\Equipment|Illuminate\Database\Eloquent\Collection<int, App\Models\Equipment>::$status.'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Operations/MaintenanceWorkOrderController.php
+
+		-
+			rawMessage: 'Call to an undefined method App\Models\Equipment|Illuminate\Database\Eloquent\Collection<int, App\Models\Equipment>::save().'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Operations/MaintenanceWorkOrderController.php
+
+		-
+			rawMessage: 'Parameter #1 $user of method App\Models\MaintenanceWorkOrder::complete() expects App\Models\User, App\Models\User|null given.'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Operations/MaintenanceWorkOrderController.php
+
+		-
+			rawMessage: 'Method App\Http\Controllers\Operations\ProjectDocumentController::destroy() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Operations/ProjectDocumentController.php
+
+		-
+			rawMessage: 'Method App\Http\Controllers\Operations\ProjectDocumentController::store() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Operations/ProjectDocumentController.php
+
+		-
+			rawMessage: 'Method App\Http\Controllers\Operations\ProjectDocumentController::updateStatus() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Operations/ProjectDocumentController.php
+
+		-
+			rawMessage: 'Call to function method_exists() with App\Models\User and ''getAllPermissions'' will always evaluate to true.'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Http/Controllers/ProfileController.php
+
+		-
+			rawMessage: Using nullsafe property access "?->department" on left side of ?? is unnecessary. Use -> instead.
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/ProfileController.php
+
+		-
+			rawMessage: Using nullsafe property access "?->position" on left side of ?? is unnecessary. Use -> instead.
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/ProfileController.php
+
+		-
+			rawMessage: 'Method App\Http\Controllers\VerificationController::confirmGatePassReceipt() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/VerificationController.php
+
+		-
+			rawMessage: PHPDoc tag @use has invalid type Database\Factories\AssetClassificationFactory.
+			identifier: class.notFound
+			count: 1
+			path: app/Models/AssetClassification.php
+
+		-
+			rawMessage: Type Database\Factories\AssetClassificationFactory in generic type Illuminate\Database\Eloquent\Factories\HasFactory<Database\Factories\AssetClassificationFactory> in PHPDoc tag @use is not subtype of template type TFactory of Illuminate\Database\Eloquent\Factories\Factory of trait Illuminate\Database\Eloquent\Factories\HasFactory.
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Models/AssetClassification.php
+
+		-
+			rawMessage: PHPDoc tag @use has invalid type Database\Factories\AttendanceFactory.
+			identifier: class.notFound
+			count: 1
+			path: app/Models/Attendance.php
+
+		-
+			rawMessage: Type Database\Factories\AttendanceFactory in generic type Illuminate\Database\Eloquent\Factories\HasFactory<Database\Factories\AttendanceFactory> in PHPDoc tag @use is not subtype of template type TFactory of Illuminate\Database\Eloquent\Factories\Factory of trait Illuminate\Database\Eloquent\Factories\HasFactory.
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Models/Attendance.php
+
+		-
+			rawMessage: 'Class App\Models\CasualLaborer uses generic trait Illuminate\Database\Eloquent\Factories\HasFactory but does not specify its types: TFactory'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/CasualLaborer.php
+
+		-
+			rawMessage: 'Method App\Models\CasualLaborer::creator() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/CasualLaborer.php
+
+		-
+			rawMessage: 'Method App\Models\CasualLaborer::musterRollItems() return type with generic class Illuminate\Database\Eloquent\Relations\HasMany does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/CasualLaborer.php
+
+		-
+			rawMessage: 'Method App\Models\CasualLaborer::project() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/CasualLaborer.php
+
+		-
+			rawMessage: 'Method App\Models\CasualLaborer::scopeActive() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/CasualLaborer.php
+
+		-
+			rawMessage: 'Method App\Models\CasualLaborer::scopeActive() has parameter $query with no type specified.'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Models/CasualLaborer.php
+
+		-
+			rawMessage: 'Method App\Models\CasualLaborer::scopeForProject() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/CasualLaborer.php
+
+		-
+			rawMessage: 'Method App\Models\CasualLaborer::scopeForProject() has parameter $query with no type specified.'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Models/CasualLaborer.php
+
+		-
+			rawMessage: 'Class App\Models\ClientPaymentCertificate uses generic trait Illuminate\Database\Eloquent\Factories\HasFactory but does not specify its types: TFactory'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/ClientPaymentCertificate.php
+
+		-
+			rawMessage: 'Method App\Models\ClientPaymentCertificate::approver() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/ClientPaymentCertificate.php
+
+		-
+			rawMessage: 'Method App\Models\ClientPaymentCertificate::preparer() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/ClientPaymentCertificate.php
+
+		-
+			rawMessage: 'Method App\Models\ClientPaymentCertificate::project() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/ClientPaymentCertificate.php
+
+		-
+			rawMessage: 'Method App\Models\ClientPaymentCertificate::receipts() return type with generic class Illuminate\Database\Eloquent\Relations\HasMany does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/ClientPaymentCertificate.php
+
+		-
+			rawMessage: 'Parameter #1 $string of function substr expects string, string|null given.'
+			identifier: argument.type
+			count: 1
+			path: app/Models/ClientPaymentCertificate.php
+
+		-
+			rawMessage: 'Class App\Models\ClientPaymentReceipt uses generic trait Illuminate\Database\Eloquent\Factories\HasFactory but does not specify its types: TFactory'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/ClientPaymentReceipt.php
+
+		-
+			rawMessage: 'Method App\Models\ClientPaymentReceipt::certificate() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/ClientPaymentReceipt.php
+
+		-
+			rawMessage: 'Method App\Models\ClientPaymentReceipt::receiver() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/ClientPaymentReceipt.php
+
+		-
+			rawMessage: PHPDoc tag @use has invalid type Database\Factories\EmployeeFactory.
+			identifier: class.notFound
+			count: 1
+			path: app/Models/Employee.php
+
+		-
+			rawMessage: Type Database\Factories\EmployeeFactory in generic type Illuminate\Database\Eloquent\Factories\HasFactory<Database\Factories\EmployeeFactory> in PHPDoc tag @use is not subtype of template type TFactory of Illuminate\Database\Eloquent\Factories\Factory of trait Illuminate\Database\Eloquent\Factories\HasFactory.
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Models/Employee.php
+
+		-
+			rawMessage: Class App\Models\EquipmentMaintenanceSchedule has PHPDoc tag @property for property $checklist_tasks with no value type specified in iterable type array.
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/EquipmentMaintenanceSchedule.php
+
+		-
+			rawMessage: 'Class App\Models\EquipmentMaintenanceSchedule uses generic trait Illuminate\Database\Eloquent\Factories\HasFactory but does not specify its types: TFactory'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/EquipmentMaintenanceSchedule.php
+
+		-
+			rawMessage: 'Method App\Models\EquipmentMaintenanceSchedule::scopeActive() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/EquipmentMaintenanceSchedule.php
+
+		-
+			rawMessage: 'Method App\Models\EquipmentMaintenanceSchedule::scopeActive() has parameter $query with no type specified.'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Models/EquipmentMaintenanceSchedule.php
+
+		-
+			rawMessage: PHPDoc tag @use has invalid type Database\Factories\ExpenseFactory.
+			identifier: class.notFound
+			count: 1
+			path: app/Models/Expense.php
+
+		-
+			rawMessage: Type Database\Factories\ExpenseFactory in generic type Illuminate\Database\Eloquent\Factories\HasFactory<Database\Factories\ExpenseFactory> in PHPDoc tag @use is not subtype of template type TFactory of Illuminate\Database\Eloquent\Factories\Factory of trait Illuminate\Database\Eloquent\Factories\HasFactory.
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Models/Expense.php
+
+		-
+			rawMessage: 'Class App\Models\GoodsReceivingNote uses generic trait Illuminate\Database\Eloquent\Factories\HasFactory but does not specify its types: TFactory'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/GoodsReceivingNote.php
+
+		-
+			rawMessage: 'Method App\Models\GoodsReceivingNote::items() return type with generic class Illuminate\Database\Eloquent\Relations\HasMany does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/GoodsReceivingNote.php
+
+		-
+			rawMessage: 'Method App\Models\GoodsReceivingNote::project() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/GoodsReceivingNote.php
+
+		-
+			rawMessage: 'Method App\Models\GoodsReceivingNote::purchaseOrder() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/GoodsReceivingNote.php
+
+		-
+			rawMessage: 'Method App\Models\GoodsReceivingNote::receiver() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/GoodsReceivingNote.php
+
+		-
+			rawMessage: 'Method App\Models\GoodsReceivingNote::vendor() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/GoodsReceivingNote.php
+
+		-
+			rawMessage: 'Class App\Models\GoodsReceivingNoteItem uses generic trait Illuminate\Database\Eloquent\Factories\HasFactory but does not specify its types: TFactory'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/GoodsReceivingNoteItem.php
+
+		-
+			rawMessage: 'Method App\Models\GoodsReceivingNoteItem::goodsReceivingNote() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/GoodsReceivingNoteItem.php
+
+		-
+			rawMessage: 'Method App\Models\GoodsReceivingNoteItem::inventoryItem() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/GoodsReceivingNoteItem.php
+
+		-
+			rawMessage: 'Method App\Models\GoodsReceivingNoteItem::purchaseOrderItem() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/GoodsReceivingNoteItem.php
+
+		-
+			rawMessage: PHPDoc tag @use has invalid type Database\Factories\InventoryItemFactory.
+			identifier: class.notFound
+			count: 1
+			path: app/Models/InventoryItem.php
+
+		-
+			rawMessage: Type Database\Factories\InventoryItemFactory in generic type Illuminate\Database\Eloquent\Factories\HasFactory<Database\Factories\InventoryItemFactory> in PHPDoc tag @use is not subtype of template type TFactory of Illuminate\Database\Eloquent\Factories\Factory of trait Illuminate\Database\Eloquent\Factories\HasFactory.
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Models/InventoryItem.php
+
+		-
+			rawMessage: PHPDoc tag @use has invalid type Database\Factories\InventoryLoanFactory.
+			identifier: class.notFound
+			count: 1
+			path: app/Models/InventoryLoan.php
+
+		-
+			rawMessage: Type Database\Factories\InventoryLoanFactory in generic type Illuminate\Database\Eloquent\Factories\HasFactory<Database\Factories\InventoryLoanFactory> in PHPDoc tag @use is not subtype of template type TFactory of Illuminate\Database\Eloquent\Factories\Factory of trait Illuminate\Database\Eloquent\Factories\HasFactory.
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Models/InventoryLoan.php
+
+		-
+			rawMessage: PHPDoc tag @use has invalid type Database\Factories\InventoryLogFactory.
+			identifier: class.notFound
+			count: 1
+			path: app/Models/InventoryLog.php
+
+		-
+			rawMessage: Type Database\Factories\InventoryLogFactory in generic type Illuminate\Database\Eloquent\Factories\HasFactory<Database\Factories\InventoryLogFactory> in PHPDoc tag @use is not subtype of template type TFactory of Illuminate\Database\Eloquent\Factories\Factory of trait Illuminate\Database\Eloquent\Factories\HasFactory.
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Models/InventoryLog.php
+
+		-
+			rawMessage: PHPDoc tag @use has invalid type Database\Factories\ItemCategoryFactory.
+			identifier: class.notFound
+			count: 1
+			path: app/Models/ItemCategory.php
+
+		-
+			rawMessage: Type Database\Factories\ItemCategoryFactory in generic type Illuminate\Database\Eloquent\Factories\HasFactory<Database\Factories\ItemCategoryFactory> in PHPDoc tag @use is not subtype of template type TFactory of Illuminate\Database\Eloquent\Factories\Factory of trait Illuminate\Database\Eloquent\Factories\HasFactory.
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Models/ItemCategory.php
+
+		-
+			rawMessage: PHPDoc tag @use has invalid type Database\Factories\LeaveRequestFactory.
+			identifier: class.notFound
+			count: 1
+			path: app/Models/LeaveRequest.php
+
+		-
+			rawMessage: Type Database\Factories\LeaveRequestFactory in generic type Illuminate\Database\Eloquent\Factories\HasFactory<Database\Factories\LeaveRequestFactory> in PHPDoc tag @use is not subtype of template type TFactory of Illuminate\Database\Eloquent\Factories\Factory of trait Illuminate\Database\Eloquent\Factories\HasFactory.
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Models/LeaveRequest.php
+
+		-
+			rawMessage: 'Class App\Models\MaintenanceWorkOrder uses generic trait Illuminate\Database\Eloquent\Factories\HasFactory but does not specify its types: TFactory'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/MaintenanceWorkOrder.php
+
+		-
+			rawMessage: If condition is always true.
+			identifier: if.alwaysTrue
+			count: 1
+			path: app/Models/MaintenanceWorkOrder.php
+
+		-
+			rawMessage: 'Method App\Models\MaintenanceWorkOrder::assignedMechanic() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/MaintenanceWorkOrder.php
+
+		-
+			rawMessage: 'Method App\Models\MaintenanceWorkOrder::completer() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/MaintenanceWorkOrder.php
+
+		-
+			rawMessage: 'Method App\Models\MaintenanceWorkOrder::creator() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/MaintenanceWorkOrder.php
+
+		-
+			rawMessage: 'Method App\Models\MaintenanceWorkOrder::equipment() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/MaintenanceWorkOrder.php
+
+		-
+			rawMessage: 'Method App\Models\MaintenanceWorkOrder::expense() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/MaintenanceWorkOrder.php
+
+		-
+			rawMessage: 'Method App\Models\MaintenanceWorkOrder::parts() return type with generic class Illuminate\Database\Eloquent\Relations\HasMany does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/MaintenanceWorkOrder.php
+
+		-
+			rawMessage: 'Method App\Models\MaintenanceWorkOrder::project() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/MaintenanceWorkOrder.php
+
+		-
+			rawMessage: Using nullsafe property access on non-nullable type App\Models\Equipment. Use -> instead.
+			identifier: nullsafe.neverNull
+			count: 3
+			path: app/Models/MaintenanceWorkOrder.php
+
+		-
+			rawMessage: 'Class App\Models\MaintenanceWorkOrderPart uses generic trait Illuminate\Database\Eloquent\Factories\HasFactory but does not specify its types: TFactory'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/MaintenanceWorkOrderPart.php
+
+		-
+			rawMessage: 'Method App\Models\MaintenanceWorkOrderPart::inventoryItem() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/MaintenanceWorkOrderPart.php
+
+		-
+			rawMessage: 'Method App\Models\MaintenanceWorkOrderPart::workOrder() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/MaintenanceWorkOrderPart.php
+
+		-
+			rawMessage: 'Class App\Models\MusterRoll uses generic trait Illuminate\Database\Eloquent\Factories\HasFactory but does not specify its types: TFactory'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/MusterRoll.php
+
+		-
+			rawMessage: 'Method App\Models\MusterRoll::approvedBy() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/MusterRoll.php
+
+		-
+			rawMessage: 'Method App\Models\MusterRoll::creator() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/MusterRoll.php
+
+		-
+			rawMessage: 'Method App\Models\MusterRoll::expense() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/MusterRoll.php
+
+		-
+			rawMessage: 'Method App\Models\MusterRoll::items() return type with generic class Illuminate\Database\Eloquent\Relations\HasMany does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/MusterRoll.php
+
+		-
+			rawMessage: 'Method App\Models\MusterRoll::paidBy() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/MusterRoll.php
+
+		-
+			rawMessage: 'Method App\Models\MusterRoll::project() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/MusterRoll.php
+
+		-
+			rawMessage: 'Method App\Models\MusterRoll::recordPayout() has parameter $data with no value type specified in iterable type array.'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/MusterRoll.php
+
+		-
+			rawMessage: 'Method App\Models\MusterRoll::supervisor() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/MusterRoll.php
+
+		-
+			rawMessage: 'Class App\Models\MusterRollItem uses generic trait Illuminate\Database\Eloquent\Factories\HasFactory but does not specify its types: TFactory'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/MusterRollItem.php
+
+		-
+			rawMessage: 'Method App\Models\MusterRollItem::casualLaborer() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/MusterRollItem.php
+
+		-
+			rawMessage: 'Method App\Models\MusterRollItem::musterRoll() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/MusterRollItem.php
+
+		-
+			rawMessage: PHPDoc tag @use has invalid type Database\Factories\NotificationTemplateFactory.
+			identifier: class.notFound
+			count: 1
+			path: app/Models/NotificationTemplate.php
+
+		-
+			rawMessage: Type Database\Factories\NotificationTemplateFactory in generic type Illuminate\Database\Eloquent\Factories\HasFactory<Database\Factories\NotificationTemplateFactory> in PHPDoc tag @use is not subtype of template type TFactory of Illuminate\Database\Eloquent\Factories\Factory of trait Illuminate\Database\Eloquent\Factories\HasFactory.
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Models/NotificationTemplate.php
+
+		-
+			rawMessage: PHPDoc tag @use has invalid type Database\Factories\ProjectFactory.
+			identifier: class.notFound
+			count: 1
+			path: app/Models/Project.php
+
+		-
+			rawMessage: Type Database\Factories\ProjectFactory in generic type Illuminate\Database\Eloquent\Factories\HasFactory<Database\Factories\ProjectFactory> in PHPDoc tag @use is not subtype of template type TFactory of Illuminate\Database\Eloquent\Factories\Factory of trait Illuminate\Database\Eloquent\Factories\HasFactory.
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Models/Project.php
+
+		-
+			rawMessage: 'Class App\Models\ProjectDocument uses generic trait Illuminate\Database\Eloquent\Factories\HasFactory but does not specify its types: TFactory'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/ProjectDocument.php
+
+		-
+			rawMessage: 'Method App\Models\ProjectDocument::approver() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/ProjectDocument.php
+
+		-
+			rawMessage: 'Method App\Models\ProjectDocument::milestone() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/ProjectDocument.php
+
+		-
+			rawMessage: 'Method App\Models\ProjectDocument::project() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/ProjectDocument.php
+
+		-
+			rawMessage: 'Method App\Models\ProjectDocument::scopeApproved() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/ProjectDocument.php
+
+		-
+			rawMessage: 'Method App\Models\ProjectDocument::scopeApproved() has parameter $query with no type specified.'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Models/ProjectDocument.php
+
+		-
+			rawMessage: 'Method App\Models\ProjectDocument::scopeOfType() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/ProjectDocument.php
+
+		-
+			rawMessage: 'Method App\Models\ProjectDocument::scopeOfType() has parameter $query with no type specified.'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Models/ProjectDocument.php
+
+		-
+			rawMessage: 'Method App\Models\ProjectDocument::scopeUnderReview() has no return type specified.'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/ProjectDocument.php
+
+		-
+			rawMessage: 'Method App\Models\ProjectDocument::scopeUnderReview() has parameter $query with no type specified.'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Models/ProjectDocument.php
+
+		-
+			rawMessage: 'Method App\Models\ProjectDocument::uploader() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/ProjectDocument.php
+
+		-
+			rawMessage: 'Class App\Models\ProjectMilestone uses generic trait Illuminate\Database\Eloquent\Factories\HasFactory but does not specify its types: TFactory'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/ProjectMilestone.php
+
+		-
+			rawMessage: 'Method App\Models\ProjectMilestone::creator() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/ProjectMilestone.php
+
+		-
+			rawMessage: 'Method App\Models\ProjectMilestone::documents() return type with generic class Illuminate\Database\Eloquent\Relations\HasMany does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/ProjectMilestone.php
+
+		-
+			rawMessage: 'Method App\Models\ProjectMilestone::project() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/ProjectMilestone.php
+
+		-
+			rawMessage: 'Property App\Models\ProjectMilestone::$completed_at (Illuminate\Support\Carbon|null) does not accept Illuminate\Support\Carbon|string.'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Models/ProjectMilestone.php
+
+		-
+			rawMessage: 'Class App\Models\PurchaseOrder uses generic trait Illuminate\Database\Eloquent\Factories\HasFactory but does not specify its types: TFactory'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PurchaseOrder.php
+
+		-
+			rawMessage: 'Method App\Models\PurchaseOrder::approver() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PurchaseOrder.php
+
+		-
+			rawMessage: 'Method App\Models\PurchaseOrder::creator() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PurchaseOrder.php
+
+		-
+			rawMessage: 'Method App\Models\PurchaseOrder::goodsReceivingNotes() return type with generic class Illuminate\Database\Eloquent\Relations\HasMany does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PurchaseOrder.php
+
+		-
+			rawMessage: 'Method App\Models\PurchaseOrder::items() return type with generic class Illuminate\Database\Eloquent\Relations\HasMany does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PurchaseOrder.php
+
+		-
+			rawMessage: 'Method App\Models\PurchaseOrder::project() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PurchaseOrder.php
+
+		-
+			rawMessage: 'Method App\Models\PurchaseOrder::requisition() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PurchaseOrder.php
+
+		-
+			rawMessage: 'Method App\Models\PurchaseOrder::vendor() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PurchaseOrder.php
+
+		-
+			rawMessage: 'Class App\Models\PurchaseOrderItem uses generic trait Illuminate\Database\Eloquent\Factories\HasFactory but does not specify its types: TFactory'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PurchaseOrderItem.php
+
+		-
+			rawMessage: 'Method App\Models\PurchaseOrderItem::inventoryItem() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PurchaseOrderItem.php
+
+		-
+			rawMessage: 'Method App\Models\PurchaseOrderItem::purchaseOrder() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PurchaseOrderItem.php
+
+		-
+			rawMessage: 'Method App\Models\PurchaseOrderItem::receivingItems() return type with generic class Illuminate\Database\Eloquent\Relations\HasMany does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PurchaseOrderItem.php
+
+		-
+			rawMessage: Access to an undefined property Illuminate\Database\Eloquent\Model::$estimated_unit_price.
+			identifier: property.notFound
+			count: 1
+			path: app/Models/PurchaseRequisition.php
+
+		-
+			rawMessage: Access to an undefined property Illuminate\Database\Eloquent\Model::$quantity_requested.
+			identifier: property.notFound
+			count: 1
+			path: app/Models/PurchaseRequisition.php
+
+		-
+			rawMessage: 'Class App\Models\PurchaseRequisition uses generic trait Illuminate\Database\Eloquent\Factories\HasFactory but does not specify its types: TFactory'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PurchaseRequisition.php
+
+		-
+			rawMessage: 'Method App\Models\PurchaseRequisition::approver() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PurchaseRequisition.php
+
+		-
+			rawMessage: 'Method App\Models\PurchaseRequisition::items() return type with generic class Illuminate\Database\Eloquent\Relations\HasMany does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PurchaseRequisition.php
+
+		-
+			rawMessage: 'Method App\Models\PurchaseRequisition::project() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PurchaseRequisition.php
+
+		-
+			rawMessage: 'Method App\Models\PurchaseRequisition::purchaseOrders() return type with generic class Illuminate\Database\Eloquent\Relations\HasMany does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PurchaseRequisition.php
+
+		-
+			rawMessage: 'Method App\Models\PurchaseRequisition::requester() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PurchaseRequisition.php
+
+		-
+			rawMessage: 'Class App\Models\PurchaseRequisitionItem uses generic trait Illuminate\Database\Eloquent\Factories\HasFactory but does not specify its types: TFactory'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PurchaseRequisitionItem.php
+
+		-
+			rawMessage: 'Method App\Models\PurchaseRequisitionItem::inventoryItem() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PurchaseRequisitionItem.php
+
+		-
+			rawMessage: 'Method App\Models\PurchaseRequisitionItem::requisition() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PurchaseRequisitionItem.php
+
+		-
+			rawMessage: 'Class App\Models\Subcontractor uses generic trait Illuminate\Database\Eloquent\Factories\HasFactory but does not specify its types: TFactory'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Subcontractor.php
+
+		-
+			rawMessage: 'Method App\Models\Subcontractor::certificates() return type with generic class Illuminate\Database\Eloquent\Relations\HasMany does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Subcontractor.php
+
+		-
+			rawMessage: 'Method App\Models\Subcontractor::project() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Subcontractor.php
+
+		-
+			rawMessage: 'Class App\Models\SubcontractorCertificate uses generic trait Illuminate\Database\Eloquent\Factories\HasFactory but does not specify its types: TFactory'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/SubcontractorCertificate.php
+
+		-
+			rawMessage: 'Method App\Models\SubcontractorCertificate::approvedBy() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/SubcontractorCertificate.php
+
+		-
+			rawMessage: 'Method App\Models\SubcontractorCertificate::project() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/SubcontractorCertificate.php
+
+		-
+			rawMessage: 'Method App\Models\SubcontractorCertificate::subcontractor() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/SubcontractorCertificate.php
+
+		-
+			rawMessage: PHPDoc tag @use has invalid type Database\Factories\VendorFactory.
+			identifier: class.notFound
+			count: 1
+			path: app/Models/Vendor.php
+
+		-
+			rawMessage: Type Database\Factories\VendorFactory in generic type Illuminate\Database\Eloquent\Factories\HasFactory<Database\Factories\VendorFactory> in PHPDoc tag @use is not subtype of template type TFactory of Illuminate\Database\Eloquent\Factories\Factory of trait Illuminate\Database\Eloquent\Factories\HasFactory.
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Models/Vendor.php
+
+		-
+			rawMessage: Expression on left side of ?? is not nullable.
+			identifier: nullCoalesce.expr
+			count: 1
+			path: app/Notifications/ExpenseStatusNotification.php
+
+		-
+			rawMessage: Using nullsafe property access "?->name" on left side of ?? is unnecessary. Use -> instead.
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Notifications/ExpenseStatusNotification.php
+
+		-
+			rawMessage: Using nullsafe property access "?->name" on left side of ?? is unnecessary. Use -> instead.
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Notifications/InventoryLoanStatusNotification.php
+
+		-
+			rawMessage: 'Property App\Models\Attendance::$clock_in (Illuminate\Support\Carbon|null) does not accept Carbon\Carbon.'
+			identifier: assign.propertyType
+			count: 4
+			path: app/Services/AttendanceService.php
+
+		-
+			rawMessage: 'Property App\Models\Attendance::$clock_out (Illuminate\Support\Carbon|null) does not accept Carbon\Carbon.'
+			identifier: assign.propertyType
+			count: 4
+			path: app/Services/AttendanceService.php
+
+		-
+			rawMessage: 'Offset 0|1|2|3|4|5|6 on array{''Sunday'', ''Monday'', ''Tuesday'', ''Wednesday'', ''Thursday'', ''Friday'', ''Saturday''} on left side of ?? always exists and is not nullable.'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/EthiopianCalendarService.php
+
+		-
+			rawMessage: 'Offset 0|1|2|3|4|5|6 on array{''እሑድ'', ''ሰኞ'', ''ማክሰኞ'', ''ረቡዕ'', ''ሐሙስ'', ''ዓርብ'', ''ቅዳሜ''} on left side of ?? always exists and is not nullable.'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/EthiopianCalendarService.php
+
+		-
+			rawMessage: 'Method App\Services\QrCodeService::calculateReedSolomon() has parameter $data with no value type specified in iterable type array.'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/QrCodeService.php
+
+		-
+			rawMessage: 'Method App\Services\QrCodeService::calculateReedSolomon() return type has no value type specified in iterable type array.'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/QrCodeService.php
+
+		-
+			rawMessage: 'Method App\Services\QrCodeService::generateMatrix() return type has no value type specified in iterable type array.'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/QrCodeService.php
+
+		-
+			rawMessage: 'Method App\Services\QrCodeService::generatorPolynomial() return type has no value type specified in iterable type array.'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/QrCodeService.php
+
+		-
+			rawMessage: 'Method App\Services\QrCodeService::placeAlignment() has parameter $matrix with no value type specified in iterable type array.'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/QrCodeService.php
+
+		-
+			rawMessage: 'Method App\Services\QrCodeService::placeAlignment() has parameter $reserved with no value type specified in iterable type array.'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/QrCodeService.php
+
+		-
+			rawMessage: 'Method App\Services\QrCodeService::placeFinder() has parameter $matrix with no value type specified in iterable type array.'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/QrCodeService.php
+
+		-
+			rawMessage: 'Method App\Services\QrCodeService::placeFinder() has parameter $reserved with no value type specified in iterable type array.'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/QrCodeService.php
+
+		-
+			rawMessage: 'Method App\Services\QrCodeService::placeFormatInfo() has parameter $matrix with no value type specified in iterable type array.'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/QrCodeService.php
+
+		-
+			rawMessage: Offset int might not exist on array|null.
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Services/QrCodeService.php
+
+		-
+			rawMessage: Offset mixed might not exist on array|null.
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Services/QrCodeService.php
+
+		-
+			rawMessage: Property App\Services\QrCodeService::$gf256Log type has no value type specified in iterable type array.
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/QrCodeService.php
+
+		-
+			rawMessage: Cannot access property $id on App\Models\Project|null.
+			identifier: property.nonObject
+			count: 15
+			path: database/seeders/FinanceAndLaborSeeder.php
+
+		-
+			rawMessage: 'Cannot call method getDashboardRouteName() on App\Models\User|null.'
+			identifier: method.nonObject
+			count: 1
+			path: routes/web.php
+
+		-
+			rawMessage: 'Cannot call method toDateString() on Carbon\Carbon|null.'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Feature/ClientBillingWorkflowTest.php
+
+		-
+			rawMessage: Cannot access property $approved_at on App\Models\ProjectDocument|null.
+			identifier: property.nonObject
+			count: 1
+			path: tests/Feature/EthiopianCalendarAndDocumentsTest.php
+
+		-
+			rawMessage: Cannot access property $approved_by on App\Models\ProjectDocument|null.
+			identifier: property.nonObject
+			count: 2
+			path: tests/Feature/EthiopianCalendarAndDocumentsTest.php
+
+		-
+			rawMessage: Cannot access property $file_path on App\Models\ProjectDocument|null.
+			identifier: property.nonObject
+			count: 1
+			path: tests/Feature/EthiopianCalendarAndDocumentsTest.php
+
+		-
+			rawMessage: Cannot access property $id on App\Models\ProjectDocument|null.
+			identifier: property.nonObject
+			count: 4
+			path: tests/Feature/EthiopianCalendarAndDocumentsTest.php
+
+		-
+			rawMessage: Cannot access property $status on App\Models\ProjectDocument|null.
+			identifier: property.nonObject
+			count: 3
+			path: tests/Feature/EthiopianCalendarAndDocumentsTest.php
+
+		-
+			rawMessage: 'Cannot call method refresh() on App\Models\ProjectDocument|null.'
+			identifier: method.nonObject
+			count: 2
+			path: tests/Feature/EthiopianCalendarAndDocumentsTest.php
+
+		-
+			rawMessage: 'Parameter #2 $string of method PHPUnit\Framework\Assert::assertStringStartsWith() expects string, string|null given.'
+			identifier: argument.type
+			count: 1
+			path: tests/Feature/EthiopianCalendarAndDocumentsTest.php
+
+		-
+			rawMessage: Cannot access property $physical_progress_percentage on App\Models\Project|null.
+			identifier: property.nonObject
+			count: 3
+			path: tests/Feature/Finance/ProjectMilestoneTest.php
+
+		-
+			rawMessage: Cannot access property $read_at on Illuminate\Notifications\DatabaseNotification|null.
+			identifier: property.nonObject
+			count: 4
+			path: tests/Feature/NotificationTest.php
+
+		-
+			rawMessage: Cannot access property $id on Illuminate\Database\Eloquent\Model|null.
+			identifier: property.nonObject
+			count: 2
+			path: tests/Feature/ProcurementWorkflowTest.php
+
+		-
+			rawMessage: Cannot access property $item_name on Illuminate\Database\Eloquent\Model|null.
+			identifier: property.nonObject
+			count: 1
+			path: tests/Feature/ProcurementWorkflowTest.php
+
+		-
+			rawMessage: Cannot access property $quantity_received on Illuminate\Database\Eloquent\Model|null.
+			identifier: property.nonObject
+			count: 1
+			path: tests/Feature/ProcurementWorkflowTest.php
+
+		-
+			rawMessage: Cannot access property $unit_of_measurement on Illuminate\Database\Eloquent\Model|null.
+			identifier: property.nonObject
+			count: 1
+			path: tests/Feature/ProcurementWorkflowTest.php
+
+		-
+			rawMessage: 'Call to method PHPUnit\Framework\Assert::assertSame() with 1 and 1 will always evaluate to true.'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Unit/ExampleTest.php
