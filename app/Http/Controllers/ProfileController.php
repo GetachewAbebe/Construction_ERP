@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Models\Employee;
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -21,8 +23,10 @@ class ProfileController extends Controller
      */
     public function show(): Response
     {
-        /** @var \App\Models\User $user */
         $user = Auth::user();
+        if (! $user instanceof User) {
+            abort(401);
+        }
         $user->loadMissing(['employee', 'roles', 'permissions']);
 
         $userData = [
@@ -64,8 +68,10 @@ class ProfileController extends Controller
      */
     public function edit(): Response
     {
-        /** @var \App\Models\User $user */
         $user = Auth::user();
+        if (! $user instanceof User) {
+            abort(401);
+        }
         $user->loadMissing(['employee', 'roles']);
 
         $userData = [
@@ -97,10 +103,12 @@ class ProfileController extends Controller
     /**
      * Update the authenticated user's profile.
      */
-    public function update(Request $request)
+    public function update(Request $request): RedirectResponse
     {
-        /** @var \App\Models\User $user */
         $user = Auth::user();
+        if (! $user instanceof User) {
+            abort(401);
+        }
 
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -111,16 +119,16 @@ class ProfileController extends Controller
         ]);
 
         // Handle Name Parts
-        $parts = explode(' ', trim($request->name));
-        $user->first_name = array_shift($parts);
+        $parts = explode(' ', trim((string) $request->name));
+        $user->first_name = (string) array_shift($parts);
         $user->last_name = array_pop($parts) ?: '';
         $user->middle_name = implode(' ', $parts);
 
-        $user->email = $request->email;
-        $user->phone_number = $request->phone_number;
+        $user->email = (string) $request->email;
+        $user->phone_number = $request->phone_number ? (string) $request->phone_number : null;
 
         if ($request->filled('password')) {
-            $user->password = Hash::make($request->password);
+            $user->password = Hash::make((string) $request->password);
         }
 
         $user->save();
@@ -130,7 +138,7 @@ class ProfileController extends Controller
 
         // Auto-repair link if it's missing (e.g. from legacy import or case mismatch)
         if (! $employee) {
-            $employee = \App\Models\Employee::where('email', $user->email)->first();
+            $employee = Employee::where('email', $user->email)->first();
             if ($employee) {
                 $employee->update(['user_id' => $user->id]);
             }
@@ -144,10 +152,15 @@ class ProfileController extends Controller
                     Storage::disk('public')->delete($employee->profile_picture);
                 }
 
-                $path = $request->file('profile_picture')->store('employees', 'public');
-                // Ensure forward slashes for cross-platform compatibility
-                $standardPath = str_replace('\\', '/', $path);
-                $employee->update(['profile_picture' => $standardPath]);
+                $uploaded = $request->file('profile_picture');
+                if ($uploaded) {
+                    $path = $uploaded->store('employees', 'public');
+                    if ($path !== false) {
+                        // Ensure forward slashes for cross-platform compatibility
+                        $standardPath = str_replace('\\', '/', $path);
+                        $employee->update(['profile_picture' => $standardPath]);
+                    }
+                }
             }
         }
 

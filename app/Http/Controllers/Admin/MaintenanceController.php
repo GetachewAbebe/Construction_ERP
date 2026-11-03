@@ -5,14 +5,19 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class MaintenanceController extends Controller
 {
-    public function index()
+    public function index(): InertiaResponse
     {
         // Get system information
         $systemInfo = [
@@ -49,7 +54,7 @@ class MaintenanceController extends Controller
         return \Inertia\Inertia::render('Admin/Maintenance/Index', compact('systemInfo', 'cacheInfo', 'storageInfo', 'logFiles', 'pendingMigrations', 'backups'));
     }
 
-    public function runMigrations()
+    public function runMigrations(): RedirectResponse
     {
         try {
             // Use --force for production environment compatibility
@@ -64,7 +69,7 @@ class MaintenanceController extends Controller
         }
     }
 
-    private function getPendingMigrations()
+    private function getPendingMigrations(): int
     {
         try {
             Artisan::call('migrate:status');
@@ -77,7 +82,7 @@ class MaintenanceController extends Controller
         }
     }
 
-    public function clearCache()
+    public function clearCache(): RedirectResponse
     {
         try {
             Artisan::call('cache:clear');
@@ -93,7 +98,7 @@ class MaintenanceController extends Controller
         }
     }
 
-    public function optimizeSystem()
+    public function optimizeSystem(): RedirectResponse
     {
         try {
             Artisan::call('optimize');
@@ -109,7 +114,7 @@ class MaintenanceController extends Controller
         }
     }
 
-    public function clearLogs()
+    public function clearLogs(): RedirectResponse
     {
         try {
             $logPath = storage_path('logs');
@@ -129,7 +134,7 @@ class MaintenanceController extends Controller
         }
     }
 
-    public function createBackup()
+    public function createBackup(): RedirectResponse
     {
         try {
             $timestamp = now()->format('Y-m-d_His');
@@ -189,7 +194,7 @@ class MaintenanceController extends Controller
         }
     }
 
-    public function downloadBackup($filename)
+    public function downloadBackup(string $filename): BinaryFileResponse|RedirectResponse
     {
         $filename = basename($filename);
         $backupPath = storage_path("app/backups/{$filename}");
@@ -202,12 +207,15 @@ class MaintenanceController extends Controller
         return response()->download($backupPath);
     }
 
-    public function listBackups()
+    public function listBackups(): JsonResponse
     {
         return response()->json($this->listBackupsData());
     }
 
-    private function listBackupsData()
+    /**
+     * @return list<array{name: string, size: string, date: string}>
+     */
+    private function listBackupsData(): array
     {
         $backupPath = storage_path('app/backups');
 
@@ -229,7 +237,7 @@ class MaintenanceController extends Controller
         return $backups;
     }
 
-    private function getDirectorySize($path)
+    private function getDirectorySize(string $path): string
     {
         if (! File::exists($path)) {
             return '0 B';
@@ -243,7 +251,7 @@ class MaintenanceController extends Controller
         return $this->formatBytes($size);
     }
 
-    private function formatBytes($bytes, $precision = 2)
+    private function formatBytes(float|int $bytes, int $precision = 2): string
     {
         $units = ['B', 'KB', 'MB', 'GB', 'TB'];
 
@@ -254,7 +262,10 @@ class MaintenanceController extends Controller
         return round($bytes, $precision).' '.$units[$i];
     }
 
-    private function getRecentLogFiles($limit = 5)
+    /**
+     * @return list<array{name: string, size: string, modified: string}>
+     */
+    private function getRecentLogFiles(int $limit = 5): array
     {
         $logPath = storage_path('logs');
 
