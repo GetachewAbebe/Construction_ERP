@@ -1,111 +1,128 @@
-Natanem Engineering ERP
+# Natanem Engineering ERP
 
-A modular Laravel 12 ERP platform designed for construction companies to manage Inventory, Employees, Finance, and Item Lending workflows with built-in role-based access control.
+An enterprise-grade construction and engineering enterprise resource planning (ERP) platform built on **Laravel 12 (PHP 8.2)** and **Inertia.js + React 19**, backed by **PostgreSQL 16**.
 
-📌 Features
-🔐 Authentication
+---
 
-Custom login page (app.blade + home.blade).
+## 🏗 Architecture & Modules
 
-Role-based dashboard routing.
+### 1. Unified Single-Page Application (SPA)
+- **Frontend Stack:** React 19, Inertia.js, Tailwind CSS v4, daisyUI (Natanem Executive Theme), Lucide Icons, and ApexCharts.
+- **Calendar Support:** Dual Ethiopian & Gregorian calendar subsystem with automated conversion and display toggles.
+- **Role-Based Routing:** Automated dashboard dispatching based on verified Spatie roles and permissions.
 
-Prevent-back-history middleware to avoid cached pages after logout.
+### 2. Operational Modules
+- **Human Resources:** Employee directory, department & position management, attendance tracking (morning/afternoon session credits), leave approvals workflow, and salary analysis.
+- **Procurement & Supply Chain:** Purchase Requisitions (PR), Purchase Orders (PO), Goods Receiving Notes (Store Receiving Vouchers), and Vendor management.
+- **Inventory & Asset Management:** Categorized stock items, asset classifications, item lending (loans) with atomic database lock reservations, return workflows, and full audit logs.
+- **Fleet & Heavy Machinery:** Equipment registration, maintenance work orders, run-time logs, and service status tracking.
+- **Finance & Contracts:** Expense vouchers, client interim payment certificates (IPC), subcontractor measurement sheets, and financial dashboard metrics.
+- **Site Operations & EDMS:** Daily Project Reports (DPR), Engineering Document Management (blueprints, revisioning, approval states), and Casual Labor muster rolls.
+- **Paper Prints & QR Verification:** Dedicated print-styled vouchers, gate passes, and work orders accompanied by cryptographically signed, public QR code verification routes.
 
-👥 User & Role Management
+---
 
-Administrators can:
+## 🧱 Tech Stack
 
-Create, edit, update, and delete users.
+| Component | Technology | Description |
+|---|---|---|
+| **Backend Framework** | Laravel 12.x | PHP 8.2+ with strict typing (`declare(strict_types=1)`) |
+| **Frontend Framework** | React 19 & Inertia.js 2.x | Component-driven SPA without API boilerplate |
+| **Styling & Theme** | Tailwind CSS v4 + daisyUI | Executive Navy & Construction Amber design system |
+| **Database** | PostgreSQL 16 | Relational data persistence with UUIDs & foreign keys |
+| **Access Control** | Spatie Laravel Permission 6.x | Role & permission middleware (`Administrator`, `HR`, `Inventory`, `Finance`) |
+| **Code Quality** | PHPStan / Larastan (Level 8) | **0 baseline technical debt** across all models, controllers, and requests |
+| **Environment** | Laravel Sail (Docker) | Isolated local dev environment (`php82-composer`, `postgres:16-alpine`) |
 
-Assign roles (Administrator, Human Resource Manager, Inventory Manager, Financial Manager).
+---
 
-Uses Spatie Laravel Permission behind the scenes.
+## 🚀 Getting Started
 
-🏗 Modules
-1️⃣ Human Resource Module
+### Prerequisites
+- Docker & Docker Compose **or** PHP 8.2+, Composer, Node.js 20+, and PostgreSQL 16.
 
-Manage Employees (CRUD).
+### Running with Laravel Sail (Recommended)
 
-Manage Leave Requests.
+1. **Clone and enter repository:**
+   ```bash
+   git clone <repo-url> Construction_ERP
+   cd Construction_ERP
+   ```
 
-Admin approval system for submitted leave.
+2. **Initialize Environment Configuration:**
+   ```bash
+   cp .env.example .env
+   ```
 
-View approved leaves history.
+3. **Start Docker Environment:**
+   ```bash
+   ./vendor/bin/sail up -d
+   ```
 
-2️⃣ Inventory Module
+4. **Install Dependencies & Run Migrations:**
+   ```bash
+   ./vendor/bin/sail composer install
+   ./vendor/bin/sail artisan key:generate
+   ./vendor/bin/sail artisan migrate --seed
+   ./vendor/bin/sail npm install
+   ./vendor/bin/sail npm run build
+   ```
 
-Manage inventory items (CRUD).
+5. **Access Application:**
+   Navigate to `http://localhost` in your browser.
 
-Track quantities dynamically.
+---
 
-Create item lending (loan) requests to employees.
+## 🧪 Quality & Testing
 
-View pending, approved, returned, and rejected loans.
+- **Static Analysis (PHPStan Level 8):**
+  ```bash
+  ./vendor/bin/sail phpstan analyse
+  ```
+- **Automated Test Suite (PHPUnit):**
+  ```bash
+  ./vendor/bin/sail artisan test
+  ```
+- **Code Styling (Laravel Pint):**
+  ```bash
+  ./vendor/bin/sail pint --test
+  ```
 
-Admin approval workflow:
+---
 
-Approve loan → deduct quantity.
+## 📁 Repository Structure
 
-Reject loan → no quantity change.
-
-Mark returned → restore quantity.
-
-3️⃣ Finance Module
-
-Finance dashboard ready for expansion (invoices, payments, expenses).
-
-4️⃣ Admin Module
-
-System overview dashboard.
-
-User management.
-
-All approvals in one place
-
-Leave approvals
-
-Item lending approvals
-
-🧱 Tech Stack
-Category Technology
-Backend Laravel 12 (PHP 8.2)
-Frontend Blade, TailwindCSS
-Database PostgreSQL
-Permissions Spatie/laravel-permission
-UI Tailwind, Bootstrap Icons
-Authentication Laravel Auth
-Logging Laravel logging + custom controllers
-Deployment Laravel artisan + environment configs
-📁 Project Structure
-app/
- ├── Http/
- │    ├── Controllers/
- │    │     ├── AdminUserController.php
- │    │     ├── DashboardController.php
- │    │     ├── Admin/
- │    │     │     └── InventoryLoanApprovalController.php
- │    │     ├── HR/
- │    │     │     ├── EmployeeController.php
- │    │     │     └── LeaveRequestController.php
- │    │     ├── Inventory/
- │    │     │     ├── InventoryItemController.php
- │    │     │     └── InventoryLoanController.php
- │    ├── Middleware/
- │    │     ├── RoleMiddleware.php
- │    │     └── PreventBackHistory.php
- ├── Models/
- │    ├── User.php
- │    ├── Employee.php
- │    ├── InventoryItem.php
- │    ├── InventoryLoan.php
- │    └── EmployeeOnLeave.php
-resources/
- ├── views/
- │    ├── layouts/app.blade.php
- │    ├── dashboards/
- │    ├── admin/
- │    ├── inventory/
- │    ├── hr/
- │    └── finance/
-routes/
- └── web.php
+```
+├── app/
+│   ├── Http/
+│   │   ├── Controllers/     # Admin, Finance, HR, Inventory, Operations, Verification
+│   │   ├── Middleware/      # Spatie RoleMiddleware, PreventBackHistory, RedirectIfAuthenticated
+│   │   └── Requests/        # FormRequests with strict validation rules and role authorization
+│   ├── Mail/                # Notification mailables (6 request & approval classes)
+│   ├── Models/              # Eloquent models with typed properties & relationships
+│   ├── Notifications/       # System & email notifications
+│   └── Services/            # Business domain services (Attendance, Inventory, HR, Assets)
+├── database/
+│   ├── migrations/          # Complete schema definition
+│   └── seeders/             # System settings, roles, demo dataset seeders
+├── resources/
+│   ├── css/
+│   │   └── app.css          # Design system stylesheet (Tailwind v4 + daisyUI)
+│   ├── js/
+│   │   ├── Components/      # Shared React components (Calendar, Charts, Layouts)
+│   │   ├── Layouts/         # AuthenticatedLayout, GuestLayout
+│   │   ├── Pages/           # React page components (Admin, Dashboards, HR, Inventory, etc.)
+│   │   └── Utils/           # Ethiopian calendar conversions and utilities
+│   └── views/
+│       ├── app.blade.php    # Single Inertia HTML entry point
+│       ├── emails/          # Transactional email blade templates
+│       ├── prints/          # Dedicated paper print templates
+│       └── verification/    # Public QR verification view templates
+└── routes/
+    ├── web.php              # Root web routes & print/document endpoints
+    ├── admin.php            # Administrator & system configuration routes
+    ├── hr.php               # Human resource management routes
+    ├── inventory.php        # Procurement & inventory management routes
+    ├── finance.php          # Accounting & project financial routes
+    └── api.php              # Sanctum API token routes
+```
