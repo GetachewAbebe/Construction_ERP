@@ -37,8 +37,12 @@ class InventoryLoansActionTest extends TestCase
             ->call('approve', $loan->id)
             ->assertHasNoErrors();
 
-        $this->assertSame('approved', $loan->fresh()->status);
-        $this->assertSame(7, $item->fresh()->quantity); // 10 - 3
+        $refreshedLoan = $loan->fresh();
+        $refreshedItem = $item->fresh();
+        $this->assertNotNull($refreshedLoan);
+        $this->assertNotNull($refreshedItem);
+        $this->assertSame('approved', $refreshedLoan->status);
+        $this->assertSame(7, (int) $refreshedItem->quantity); // 10 - 3
     }
 
     public function test_approving_an_already_processed_loan_does_not_deduct_stock_again(): void
@@ -63,7 +67,11 @@ class InventoryLoansActionTest extends TestCase
             ->assertHasNoErrors();
 
         // Status unchanged and stock untouched — the re-check inside the lock rejected it.
-        $this->assertSame('approved', $loan->fresh()->status);
-        $this->assertSame(10, $item->fresh()->quantity);
+        $refreshedLoan = $loan->fresh();
+        $refreshedItem = $item->fresh();
+        $this->assertNotNull($refreshedLoan);
+        $this->assertNotNull($refreshedItem);
+        $this->assertSame('approved', $refreshedLoan->status);
+        $this->assertSame(10, (int) $refreshedItem->quantity);
     }
 }

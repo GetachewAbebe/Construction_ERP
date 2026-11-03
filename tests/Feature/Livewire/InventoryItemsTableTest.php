@@ -62,7 +62,9 @@ class InventoryItemsTableTest extends TestCase
             ->call('save')
             ->assertHasNoErrors();
 
-        $this->assertSame(12, (int) $item->fresh()->quantity);
+        $refreshed = $item->fresh();
+        $this->assertNotNull($refreshed);
+        $this->assertSame(12, (int) $refreshed->quantity);
         $this->assertSame(1, InventoryLog::where('inventory_item_id', $item->id)->where('reason', 'Manual Adjustment')->count());
     }
 }

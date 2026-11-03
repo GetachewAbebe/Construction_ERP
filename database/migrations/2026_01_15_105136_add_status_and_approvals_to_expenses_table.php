@@ -15,8 +15,8 @@ return new class extends Migration
     {
         Schema::table('expenses', function (Blueprint $table) {
             $table->string('status')->default('pending')->after('reference_no'); // pending, approved, rejected
-            $table->foreignId('approved_by')->nullable()->constrained('users')->onDelete('set null')->after('status');
-            $table->foreignId('rejected_by')->nullable()->constrained('users')->onDelete('set null')->after('approved_by');
+            $table->foreignId('approved_by')->nullable()->after('status')->constrained('users')->onDelete('set null');
+            $table->foreignId('rejected_by')->nullable()->after('approved_by')->constrained('users')->onDelete('set null');
             $table->text('rejection_reason')->nullable()->after('rejected_by');
         });
     }

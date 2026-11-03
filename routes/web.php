@@ -93,6 +93,7 @@ Route::get('/profile-picture/{filename}', [App\Http\Controllers\ProfilePictureCo
 // Notifications & Profile
 Route::middleware('auth')->group(function () {
     Route::get('/profile', function () {
+        /** @var \App\Models\User $user */
         $user = auth()->user();
         if ($user->hasRole(['HumanResourceManager', 'Human Resource Manager']) || str_contains(strtolower((string) $user->role), 'hr') || str_contains(strtolower((string) $user->role), 'human')) {
             return redirect()->route('hr.profile.show');
@@ -107,6 +108,7 @@ Route::middleware('auth')->group(function () {
     })->name('profile');
 
     Route::get('/notifications', function () {
+        /** @var \App\Models\User $user */
         $user = auth()->user();
         if ($user->hasRole(['HumanResourceManager', 'Human Resource Manager']) || str_contains(strtolower((string) $user->role), 'hr') || str_contains(strtolower((string) $user->role), 'human')) {
             return redirect()->route('hr.notifications');

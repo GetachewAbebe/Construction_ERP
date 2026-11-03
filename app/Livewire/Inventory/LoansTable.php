@@ -71,6 +71,8 @@ class LoansTable extends Component
 
             // Lock the item so two loans on the same item can't both pass the
             // stock check against a stale quantity.
+            /** @var \App\Models\InventoryItem|null $item */
+            /** @var \App\Models\InventoryItem|null $item */
             $item = $loan->item()->lockForUpdate()->first();
 
             if (! $item || $item->quantity < $loan->quantity) {
@@ -136,6 +138,7 @@ class LoansTable extends Component
                 return 'already';
             }
 
+            /** @var \App\Models\InventoryItem|null $item */
             $item = $loan->item()->lockForUpdate()->first();
 
             if ($item) {

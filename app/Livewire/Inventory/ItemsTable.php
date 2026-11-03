@@ -80,6 +80,9 @@ class ItemsTable extends Component
         $this->resetPage();
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     protected function rules(): array
     {
         return [
