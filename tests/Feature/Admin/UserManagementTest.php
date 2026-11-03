@@ -119,4 +119,26 @@ class UserManagementTest extends TestCase
 
         $this->assertSoftDeleted($user);
     }
+
+    public function test_user_can_view_employee_profile(): void
+    {
+        $admin = $this->actingAdmin();
+        $employee = Employee::create([
+            'first_name' => 'Jim',
+            'last_name' => 'Halpert',
+            'email' => 'jim.halpert@example.com',
+            'department' => 'Sales',
+            'position' => 'Senior Sales Representative',
+            'status' => 'Active',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('hr.employees.show', $employee))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('HR/Employees/Show')
+                ->has('employee')
+                ->where('employee.id', $employee->id)
+            );
+    }
 }

@@ -9,6 +9,7 @@ use App\Http\Requests\HR\StoreEmployeeRequest;
 use App\Http\Requests\HR\UpdateEmployeeRequest;
 use App\Models\Department;
 use App\Models\Employee;
+use App\Models\LeaveRequest;
 use App\Models\Position;
 use App\Services\HumanResourceService;
 use Illuminate\Contracts\View\View;
@@ -48,6 +49,28 @@ class EmployeeController extends Controller
 
         return redirect()->route('hr.employees.index')
             ->with('success', 'Professional identity successfully onboarded and archived.');
+    }
+
+    public function show(Employee $employee): InertiaResponse
+    {
+        $employee->load([
+            'department_rel',
+            'position_rel',
+            'user',
+            'attendances' => function ($query): void {
+                $query->latest('clock_in')->take(10);
+            },
+        ]);
+
+        $recentLeaves = LeaveRequest::where('employee_id', $employee->id)
+            ->latest('start_date')
+            ->take(5)
+            ->get();
+
+        return Inertia::render('HR/Employees/Show', [
+            'employee' => $employee,
+            'recentLeaves' => $recentLeaves,
+        ]);
     }
 
     public function edit(Employee $employee): InertiaResponse

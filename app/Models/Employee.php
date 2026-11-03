@@ -195,6 +195,16 @@ class Employee extends Model
     }
 
     /**
+     * Get the leave requests for the employee.
+     *
+     * @return HasMany<LeaveRequest, $this>
+     */
+    public function leaveRequests(): HasMany
+    {
+        return $this->hasMany(LeaveRequest::class);
+    }
+
+    /**
      * PREMIUM SOLUTION: Get profile picture URL with intelligent fallback
      * Works regardless of symlink configuration or server setup
      */

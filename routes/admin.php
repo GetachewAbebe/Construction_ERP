@@ -145,6 +145,7 @@ Route::middleware([
         // HR Shadow
         Route::prefix('hr')->name('hr.')->group(function () {
             Route::get('/employees', [EmployeeController::class, 'index'])->name('employees.index');
+            Route::get('/employees/{employee}', [EmployeeController::class, 'show'])->name('employees.show');
             Route::get('/employees/{employee}/edit', [EmployeeController::class, 'edit'])->name('employees.edit');
             Route::get('/leaves', [LeaveRequestController::class, 'index'])->name('leaves.index');
             Route::get('/attendance', [App\Http\Controllers\HR\AttendanceController::class, 'index'])->name('attendance.index');
