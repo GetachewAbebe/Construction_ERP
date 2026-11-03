@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -12,7 +14,7 @@ class SimpleAuthController extends Controller
     /**
      * Handle login POST (from "/").
      */
-    public function login(Request $request)
+    public function login(Request $request): RedirectResponse
     {
         // Change this to 'username' if you log in with username
         $credentials = $request->validate([
@@ -33,6 +35,9 @@ class SimpleAuthController extends Controller
         $request->session()->regenerate();
 
         $user = Auth::user();
+        if (! $user instanceof User) {
+            abort(401);
+        }
 
         // Centralized redirection logic from User model
         $routeName = $user->getDashboardRouteName();
@@ -48,7 +53,7 @@ class SimpleAuthController extends Controller
     /**
      * Handle logout POST.
      */
-    public function logout(Request $request)
+    public function logout(Request $request): RedirectResponse
     {
         Auth::logout();
 

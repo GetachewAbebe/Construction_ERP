@@ -6,18 +6,23 @@ namespace App\Http\Controllers\HR;
 
 use App\Enums\LeaveStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\HR\StoreLeaveRequest;
 use App\Mail\NewLeaveRequestMail;
 use App\Models\Employee;
 use App\Models\LeaveRequest;
 use App\Models\User;
 use App\Notifications\LeaveRequestStatusNotification;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 
 class LeaveRequestController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): InertiaResponse
     {
         $view = $request->get('view', 'active');
 
@@ -70,14 +75,14 @@ class LeaveRequestController extends Controller
         ]);
     }
 
-    public function create()
+    public function create(): InertiaResponse
     {
         $employees = Employee::orderBy('last_name')->orderBy('first_name')->get(['id', 'first_name', 'last_name']);
 
-        return \Inertia\Inertia::render('HR/Leaves/Create', compact('employees'));
+        return Inertia::render('HR/Leaves/Create', compact('employees'));
     }
 
-    public function store(\App\Http\Requests\HR\StoreLeaveRequest $request)
+    public function store(StoreLeaveRequest $request): RedirectResponse
     {
         $data = $request->validated();
 
@@ -92,8 +97,11 @@ class LeaveRequestController extends Controller
 
             try {
                 Notification::send($admins, new LeaveRequestStatusNotification($leaveRequest, 'request'));
-                foreach ($admins as $admin) {
-                    Mail::to($admin->email)->send(new NewLeaveRequestMail($leaveRequest, auth()->user()));
+                $currentUser = auth()->user();
+                if ($currentUser instanceof User) {
+                    foreach ($admins as $admin) {
+                        Mail::to($admin->email)->send(new NewLeaveRequestMail($leaveRequest, $currentUser));
+                    }
                 }
             } catch (\Exception $e) {
                 \Log::error('Leave request notification dispatch failed: '.$e->getMessage());
@@ -109,7 +117,7 @@ class LeaveRequestController extends Controller
         }
     }
 
-    public function getLeaveDates(Employee $employee)
+    public function getLeaveDates(Employee $employee): JsonResponse
     {
         $leaves = LeaveRequest::where('employee_id', $employee->id)
             ->whereIn('status', [LeaveStatus::Pending->value, LeaveStatus::Approved->value])
@@ -126,10 +134,10 @@ class LeaveRequestController extends Controller
         return response()->json($leaves);
     }
 
-    public function show(LeaveRequest $leave)
+    public function show(LeaveRequest $leave): InertiaResponse
     {
         $leave->load('employee');
 
-        return \Inertia\Inertia::render('HR/Leaves/Show', compact('leave'));
+        return Inertia::render('HR/Leaves/Show', compact('leave'));
     }
 }

@@ -6,20 +6,22 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class ActivityLogController extends Controller
 {
-    public function index()
+    public function index(): Response
     {
         $logs = ActivityLog::with('user')
             ->latest()
             ->paginate(50);
 
-        return \Inertia\Inertia::render('Admin/ActivityLogs/Index', compact('logs'));
+        return Inertia::render('Admin/ActivityLogs/Index', compact('logs'));
     }
 
-    public function show(ActivityLog $activityLog)
+    public function show(ActivityLog $activityLog): Response
     {
-        return \Inertia\Inertia::render('Admin/ActivityLogs/Show', ['log' => $activityLog->load('user')]);
+        return Inertia::render('Admin/ActivityLogs/Show', ['log' => $activityLog->load('user')]);
     }
 }

@@ -19,30 +19,6 @@ parameters:
 			path: app/Console/Commands/SyncUsersToEmployees.php
 
 		-
-			rawMessage: 'Method App\Http\Controllers\Admin\ActivityLogController::index() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Admin/ActivityLogController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\Admin\ActivityLogController::show() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Admin/ActivityLogController.php
-
-		-
-			rawMessage: 'Parameter #1 $view of function view expects view-string|null, string given.'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/Admin/ActivityLogController.php
-
-		-
-			rawMessage: Relation 'user' is not found in App\Models\ActivityLog model.
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Admin/ActivityLogController.php
-
-		-
 			rawMessage: 'Called ''pluck'' on Laravel collection, but could have been retrieved as a query.'
 			identifier: larastan.noUnnecessaryCollectionCall
 			count: 1
@@ -77,48 +53,6 @@ parameters:
 			identifier: missingType.return
 			count: 1
 			path: app/Http/Controllers/Admin/ItemLoanApprovalController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\Admin\NotificationTemplateController::create() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Admin/NotificationTemplateController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\Admin\NotificationTemplateController::destroy() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Admin/NotificationTemplateController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\Admin\NotificationTemplateController::edit() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Admin/NotificationTemplateController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\Admin\NotificationTemplateController::index() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Admin/NotificationTemplateController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\Admin\NotificationTemplateController::preview() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Admin/NotificationTemplateController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\Admin\NotificationTemplateController::store() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Admin/NotificationTemplateController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\Admin\NotificationTemplateController::update() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Admin/NotificationTemplateController.php
 
 		-
 			rawMessage: 'Called ''pluck'' on Laravel collection, but could have been retrieved as a query.'
@@ -241,45 +175,6 @@ parameters:
 			path: app/Http/Controllers/HR/ApprovedLeavesController.php
 
 		-
-			rawMessage: '''
-				Call to deprecated method get() of class Illuminate\Http\Request:
-				use ->input() instead
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: app/Http/Controllers/HR/LeaveRequestController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\HR\LeaveRequestController::create() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/HR/LeaveRequestController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\HR\LeaveRequestController::getLeaveDates() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/HR/LeaveRequestController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\HR\LeaveRequestController::index() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/HR/LeaveRequestController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\HR\LeaveRequestController::show() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/HR/LeaveRequestController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\HR\LeaveRequestController::store() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/HR/LeaveRequestController.php
-
-		-
 			rawMessage: 'Cannot call method getDashboardRouteName() on App\Models\User|null.'
 			identifier: method.nonObject
 			count: 1
@@ -290,42 +185,6 @@ parameters:
 			identifier: missingType.return
 			count: 1
 			path: app/Http/Controllers/HomeController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\Inventory\InventoryItemController::create() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Inventory/InventoryItemController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\Inventory\InventoryItemController::destroy() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Inventory/InventoryItemController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\Inventory\InventoryItemController::edit() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Inventory/InventoryItemController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\Inventory\InventoryItemController::index() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Inventory/InventoryItemController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\Inventory\InventoryItemController::store() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Inventory/InventoryItemController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\Inventory\InventoryItemController::update() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Inventory/InventoryItemController.php
 
 		-
 			rawMessage: 'Access to an undefined property App\Models\InventoryItem|Illuminate\Database\Eloquent\Collection<int, App\Models\InventoryItem>::$available_quantity.'
@@ -362,30 +221,6 @@ parameters:
 			identifier: larastan.relationExistence
 			count: 1
 			path: app/Http/Controllers/Inventory/InventoryLogController.php
-
-		-
-			rawMessage: Cannot access property $role on App\Models\User|null.
-			identifier: property.nonObject
-			count: 1
-			path: app/Http/Controllers/SimpleAuthController.php
-
-		-
-			rawMessage: 'Cannot call method getDashboardRouteName() on App\Models\User|null.'
-			identifier: method.nonObject
-			count: 1
-			path: app/Http/Controllers/SimpleAuthController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\SimpleAuthController::login() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/SimpleAuthController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\SimpleAuthController::logout() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/SimpleAuthController.php
 
 		-
 			rawMessage: 'Call to function method_exists() with App\Models\User and ''hasAnyRole'' will always evaluate to true.'
@@ -680,24 +515,6 @@ parameters:
 			identifier: missingType.return
 			count: 1
 			path: app/Models/InventoryLog.php
-
-		-
-			rawMessage: 'Class App\Models\NotificationTemplate uses generic trait Illuminate\Database\Eloquent\Factories\HasFactory but does not specify its types: TFactory'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/NotificationTemplate.php
-
-		-
-			rawMessage: 'Method App\Models\NotificationTemplate::getAvailableVariablesAttribute() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/NotificationTemplate.php
-
-		-
-			rawMessage: 'Method App\Models\NotificationTemplate::render() has parameter $data with no value type specified in iterable type array.'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Models/NotificationTemplate.php
 
 		-
 			rawMessage: 'Class App\Models\Position uses generic trait Illuminate\Database\Eloquent\Factories\HasFactory but does not specify its types: TFactory'

@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class NotificationTemplate extends Model
 {
+    /** @use HasFactory<\Database\Factories\NotificationTemplateFactory> */
     use HasFactory;
 
     protected $fillable = [
@@ -29,7 +30,7 @@ class NotificationTemplate extends Model
     /**
      * Get available template variables as a formatted string
      */
-    public function getAvailableVariablesAttribute()
+    public function getAvailableVariablesAttribute(): string
     {
         if (empty($this->variables)) {
             return 'No variables available';
@@ -37,18 +38,20 @@ class NotificationTemplate extends Model
 
         return implode(', ', array_map(function ($var) {
             return '{'.$var.'}';
-        }, $this->variables));
+        }, (array) $this->variables));
     }
 
     /**
      * Replace template variables with actual values
+     *
+     * @param  array<string, mixed>  $data
      */
     public function render(array $data): string
     {
-        $body = $this->body;
+        $body = (string) $this->body;
 
         foreach ($data as $key => $value) {
-            $body = str_replace('{'.$key.'}', $value, $body);
+            $body = str_replace('{'.$key.'}', (string) $value, $body);
         }
 
         return $body;

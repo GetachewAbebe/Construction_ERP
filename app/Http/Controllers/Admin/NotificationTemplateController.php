@@ -6,23 +6,26 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\NotificationTemplate;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 
 class NotificationTemplateController extends Controller
 {
-    public function index()
+    public function index(): InertiaResponse
     {
         $templates = NotificationTemplate::orderBy('type')->orderBy('name')->get();
 
-        return \Inertia\Inertia::render('Admin/NotificationTemplates/Index', compact('templates'));
+        return Inertia::render('Admin/NotificationTemplates/Index', compact('templates'));
     }
 
-    public function create()
+    public function create(): InertiaResponse
     {
-        return \Inertia\Inertia::render('Admin/NotificationTemplates/Create');
+        return Inertia::render('Admin/NotificationTemplates/Create');
     }
 
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'key' => 'required|string|max:255|unique:notification_templates,key|regex:/^[a-z0-9_]+$/',
@@ -49,12 +52,12 @@ class NotificationTemplateController extends Controller
             ->with('success', "Communication template '{$validated['name']}' successfully registered in the messaging matrix.");
     }
 
-    public function edit(NotificationTemplate $notificationTemplate)
+    public function edit(NotificationTemplate $notificationTemplate): InertiaResponse
     {
-        return \Inertia\Inertia::render('Admin/NotificationTemplates/Edit', compact('notificationTemplate'));
+        return Inertia::render('Admin/NotificationTemplates/Edit', compact('notificationTemplate'));
     }
 
-    public function update(Request $request, NotificationTemplate $notificationTemplate)
+    public function update(Request $request, NotificationTemplate $notificationTemplate): RedirectResponse
     {
         $validated = $request->validate([
             'key' => 'required|string|max:255|regex:/^[a-z0-9_]+$/|unique:notification_templates,key,'.$notificationTemplate->id,
@@ -81,7 +84,7 @@ class NotificationTemplateController extends Controller
             ->with('success', "Communication template '{$validated['name']}' successfully updated with new messaging parameters.");
     }
 
-    public function destroy(NotificationTemplate $notificationTemplate)
+    public function destroy(NotificationTemplate $notificationTemplate): RedirectResponse
     {
         $templateName = $notificationTemplate->name;
         $notificationTemplate->delete();
@@ -90,18 +93,18 @@ class NotificationTemplateController extends Controller
             ->with('success', "Communication template '{$templateName}' has been expunged from the messaging matrix.");
     }
 
-    public function preview(NotificationTemplate $notificationTemplate)
+    public function preview(NotificationTemplate $notificationTemplate): InertiaResponse
     {
         // Generate sample data for preview
         $sampleData = [];
         if (! empty($notificationTemplate->variables)) {
             foreach ($notificationTemplate->variables as $variable) {
-                $sampleData[$variable] = '['.strtoupper($variable).'_VALUE]';
+                $sampleData[$variable] = '['.strtoupper((string) $variable).'_VALUE]';
             }
         }
 
         $renderedBody = $notificationTemplate->render($sampleData);
 
-        return \Inertia\Inertia::render('Admin/NotificationTemplates/Preview', compact('notificationTemplate', 'renderedBody', 'sampleData'));
+        return Inertia::render('Admin/NotificationTemplates/Preview', compact('notificationTemplate', 'renderedBody', 'sampleData'));
     }
 }

@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Inventory;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Inventory\StoreInventoryItemRequest;
+use App\Http\Requests\Inventory\UpdateInventoryItemRequest;
 use App\Models\AssetClassification;
 use App\Models\InventoryItem;
 use App\Services\InventoryService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -23,7 +26,7 @@ class InventoryItemController extends Controller
         $this->inventoryService = $inventoryService;
     }
 
-    public function index(Request $request)
+    public function index(Request $request): Response
     {
         $q = trim((string) $request->input('q', ''));
         $loc = trim((string) $request->input('store_location', ''));
@@ -81,7 +84,7 @@ class InventoryItemController extends Controller
         return Inertia::render('Inventory/Items/Index', compact('items', 'totals', 'q', 'loc', 'from', 'to', 'storeLocations', 'classifications'));
     }
 
-    public function create()
+    public function create(): Response
     {
         $classifications = AssetClassification::orderBy('name')->get();
         try {
@@ -93,7 +96,7 @@ class InventoryItemController extends Controller
         return Inertia::render('Inventory/Items/Create', compact('classifications', 'vendors'));
     }
 
-    public function store(\App\Http\Requests\Inventory\StoreInventoryItemRequest $request)
+    public function store(StoreInventoryItemRequest $request): RedirectResponse
     {
         $data = $request->validated();
 
@@ -136,7 +139,7 @@ class InventoryItemController extends Controller
         }
     }
 
-    public function edit(InventoryItem $item)
+    public function edit(InventoryItem $item): Response
     {
         $classifications = AssetClassification::orderBy('name')->get();
         try {
@@ -148,7 +151,7 @@ class InventoryItemController extends Controller
         return Inertia::render('Inventory/Items/Edit', compact('item', 'classifications', 'vendors'));
     }
 
-    public function update(\App\Http\Requests\Inventory\UpdateInventoryItemRequest $request, InventoryItem $item)
+    public function update(UpdateInventoryItemRequest $request, InventoryItem $item): RedirectResponse
     {
         $data = $request->validated();
 
@@ -175,7 +178,7 @@ class InventoryItemController extends Controller
         }
     }
 
-    public function destroy(InventoryItem $item)
+    public function destroy(InventoryItem $item): RedirectResponse
     {
         try {
             DB::transaction(function () use ($item) {
