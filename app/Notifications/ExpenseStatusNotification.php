@@ -12,28 +12,36 @@ class ExpenseStatusNotification extends Notification
 {
     use Queueable;
 
-    protected $expense;
+    protected Expense $expense;
 
-    protected $type; // 'request' or 'status_change'
+    protected string $type; // 'request' or 'status_change'
 
-    public function __construct(Expense $expense, $type = 'status_change')
+    public function __construct(Expense $expense, string $type = 'status_change')
     {
         $this->expense = $expense;
         $this->type = $type;
     }
 
+    /**
+     * @return list<string>
+     */
     public function via(object $notifiable): array
     {
         return ['database'];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function toArray(object $notifiable): array
     {
+        $projectName = $this->expense->project?->name ?? 'General Project';
+
         if ($this->type === 'request') {
             return [
                 'type' => 'expense_request',
                 'title' => 'New Expense Request',
-                'message' => 'A new expense of ETB '.number_format((float) $this->expense->amount, 2)." for project {$this->expense->project->name} requires your approval.",
+                'message' => 'A new expense of ETB '.number_format((float) $this->expense->amount, 2)." for project {$projectName} requires your approval.",
                 'expense_id' => $this->expense->id,
                 'url' => route('admin.requests.finance'),
                 'icon' => 'bi-receipt',
@@ -43,8 +51,8 @@ class ExpenseStatusNotification extends Notification
         }
 
         if ($this->type === 'status_update') {
-            $name = $this->expense->user->name ?? 'A user';
-            $statusText = strtoupper($this->expense->status);
+            $name = $this->expense->user?->name ?? 'A user';
+            $statusText = strtoupper((string) $this->expense->status);
 
             return [
                 'type' => 'expense_status',
@@ -59,7 +67,7 @@ class ExpenseStatusNotification extends Notification
         }
 
         $badge = $this->expense->status === 'approved' ? 'success' : 'danger';
-        $statusText = strtoupper($this->expense->status);
+        $statusText = strtoupper((string) $this->expense->status);
 
         return [
             'type' => 'expense_status',

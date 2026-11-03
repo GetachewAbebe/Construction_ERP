@@ -12,29 +12,33 @@ class LeaveRequestStatusNotification extends Notification
 {
     use Queueable;
 
-    protected $leaveRequest;
+    protected LeaveRequest $leaveRequest;
 
-    protected $type;
+    protected string $type;
 
-    public function __construct(LeaveRequest $leaveRequest, $type = 'status_change')
+    public function __construct(LeaveRequest $leaveRequest, string $type = 'status_change')
     {
         $this->leaveRequest = $leaveRequest;
         $this->type = $type;
     }
 
+    /**
+     * @return list<string>
+     */
     public function via(object $notifiable): array
     {
         return ['database'];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function toArray(object $notifiable): array
     {
-        if ($this->type === 'request') {
-            // Safely get name: Try Employee User -> Employee Name -> Fallback
-            $name = $this->leaveRequest->employee?->user?->name
-                    ?? $this->leaveRequest->employee?->first_name.' '.$this->leaveRequest->employee?->last_name
-                    ?? 'An employee';
+        $emp = $this->leaveRequest->employee;
+        $name = $emp ? $emp->name : 'An employee';
 
+        if ($this->type === 'request') {
             return [
                 'type' => 'leave_request',
                 'title' => 'New Leave Request',
@@ -48,10 +52,6 @@ class LeaveRequestStatusNotification extends Notification
         }
 
         if ($this->type === 'status_update') {
-            $name = $this->leaveRequest->employee?->user?->name
-                    ?? $this->leaveRequest->employee?->first_name.' '.$this->leaveRequest->employee?->last_name
-                    ?? 'An employee';
-
             return [
                 'type' => 'leave_status',
                 'title' => 'Leave Request '.$this->leaveRequest->status,

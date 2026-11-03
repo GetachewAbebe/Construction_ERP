@@ -17,6 +17,8 @@ class AdminUserController extends Controller
 {
     /**
      * Core system roles allowed for management.
+     *
+     * @var list<string>
      */
     private array $allowedRoles = [
         'Administrator',
@@ -24,31 +26,6 @@ class AdminUserController extends Controller
         'InventoryManager',
         'FinancialManager',
     ];
-
-    /**
-     * (Optional) Extra safety so only Administrator can manage users,
-     * even though routes already use middleware('role:Administrator').
-     */
-    private function enforceAdmin(): void
-    {
-        /** @var \App\Models\User|null $user */
-        $user = Auth::user();
-
-        if (! $user) {
-            abort(403, 'Unauthorized.');
-        }
-
-        if ($user->hasRole('Administrator') || $user->hasRole('Admin')) {
-            return;
-        }
-
-        $rawRole = $user->role ?? '';
-        $roleSlug = strtolower(trim((string) $rawRole));
-
-        if ($roleSlug !== 'administrator' && $roleSlug !== 'admin') {
-            abort(403, 'Only Administrators can access this page.');
-        }
-    }
 
     /**
      * List users with optional search + pagination.
@@ -80,7 +57,7 @@ class AdminUserController extends Controller
     /**
      * Show create form.
      */
-    public function create(Request $request)
+    public function create(Request $request): Response
     {
         $roles = $this->allowedRoles;
         $employee = null;
@@ -88,7 +65,7 @@ class AdminUserController extends Controller
             $employee = \App\Models\Employee::find($request->employee_id);
         }
 
-        return \Inertia\Inertia::render('Admin/Users/Create', compact('roles', 'employee'));
+        return Inertia::render('Admin/Users/Create', compact('roles', 'employee'));
     }
 
     /**
@@ -124,11 +101,9 @@ class AdminUserController extends Controller
 
         $user = User::create($userData);
 
-        // Sync role via Spatie if applicable
-        if (method_exists($user, 'assignRole')) {
-            Role::firstOrCreate(['name' => $validated['role'], 'guard_name' => 'web']);
-            $user->assignRole($validated['role']);
-        }
+        // Sync role via Spatie
+        Role::firstOrCreate(['name' => $validated['role'], 'guard_name' => 'web']);
+        $user->assignRole($validated['role']);
 
         // Handle Profile Picture
         $profilePath = null;
@@ -174,22 +149,22 @@ class AdminUserController extends Controller
     /**
      * Show a specific user's profile overview (View First).
      */
-    public function show(User $user)
+    public function show(User $user): Response
     {
         $user->load('roles');
 
-        return \Inertia\Inertia::render('Admin/Users/Show', compact('user'));
+        return Inertia::render('Admin/Users/Show', compact('user'));
     }
 
     /**
      * Show edit form.
      */
-    public function edit(User $user)
+    public function edit(User $user): Response
     {
         $roles = $this->allowedRoles;
         $user->load('roles');
 
-        return \Inertia\Inertia::render('Admin/Users/Edit', compact('user', 'roles'));
+        return Inertia::render('Admin/Users/Edit', compact('user', 'roles'));
     }
 
     /**
@@ -223,10 +198,8 @@ class AdminUserController extends Controller
         $user->save();
 
         // Sync role via Spatie
-        if (method_exists($user, 'syncRoles')) {
-            Role::firstOrCreate(['name' => $validated['role'], 'guard_name' => 'web']);
-            $user->syncRoles([$validated['role']]);
-        }
+        Role::firstOrCreate(['name' => $validated['role'], 'guard_name' => 'web']);
+        $user->syncRoles([$validated['role']]);
 
         // Handle Profile Picture
         $profilePath = optional($user->employee)->profile_picture;

@@ -4,22 +4,34 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class NotificationController extends Controller
 {
-    public function index()
+    public function index(): Response
     {
-        $notifications = auth()->user()->notifications()->paginate(15);
+        $user = auth()->user();
+        if (! $user) {
+            abort(401);
+        }
+
+        $notifications = $user->notifications()->paginate(15);
 
         return Inertia::render('Notifications/Index', [
             'notifications' => $notifications,
         ]);
     }
 
-    public function open($id)
+    public function open(string $id): RedirectResponse
     {
-        $notification = auth()->user()->notifications()->findOrFail($id);
+        $user = auth()->user();
+        if (! $user) {
+            abort(401);
+        }
+
+        $notification = $user->notifications()->findOrFail($id);
         $notification->markAsRead();
 
         $data = $notification->data ?? [];
@@ -29,25 +41,25 @@ class NotificationController extends Controller
         $url = (string) ($data['url'] ?? '');
 
         // 1. Expense approval requests
-        if ($type === 'expense_request' 
-            || str_contains(strtolower($title), 'expense request') 
+        if ($type === 'expense_request'
+            || str_contains(strtolower($title), 'expense request')
             || str_contains(strtolower($message), 'requires your approval')
-            || (!empty($data['expense_id']) && str_contains(strtolower($message), 'expense'))) {
+            || (! empty($data['expense_id']) && str_contains(strtolower($message), 'expense'))) {
             return redirect()->route('admin.requests.finance');
         }
 
         // 2. Inventory loan / item requests
-        if ($type === 'inventory_request' 
-            || str_contains(strtolower($title), 'item request') 
+        if ($type === 'inventory_request'
+            || str_contains(strtolower($title), 'item request')
             || str_contains(strtolower($type), 'loan')
-            || !empty($data['loan_id'])) {
+            || ! empty($data['loan_id'])) {
             return redirect()->route('admin.requests.items');
         }
 
         // 3. Leave requests
-        if ($type === 'leave_request' 
+        if ($type === 'leave_request'
             || str_contains(strtolower($title), 'leave request')
-            || !empty($data['leave_id'])) {
+            || ! empty($data['leave_id'])) {
             return redirect()->route('admin.requests.leave-approvals.index');
         }
 
@@ -57,30 +69,42 @@ class NotificationController extends Controller
         }
 
         // 5. If specific URL was provided
-        if (!empty($url)) {
+        if (! empty($url)) {
             if (str_starts_with($url, 'http://') || str_starts_with($url, 'https://')) {
                 $path = parse_url($url, PHP_URL_PATH);
                 $query = parse_url($url, PHP_URL_QUERY);
-                $target = $path . ($query ? '?' . $query : '');
+                $target = $path.($query ? '?'.$query : '');
+
                 return redirect($target ?: '/');
             }
+
             return redirect($url);
         }
 
         return redirect()->back();
     }
 
-    public function markAsRead($id)
+    public function markAsRead(string $id): RedirectResponse
     {
-        $notification = auth()->user()->notifications()->findOrFail($id);
+        $user = auth()->user();
+        if (! $user) {
+            abort(401);
+        }
+
+        $notification = $user->notifications()->findOrFail($id);
         $notification->markAsRead();
 
         return back()->with('success', 'Notification marked as read.');
     }
 
-    public function markAllAsRead()
+    public function markAllAsRead(): RedirectResponse
     {
-        auth()->user()->unreadNotifications->markAsRead();
+        $user = auth()->user();
+        if (! $user) {
+            abort(401);
+        }
+
+        $user->unreadNotifications->markAsRead();
 
         return back()->with('success', 'All notifications marked as read.');
     }

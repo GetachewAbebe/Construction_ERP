@@ -5,16 +5,21 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Finance;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Projects\StoreProjectRequest;
+use App\Http\Requests\Projects\UpdateProjectRequest;
 use App\Models\ClientPaymentCertificate;
 use App\Models\Expense;
 use App\Models\Project;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 
 class ProjectController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): InertiaResponse
     {
         $status = $request->input('status');
         $search = $request->input('q');
@@ -85,12 +90,12 @@ class ProjectController extends Controller
         ]);
     }
 
-    public function create()
+    public function create(): InertiaResponse
     {
-        return \Inertia\Inertia::render('Finance/Projects/Create');
+        return Inertia::render('Finance/Projects/Create');
     }
 
-    public function store(\App\Http\Requests\Projects\StoreProjectRequest $request)
+    public function store(StoreProjectRequest $request): RedirectResponse
     {
         $data = $request->validated();
 
@@ -106,7 +111,7 @@ class ProjectController extends Controller
         }
     }
 
-    public function show(Project $project)
+    public function show(Project $project): InertiaResponse
     {
         // Chunk-load relations cleanly for detailed reporting views
         $project->load([
@@ -122,15 +127,15 @@ class ProjectController extends Controller
             'milestone_summary',
         ]);
 
-        return \Inertia\Inertia::render('Finance/Projects/Show', compact('project'));
+        return Inertia::render('Finance/Projects/Show', compact('project'));
     }
 
-    public function edit(Project $project)
+    public function edit(Project $project): InertiaResponse
     {
-        return \Inertia\Inertia::render('Finance/Projects/Edit', compact('project'));
+        return Inertia::render('Finance/Projects/Edit', compact('project'));
     }
 
-    public function update(\App\Http\Requests\Projects\UpdateProjectRequest $request, Project $project)
+    public function update(UpdateProjectRequest $request, Project $project): RedirectResponse
     {
         $data = $request->validated();
 
@@ -146,7 +151,7 @@ class ProjectController extends Controller
         }
     }
 
-    public function destroy(Project $project)
+    public function destroy(Project $project): RedirectResponse
     {
         try {
             $name = $project->name;

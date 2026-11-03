@@ -247,51 +247,6 @@ parameters:
 			path: app/Http/Controllers/Admin/TrashController.php
 
 		-
-			rawMessage: Access to an undefined property App\Models\User::$employee.
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/AdminUserController.php
-
-		-
-			rawMessage: '''
-				Call to deprecated method get() of class Illuminate\Http\Request:
-				use ->input() instead
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: app/Http/Controllers/AdminUserController.php
-
-		-
-			rawMessage: 'Call to function method_exists() with App\Models\User and ''assignRole'' will always evaluate to true.'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Http/Controllers/AdminUserController.php
-
-		-
-			rawMessage: 'Call to function method_exists() with App\Models\User and ''syncRoles'' will always evaluate to true.'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Http/Controllers/AdminUserController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\AdminUserController::enforceAdmin() is unused.'
-			identifier: method.unused
-			count: 1
-			path: app/Http/Controllers/AdminUserController.php
-
-		-
-			rawMessage: Property App\Http\Controllers\AdminUserController::$allowedRoles type has no value type specified in iterable type array.
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Http/Controllers/AdminUserController.php
-
-		-
-			rawMessage: Relation 'employee' is not found in App\Models\User model.
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/AdminUserController.php
-
-		-
 			rawMessage: 'Parameter #1 $object_or_class of function method_exists expects object|string, App\Models\User|null given.'
 			identifier: argument.type
 			count: 1
@@ -368,48 +323,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Http/Controllers/Auth/VerifyEmailController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\Finance\ProjectController::create() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Finance/ProjectController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\Finance\ProjectController::destroy() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Finance/ProjectController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\Finance\ProjectController::edit() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Finance/ProjectController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\Finance\ProjectController::index() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Finance/ProjectController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\Finance\ProjectController::show() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Finance/ProjectController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\Finance\ProjectController::store() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Finance/ProjectController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\Finance\ProjectController::update() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Finance/ProjectController.php
 
 		-
 			rawMessage: 'Method App\Http\Controllers\HR\ApprovedLeavesController::__invoke() has no return type specified.'
@@ -539,42 +452,6 @@ parameters:
 			identifier: larastan.relationExistence
 			count: 1
 			path: app/Http/Controllers/Inventory/InventoryLogController.php
-
-		-
-			rawMessage: Cannot access property $unreadNotifications on App\Models\User|null.
-			identifier: property.nonObject
-			count: 1
-			path: app/Http/Controllers/NotificationController.php
-
-		-
-			rawMessage: 'Cannot call method notifications() on App\Models\User|null.'
-			identifier: method.nonObject
-			count: 2
-			path: app/Http/Controllers/NotificationController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\NotificationController::index() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/NotificationController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\NotificationController::markAllAsRead() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/NotificationController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\NotificationController::markAsRead() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/NotificationController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\NotificationController::markAsRead() has parameter $id with no type specified.'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Http/Controllers/NotificationController.php
 
 		-
 			rawMessage: Cannot access property $role on App\Models\User|null.
@@ -1021,42 +898,6 @@ parameters:
 			path: app/Models/EmployeeOnLeave.php
 
 		-
-			rawMessage: 'Call to function method_exists() with class-string<static(App\Models\Expense)> and ''restored'' will always evaluate to true.'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Expense.php
-
-		-
-			rawMessage: 'Class App\Models\Expense uses generic trait Illuminate\Database\Eloquent\Factories\HasFactory but does not specify its types: TFactory'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/Expense.php
-
-		-
-			rawMessage: 'Method App\Models\Expense::bootLogsActivity() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Expense.php
-
-		-
-			rawMessage: 'Method App\Models\Expense::logActivity() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Expense.php
-
-		-
-			rawMessage: 'Method App\Models\Expense::logActivity() has parameter $action with no type specified.'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Expense.php
-
-		-
-			rawMessage: 'Method App\Models\Expense::logActivity() has parameter $changes with no type specified.'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Expense.php
-
-		-
 			rawMessage: 'Class App\Models\InventoryLog uses generic trait Illuminate\Database\Eloquent\Factories\HasFactory but does not specify its types: TFactory'
 			identifier: missingType.generics
 			count: 1
@@ -1109,108 +950,6 @@ parameters:
 			identifier: missingType.generics
 			count: 1
 			path: app/Models/SystemSetting.php
-
-		-
-			rawMessage: 'Method App\Notifications\ExpenseStatusNotification::__construct() has parameter $type with no type specified.'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Notifications/ExpenseStatusNotification.php
-
-		-
-			rawMessage: 'Method App\Notifications\ExpenseStatusNotification::toArray() return type has no value type specified in iterable type array.'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Notifications/ExpenseStatusNotification.php
-
-		-
-			rawMessage: 'Method App\Notifications\ExpenseStatusNotification::via() return type has no value type specified in iterable type array.'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Notifications/ExpenseStatusNotification.php
-
-		-
-			rawMessage: Property App\Notifications\ExpenseStatusNotification::$expense has no type specified.
-			identifier: missingType.property
-			count: 1
-			path: app/Notifications/ExpenseStatusNotification.php
-
-		-
-			rawMessage: Property App\Notifications\ExpenseStatusNotification::$type has no type specified.
-			identifier: missingType.property
-			count: 1
-			path: app/Notifications/ExpenseStatusNotification.php
-
-		-
-			rawMessage: 'Method App\Notifications\InventoryLoanStatusNotification::__construct() has parameter $type with no type specified.'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Notifications/InventoryLoanStatusNotification.php
-
-		-
-			rawMessage: 'Method App\Notifications\InventoryLoanStatusNotification::toArray() return type has no value type specified in iterable type array.'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Notifications/InventoryLoanStatusNotification.php
-
-		-
-			rawMessage: 'Method App\Notifications\InventoryLoanStatusNotification::via() return type has no value type specified in iterable type array.'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Notifications/InventoryLoanStatusNotification.php
-
-		-
-			rawMessage: Property App\Notifications\InventoryLoanStatusNotification::$loan has no type specified.
-			identifier: missingType.property
-			count: 1
-			path: app/Notifications/InventoryLoanStatusNotification.php
-
-		-
-			rawMessage: Property App\Notifications\InventoryLoanStatusNotification::$type has no type specified.
-			identifier: missingType.property
-			count: 1
-			path: app/Notifications/InventoryLoanStatusNotification.php
-
-		-
-			rawMessage: Expression on left side of ?? is not nullable.
-			identifier: nullCoalesce.expr
-			count: 2
-			path: app/Notifications/LeaveRequestStatusNotification.php
-
-		-
-			rawMessage: 'Method App\Notifications\LeaveRequestStatusNotification::__construct() has parameter $type with no type specified.'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Notifications/LeaveRequestStatusNotification.php
-
-		-
-			rawMessage: 'Method App\Notifications\LeaveRequestStatusNotification::toArray() return type has no value type specified in iterable type array.'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Notifications/LeaveRequestStatusNotification.php
-
-		-
-			rawMessage: 'Method App\Notifications\LeaveRequestStatusNotification::via() return type has no value type specified in iterable type array.'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Notifications/LeaveRequestStatusNotification.php
-
-		-
-			rawMessage: Property App\Notifications\LeaveRequestStatusNotification::$leaveRequest has no type specified.
-			identifier: missingType.property
-			count: 1
-			path: app/Notifications/LeaveRequestStatusNotification.php
-
-		-
-			rawMessage: Property App\Notifications\LeaveRequestStatusNotification::$type has no type specified.
-			identifier: missingType.property
-			count: 1
-			path: app/Notifications/LeaveRequestStatusNotification.php
-
-		-
-			rawMessage: Using nullsafe property access "?->name" on left side of ?? is unnecessary. Use -> instead.
-			identifier: nullsafe.neverNull
-			count: 2
-			path: app/Notifications/LeaveRequestStatusNotification.php
 
 		-
 			rawMessage: Access to an undefined property App\Models\Employee::$first_name.
