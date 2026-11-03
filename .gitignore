@@ -1,13 +1,12 @@
-# Node.js
+# Node.js & Vite Build
 node_modules/
 npm-debug.log
+/public/build
+/public/hot
 
-# Environment Variables
+# Environment Variables & IDE
 .env
-.gemini
-
-
-public/hot
+.gemini/
 # Laravel Storage & Cache
 /storage/*.key
 /storage/framework/cache/data/*
