@@ -201,7 +201,9 @@ class AttendanceService
 
         if ($departmentFilter) {
             $attendancesQuery->whereHas('employee', function ($q) use ($departmentFilter) {
-                $q->where('department', $departmentFilter);
+                $q->whereHas('department_rel', function ($dq) use ($departmentFilter) {
+                    $dq->where('name', $departmentFilter);
+                });
             });
         }
 
@@ -209,7 +211,9 @@ class AttendanceService
 
         $employeesQuery = Employee::query();
         if ($departmentFilter) {
-            $employeesQuery->where('department', $departmentFilter);
+            $employeesQuery->whereHas('department_rel', function ($dq) use ($departmentFilter) {
+                $dq->where('name', $departmentFilter);
+            });
         }
         $allEmployees = $employeesQuery->get();
 

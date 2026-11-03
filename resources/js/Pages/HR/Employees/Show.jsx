@@ -304,3 +304,4 @@ export default function Show({ employee, recentLeaves = [] }) {
         </AuthenticatedLayout>
     );
 }
+

@@ -95,13 +95,25 @@ class AttendanceController extends Controller
         }
 
         // Department distribution
-        $departmentStats = Employee::select('department', DB::raw('count(*) as count'))
-            ->groupBy('department')
+        $departmentStats = DB::table('departments')
+            ->join('employees', 'departments.id', '=', 'employees.department_id')
+            ->whereNull('employees.deleted_at')
+            ->select('departments.name as category', DB::raw('count(employees.id) as total'))
+            ->groupBy('departments.name')
+            ->orderByDesc('total')
             ->get()
             ->map(fn ($d) => [
-                'category' => $d->department ?: 'General Operations',
-                'total' => (int) $d->count,
+                'category' => (string) $d->category,
+                'total' => (int) $d->total,
             ]);
+
+        $unassignedCount = Employee::whereNull('department_id')->count();
+        if ($unassignedCount > 0) {
+            $departmentStats->push([
+                'category' => 'General Operations',
+                'total' => $unassignedCount,
+            ]);
+        }
 
         // Current user's open attendance for quick check-out
         $myOpenAttendance = null;
