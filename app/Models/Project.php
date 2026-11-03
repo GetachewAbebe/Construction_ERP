@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class Project extends Model
 {
+    /** @use HasFactory<\Database\Factories\ProjectFactory> */
     use HasFactory, LogsActivity, SoftDeletes;
 
     protected $fillable = [
@@ -52,41 +53,65 @@ class Project extends Model
         return $this->hasMany(ProjectMilestone::class)->orderBy('order')->orderBy('start_date');
     }
 
+    /**
+     * @return HasMany<PurchaseRequisition, $this>
+     */
     public function purchaseRequisitions(): HasMany
     {
         return $this->hasMany(PurchaseRequisition::class);
     }
 
+    /**
+     * @return HasMany<PurchaseOrder, $this>
+     */
     public function purchaseOrders(): HasMany
     {
         return $this->hasMany(PurchaseOrder::class);
     }
 
+    /**
+     * @return HasMany<GoodsReceivingNote, $this>
+     */
     public function goodsReceivingNotes(): HasMany
     {
         return $this->hasMany(GoodsReceivingNote::class);
     }
 
+    /**
+     * @return HasMany<ClientPaymentCertificate, $this>
+     */
     public function clientCertificates(): HasMany
     {
         return $this->hasMany(ClientPaymentCertificate::class)->orderBy('ipc_sequence');
     }
 
+    /**
+     * @return HasMany<CasualLaborer, $this>
+     */
     public function casualLaborers(): HasMany
     {
         return $this->hasMany(CasualLaborer::class);
     }
 
+    /**
+     * @return HasMany<MusterRoll, $this>
+     */
     public function musterRolls(): HasMany
     {
         return $this->hasMany(MusterRoll::class)->orderByDesc('date');
     }
 
+    /**
+     * @return HasMany<MaintenanceWorkOrder, $this>
+     */
     public function maintenanceWorkOrders(): HasMany
     {
         return $this->hasMany(MaintenanceWorkOrder::class)->orderByDesc('id');
     }
 
+    /**
+     * @return HasMany<ProjectDocument, $this>
+     */
     public function documents(): HasMany
     {
         return $this->hasMany(ProjectDocument::class)->orderByDesc('created_at');
@@ -119,18 +144,19 @@ class Project extends Model
             ->sum('amount_paid');
     }
 
-    public function getTotalExpensesAttribute()
+    public function getTotalExpensesAttribute(): float
     {
-        return $this->expenses()->where('status', 'approved')->sum('amount');
+        return (float) $this->expenses()->where('status', 'approved')->sum('amount');
     }
 
-    public function getBudgetUsagePercentageAttribute()
+    public function getBudgetUsagePercentageAttribute(): float
     {
-        if ($this->budget <= 0) {
-            return 0;
+        $budget = (float) $this->budget;
+        if ($budget <= 0.0) {
+            return 0.0;
         }
 
-        return round(($this->total_expenses / $this->budget) * 100, 2);
+        return round(($this->total_expenses / $budget) * 100, 2);
     }
 
     /**

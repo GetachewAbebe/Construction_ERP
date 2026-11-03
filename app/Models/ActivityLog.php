@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class ActivityLog extends Model
 {
@@ -22,12 +24,18 @@ class ActivityLog extends Model
         'changes' => 'array',
     ];
 
-    public function user()
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    public function subject()
+    /**
+     * @return MorphTo<Model, $this>
+     */
+    public function subject(): MorphTo
     {
         return $this->morphTo('model', 'model_type', 'model_id');
     }

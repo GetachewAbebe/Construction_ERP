@@ -181,60 +181,6 @@ parameters:
 			path: app/Http/Controllers/Admin/InventoryLoanApprovalController.php
 
 		-
-			rawMessage: Access to an undefined property App\Models\ItemCategory::$name.
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/Admin/ItemCategoryController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\Admin\ItemCategoryController::create() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Admin/ItemCategoryController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\Admin\ItemCategoryController::destroy() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Admin/ItemCategoryController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\Admin\ItemCategoryController::edit() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Admin/ItemCategoryController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\Admin\ItemCategoryController::index() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Admin/ItemCategoryController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\Admin\ItemCategoryController::store() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Admin/ItemCategoryController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\Admin\ItemCategoryController::update() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Admin/ItemCategoryController.php
-
-		-
-			rawMessage: 'Parameter #1 $view of function view expects view-string|null, string given.'
-			identifier: argument.type
-			count: 3
-			path: app/Http/Controllers/Admin/ItemCategoryController.php
-
-		-
-			rawMessage: Relation 'parent' is not found in App\Models\ItemCategory model.
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Admin/ItemCategoryController.php
-
-		-
 			rawMessage: 'Method App\Http\Controllers\Admin\ItemLoanApprovalController::index() has no return type specified.'
 			identifier: missingType.return
 			count: 1
@@ -470,60 +416,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Http/Controllers/Auth/VerifyEmailController.php
-
-		-
-			rawMessage: Access to an undefined property App\Models\Attendance::$count.
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/DashboardController.php
-
-		-
-			rawMessage: 'Call to function is_string() with Carbon\Carbon will always evaluate to false.'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Http/Controllers/DashboardController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\DashboardController::admin() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/DashboardController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\DashboardController::finance() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/DashboardController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\DashboardController::hr() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/DashboardController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\DashboardController::inventory() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/DashboardController.php
-
-		-
-			rawMessage: Relation 'department_rel' is not found in App\Models\Employee model.
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/DashboardController.php
-
-		-
-			rawMessage: Relation 'position_rel' is not found in App\Models\Employee model.
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/DashboardController.php
-
-		-
-			rawMessage: Relation 'user' is not found in App\Models\ActivityLog model.
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/DashboardController.php
 
 		-
 			rawMessage: 'Method App\Http\Controllers\Finance\ProjectController::create() has no return type specified.'
@@ -1255,72 +1147,6 @@ parameters:
 			path: app/Mail/NewLeaveRequestMail.php
 
 		-
-			rawMessage: 'Method App\Models\ActivityLog::subject() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/ActivityLog.php
-
-		-
-			rawMessage: 'Method App\Models\ActivityLog::user() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/ActivityLog.php
-
-		-
-			rawMessage: Access to an undefined property App\Models\AssetClassification::$parent.
-			identifier: property.notFound
-			count: 2
-			path: app/Models/AssetClassification.php
-
-		-
-			rawMessage: 'Class App\Models\AssetClassification uses generic trait Illuminate\Database\Eloquent\Factories\HasFactory but does not specify its types: TFactory'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/AssetClassification.php
-
-		-
-			rawMessage: 'Method App\Models\AssetClassification::assets() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/AssetClassification.php
-
-		-
-			rawMessage: 'Method App\Models\AssetClassification::children() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/AssetClassification.php
-
-		-
-			rawMessage: 'Method App\Models\AssetClassification::getFullNomenclatureAttribute() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/AssetClassification.php
-
-		-
-			rawMessage: 'Method App\Models\AssetClassification::getRecursiveAssetCountAttribute() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/AssetClassification.php
-
-		-
-			rawMessage: 'Method App\Models\AssetClassification::parent() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/AssetClassification.php
-
-		-
-			rawMessage: 'Method App\Models\AssetClassification::updateHierarchyInfo() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/AssetClassification.php
-
-		-
-			rawMessage: 'Parameter #1 $value of static method Illuminate\Support\Str::limit() expects string, string|null given.'
-			identifier: argument.type
-			count: 1
-			path: app/Models/AssetClassification.php
-
-		-
 			rawMessage: 'Class App\Models\Department uses generic trait Illuminate\Database\Eloquent\Factories\HasFactory but does not specify its types: TFactory'
 			identifier: missingType.generics
 			count: 1
@@ -1381,60 +1207,6 @@ parameters:
 			path: app/Models/Expense.php
 
 		-
-			rawMessage: 'Call to function method_exists() with class-string<static(App\Models\InventoryItem)> and ''restored'' will always evaluate to true.'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/InventoryItem.php
-
-		-
-			rawMessage: 'Class App\Models\InventoryItem uses generic trait Illuminate\Database\Eloquent\Factories\HasFactory but does not specify its types: TFactory'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/InventoryItem.php
-
-		-
-			rawMessage: 'Method App\Models\InventoryItem::bootLogsActivity() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/InventoryItem.php
-
-		-
-			rawMessage: 'Method App\Models\InventoryItem::classification() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/InventoryItem.php
-
-		-
-			rawMessage: 'Method App\Models\InventoryItem::loans() return type with generic class Illuminate\Database\Eloquent\Relations\HasMany does not specify its types: TRelatedModel, TDeclaringModel'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/InventoryItem.php
-
-		-
-			rawMessage: 'Method App\Models\InventoryItem::logActivity() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/InventoryItem.php
-
-		-
-			rawMessage: 'Method App\Models\InventoryItem::logActivity() has parameter $action with no type specified.'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/InventoryItem.php
-
-		-
-			rawMessage: 'Method App\Models\InventoryItem::logActivity() has parameter $changes with no type specified.'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/InventoryItem.php
-
-		-
-			rawMessage: 'Method App\Models\InventoryItem::vendor() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/InventoryItem.php
-
-		-
 			rawMessage: 'Class App\Models\InventoryLog uses generic trait Illuminate\Database\Eloquent\Factories\HasFactory but does not specify its types: TFactory'
 			identifier: missingType.generics
 			count: 1
@@ -1451,36 +1223,6 @@ parameters:
 			identifier: missingType.return
 			count: 1
 			path: app/Models/InventoryLog.php
-
-		-
-			rawMessage: 'Class App\Models\ItemCategory uses generic trait Illuminate\Database\Eloquent\Factories\HasFactory but does not specify its types: TFactory'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/ItemCategory.php
-
-		-
-			rawMessage: 'Method App\Models\ItemCategory::children() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/ItemCategory.php
-
-		-
-			rawMessage: 'Method App\Models\ItemCategory::getItemsCountAttribute() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/ItemCategory.php
-
-		-
-			rawMessage: 'Method App\Models\ItemCategory::items() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/ItemCategory.php
-
-		-
-			rawMessage: 'Method App\Models\ItemCategory::parent() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/ItemCategory.php
 
 		-
 			rawMessage: 'Call to function method_exists() with class-string<static(App\Models\LeaveRequest)> and ''restored'' will always evaluate to true.'
@@ -1559,60 +1301,6 @@ parameters:
 			identifier: missingType.return
 			count: 1
 			path: app/Models/Position.php
-
-		-
-			rawMessage: 'Call to function method_exists() with class-string<static(App\Models\Project)> and ''restored'' will always evaluate to true.'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Project.php
-
-		-
-			rawMessage: 'Class App\Models\Project uses generic trait Illuminate\Database\Eloquent\Factories\HasFactory but does not specify its types: TFactory'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/Project.php
-
-		-
-			rawMessage: 'Method App\Models\Project::bootLogsActivity() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Project.php
-
-		-
-			rawMessage: 'Method App\Models\Project::expenses() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Project.php
-
-		-
-			rawMessage: 'Method App\Models\Project::getBudgetUsagePercentageAttribute() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Project.php
-
-		-
-			rawMessage: 'Method App\Models\Project::getTotalExpensesAttribute() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Project.php
-
-		-
-			rawMessage: 'Method App\Models\Project::logActivity() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Project.php
-
-		-
-			rawMessage: 'Method App\Models\Project::logActivity() has parameter $action with no type specified.'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Project.php
-
-		-
-			rawMessage: 'Method App\Models\Project::logActivity() has parameter $changes with no type specified.'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Project.php
 
 		-
 			rawMessage: 'Class App\Models\SystemSetting uses generic trait Illuminate\Database\Eloquent\Factories\HasFactory but does not specify its types: TFactory'

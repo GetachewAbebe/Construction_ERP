@@ -6,6 +6,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ItemCategory;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -14,7 +16,7 @@ class ItemCategoryController extends Controller
     /**
      * Display a listing of categories.
      */
-    public function index()
+    public function index(): View
     {
         $categories = ItemCategory::with('parent')
             ->orderBy('name')
@@ -26,7 +28,7 @@ class ItemCategoryController extends Controller
     /**
      * Show the form for creating a new category.
      */
-    public function create()
+    public function create(): View
     {
         $parentCategories = ItemCategory::whereNull('parent_id')
             ->orderBy('name')
@@ -38,7 +40,7 @@ class ItemCategoryController extends Controller
     /**
      * Store a newly created category.
      */
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:item_categories,name',
@@ -47,7 +49,7 @@ class ItemCategoryController extends Controller
             'parent_id' => 'nullable|exists:item_categories,id',
         ]);
 
-        $validated['slug'] = Str::slug($validated['name']);
+        $validated['slug'] = Str::slug((string) $validated['name']);
 
         ItemCategory::create($validated);
 
@@ -58,7 +60,7 @@ class ItemCategoryController extends Controller
     /**
      * Show the form for editing the category.
      */
-    public function edit(ItemCategory $itemCategory)
+    public function edit(ItemCategory $itemCategory): View
     {
         $parentCategories = ItemCategory::whereNull('parent_id')
             ->where('id', '!=', $itemCategory->id) // Prevent self-nesting
@@ -71,7 +73,7 @@ class ItemCategoryController extends Controller
     /**
      * Update the category.
      */
-    public function update(Request $request, ItemCategory $itemCategory)
+    public function update(Request $request, ItemCategory $itemCategory): RedirectResponse
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:item_categories,name,'.$itemCategory->id,
@@ -80,7 +82,7 @@ class ItemCategoryController extends Controller
             'parent_id' => 'nullable|exists:item_categories,id',
         ]);
 
-        $validated['slug'] = Str::slug($validated['name']);
+        $validated['slug'] = Str::slug((string) $validated['name']);
 
         $itemCategory->update($validated);
 
@@ -91,7 +93,7 @@ class ItemCategoryController extends Controller
     /**
      * Remove the category.
      */
-    public function destroy(ItemCategory $itemCategory)
+    public function destroy(ItemCategory $itemCategory): RedirectResponse
     {
         $name = $itemCategory->name;
 

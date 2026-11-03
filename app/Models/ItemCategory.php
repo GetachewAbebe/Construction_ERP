@@ -6,11 +6,14 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
 class ItemCategory extends Model
 {
+    /** @use HasFactory<\Database\Factories\ItemCategoryFactory> */
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
@@ -37,24 +40,30 @@ class ItemCategory extends Model
 
     /**
      * Relationship: Parent category
+     *
+     * @return BelongsTo<ItemCategory, $this>
      */
-    public function parent()
+    public function parent(): BelongsTo
     {
         return $this->belongsTo(ItemCategory::class, 'parent_id');
     }
 
     /**
      * Relationship: Child categories
+     *
+     * @return HasMany<ItemCategory, $this>
      */
-    public function children()
+    public function children(): HasMany
     {
         return $this->hasMany(ItemCategory::class, 'parent_id');
     }
 
     /**
      * Relationship: Items in this category
+     *
+     * @return HasMany<InventoryItem, $this>
      */
-    public function items()
+    public function items(): HasMany
     {
         return $this->hasMany(InventoryItem::class, 'item_category_id');
     }
@@ -62,7 +71,7 @@ class ItemCategory extends Model
     /**
      * Total count of items (including children recursivelly if needed, for now just direct)
      */
-    public function getItemsCountAttribute()
+    public function getItemsCountAttribute(): int
     {
         return $this->items()->count();
     }

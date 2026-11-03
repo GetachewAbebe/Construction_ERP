@@ -29,7 +29,7 @@ class DashboardController extends Controller
      * Administrator dashboard
      * Shows high-level overview including pending item loans.
      */
-    public function admin()
+    public function admin(): Response
     {
         // 1. Pending Approvals
         $pendingLoanCount = InventoryLoan::where('status', LoanStatus::Pending->value)->count();
@@ -229,7 +229,7 @@ class DashboardController extends Controller
     /**
      * Human Resource dashboard
      */
-    public function hr()
+    public function hr(): Response
     {
         $employeeCount = Employee::count();
         $activeEmployees = Employee::where('status', 'Active')->count();
@@ -286,7 +286,7 @@ class DashboardController extends Controller
 
         $attendanceByDate = [];
         foreach ($rawAttendance as $row) {
-            $d = is_string($row->date) ? substr($row->date, 0, 10) : $row->date->format('Y-m-d');
+            $d = $row->date instanceof \Carbon\Carbon ? $row->date->format('Y-m-d') : substr((string) $row->date, 0, 10);
             $attendanceByDate[$d][strtolower((string) $row->status)] = (int) $row->count;
         }
 
@@ -337,7 +337,7 @@ class DashboardController extends Controller
     /**
      * Inventory dashboard
      */
-    public function inventory()
+    public function inventory(): Response
     {
         // Mutually exclusive categories for structural integrity
         $stableItemsCount = InventoryItem::where('quantity', '>', 5)->count();
@@ -422,7 +422,7 @@ class DashboardController extends Controller
     /**
      * Finance dashboard
      */
-    public function finance()
+    public function finance(): Response
     {
         $totalProjects = Project::count();
         $totalBudget = (float) Project::sum('budget');

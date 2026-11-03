@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class InventoryItem extends Model
 {
+    /** @use HasFactory<\Database\Factories\InventoryItemFactory> */
     use HasFactory, LogsActivity, SoftDeletes;
 
     protected $table = 'inventory_items';
@@ -45,6 +46,8 @@ class InventoryItem extends Model
 
     /**
      * Relationship: The strategic classification this asset belongs to.
+     *
+     * @return BelongsTo<AssetClassification, $this>
      */
     public function classification(): BelongsTo
     {
@@ -53,6 +56,8 @@ class InventoryItem extends Model
 
     /**
      * Relationship: The vendor / supplier of this item.
+     *
+     * @return BelongsTo<Vendor, $this>
      */
     public function vendor(): BelongsTo
     {
@@ -60,11 +65,9 @@ class InventoryItem extends Model
     }
 
     /**
-     * Relationships
-     */
-
-    /**
      * All loans associated with this inventory item.
+     *
+     * @return HasMany<InventoryLoan, $this>
      */
     public function loans(): HasMany
     {
@@ -73,6 +76,8 @@ class InventoryItem extends Model
 
     /**
      * Audit logs associated with this inventory item.
+     *
+     * @return HasMany<InventoryLog, $this>
      */
     public function logs(): HasMany
     {
