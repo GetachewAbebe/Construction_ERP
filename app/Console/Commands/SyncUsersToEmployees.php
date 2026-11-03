@@ -27,7 +27,7 @@ class SyncUsersToEmployees extends Command
     /**
      * Execute the console command.
      */
-    public function handle()
+    public function handle(): int
     {
         $users = User::all();
         $count = 0;
@@ -81,5 +81,7 @@ class SyncUsersToEmployees extends Command
         $this->info('Sync Complete.');
         $this->info("Created: $count");
         $this->info("Linked: $linked");
+
+        return self::SUCCESS;
     }
 }

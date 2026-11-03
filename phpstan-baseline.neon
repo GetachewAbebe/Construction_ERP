@@ -1,24 +1,6 @@
 parameters:
 	ignoreErrors:
 		-
-			rawMessage: 'Call to an undefined method App\Services\AttendanceService::getSetting().'
-			identifier: method.notFound
-			count: 1
-			path: app/Console/Commands/AutoCheckOutCommand.php
-
-		-
-			rawMessage: 'Method App\Console\Commands\AutoCheckOutCommand::handle() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Console/Commands/AutoCheckOutCommand.php
-
-		-
-			rawMessage: 'Method App\Console\Commands\SyncUsersToEmployees::handle() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Console/Commands/SyncUsersToEmployees.php
-
-		-
 			rawMessage: 'Method App\Http\Controllers\Admin\HrOverviewController::index() has no return type specified.'
 			identifier: missingType.return
 			count: 1
@@ -37,112 +19,10 @@ parameters:
 			path: app/Http/Controllers/Admin/ItemLoanApprovalController.php
 
 		-
-			rawMessage: 'Parameter #1 $object_or_class of function method_exists expects object|string, App\Models\User|null given.'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/Auth/AuthenticatedSessionController.php
-
-		-
-			rawMessage: 'Parameter #1 $view of function view expects view-string|null, string given.'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/Auth/AuthenticatedSessionController.php
-
-		-
-			rawMessage: Cannot access property $email on App\Models\User|null.
-			identifier: property.nonObject
-			count: 1
-			path: app/Http/Controllers/Auth/ConfirmablePasswordController.php
-
-		-
-			rawMessage: 'Parameter #1 $view of function view expects view-string|null, string given.'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/Auth/ConfirmablePasswordController.php
-
-		-
-			rawMessage: 'Cannot call method hasVerifiedEmail() on App\Models\User|null.'
-			identifier: method.nonObject
-			count: 1
-			path: app/Http/Controllers/Auth/EmailVerificationNotificationController.php
-
-		-
-			rawMessage: 'Cannot call method sendEmailVerificationNotification() on App\Models\User|null.'
-			identifier: method.nonObject
-			count: 1
-			path: app/Http/Controllers/Auth/EmailVerificationNotificationController.php
-
-		-
-			rawMessage: 'Cannot call method hasVerifiedEmail() on App\Models\User|null.'
-			identifier: method.nonObject
-			count: 1
-			path: app/Http/Controllers/Auth/EmailVerificationPromptController.php
-
-		-
-			rawMessage: 'Parameter #1 $view of function view expects view-string|null, string given.'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/Auth/EmailVerificationPromptController.php
-
-		-
-			rawMessage: 'Cannot call method update() on App\Models\User|null.'
-			identifier: method.nonObject
-			count: 1
-			path: app/Http/Controllers/Auth/PasswordController.php
-
-		-
-			rawMessage: 'Parameter #1 $view of function view expects view-string|null, string given.'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/Auth/RegisteredUserController.php
-
-		-
-			rawMessage: 'Cannot call method hasVerifiedEmail() on App\Models\User|null.'
-			identifier: method.nonObject
-			count: 1
-			path: app/Http/Controllers/Auth/VerifyEmailController.php
-
-		-
-			rawMessage: 'Cannot call method markEmailAsVerified() on App\Models\User|null.'
-			identifier: method.nonObject
-			count: 1
-			path: app/Http/Controllers/Auth/VerifyEmailController.php
-
-		-
-			rawMessage: 'Parameter #1 $user of class Illuminate\Auth\Events\Verified constructor expects Illuminate\Contracts\Auth\MustVerifyEmail, App\Models\User|null given.'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/Auth/VerifyEmailController.php
-
-		-
 			rawMessage: 'Method App\Http\Controllers\HR\ApprovedLeavesController::__invoke() has no return type specified.'
 			identifier: missingType.return
 			count: 1
 			path: app/Http/Controllers/HR/ApprovedLeavesController.php
-
-		-
-			rawMessage: 'Cannot call method getDashboardRouteName() on App\Models\User|null.'
-			identifier: method.nonObject
-			count: 1
-			path: app/Http/Controllers/HomeController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\HomeController::__invoke() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/HomeController.php
-
-		-
-			rawMessage: 'Call to function method_exists() with App\Models\User and ''hasAnyRole'' will always evaluate to true.'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Http/Middleware/EnsureRole.php
-
-		-
-			rawMessage: 'Method App\Http\Middleware\EnsureRole::handle() has parameter $roles with no type specified.'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Http/Middleware/EnsureRole.php
 
 		-
 			rawMessage: 'Call to an undefined method Symfony\Component\HttpFoundation\Response::header().'
@@ -371,36 +251,6 @@ parameters:
 			identifier: missingType.generics
 			count: 1
 			path: app/Models/SystemSetting.php
-
-		-
-			rawMessage: Access to an undefined property App\Models\Employee::$first_name.
-			identifier: property.notFound
-			count: 1
-			path: app/Services/AttendanceService.php
-
-		-
-			rawMessage: 'Method App\Services\AttendanceService::buildMonthlySummaryData() return type has no value type specified in iterable type array.'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Services/AttendanceService.php
-
-		-
-			rawMessage: 'Method App\Services\AttendanceService::calculateWeeklySalaryAnalysis() return type has no value type specified in iterable type array.'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Services/AttendanceService.php
-
-		-
-			rawMessage: 'Method App\Services\AttendanceService::getDailyStats() return type has no value type specified in iterable type array.'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Services/AttendanceService.php
-
-		-
-			rawMessage: Relation 'employee' is not found in App\Models\Attendance model.
-			identifier: larastan.relationExistence
-			count: 2
-			path: app/Services/AttendanceService.php
 
 		-
 			rawMessage: 'Parameter #1 $view of function view expects view-string|null, string given.'

@@ -5,13 +5,27 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Models\Attendance;
+use App\Models\AttendanceSetting;
 use App\Models\Employee;
 use Carbon\Carbon;
 
 class AttendanceService
 {
     /**
+     * Retrieve an attendance setting value by key, with optional default fallback.
+     */
+    public function getSetting(string $key, ?string $default = null): ?string
+    {
+        /** @var string|null $value */
+        $value = AttendanceSetting::where('key', $key)->value('value');
+
+        return $value ?? $default;
+    }
+
+    /**
      * Get attendance statistics for a specific date (Session Aware).
+     *
+     * @return array<string, int>
      */
     public function getDailyStats(Carbon $date): array
     {
@@ -171,6 +185,8 @@ class AttendanceService
 
     /**
      * Build monthly summary data with credit-based accounting.
+     *
+     * @return array<string, mixed>
      */
     public function buildMonthlySummaryData(int $year, int $month, ?string $departmentFilter = null): array
     {
@@ -234,6 +250,8 @@ class AttendanceService
 
     /**
      * Calculate weekly salary analysis.
+     *
+     * @return array<string, mixed>
      */
     public function calculateWeeklySalaryAnalysis(Employee $employee, Carbon $startDate): array
     {

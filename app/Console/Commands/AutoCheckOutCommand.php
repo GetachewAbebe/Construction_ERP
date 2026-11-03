@@ -28,7 +28,7 @@ class AutoCheckOutCommand extends Command
     /**
      * Execute the console command.
      */
-    public function handle(AttendanceService $attendanceService)
+    public function handle(AttendanceService $attendanceService): int
     {
         $today = Carbon::today();
         $openAttendances = Attendance::whereDate('date', $today)
@@ -38,7 +38,7 @@ class AutoCheckOutCommand extends Command
         if ($openAttendances->isEmpty()) {
             $this->info('No open attendance records found for today.');
 
-            return;
+            return self::SUCCESS;
         }
 
         $shiftEndTime = $attendanceService->getSetting('shift_end_time', '17:00');
@@ -57,5 +57,7 @@ class AutoCheckOutCommand extends Command
         }
 
         $this->info("Successfully auto-checked out {$count} employees.");
+
+        return self::SUCCESS;
     }
 }
