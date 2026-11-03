@@ -151,31 +151,37 @@ export default function AuthenticatedLayout({ title, header, children }) {
             return [
                 {
                     label: 'Dashboard',
+                    shortLabel: 'Dashboard',
                     href: '/hr',
                     active: Boolean(currentUrl === '/hr' || currentUrl.startsWith('/hr/dashboard')),
                 },
                 {
                     label: 'Staff Directory',
+                    shortLabel: 'Staff',
                     href: '/hr/employees',
                     active: Boolean(currentUrl.startsWith('/hr/employees')),
                 },
                 {
                     label: 'Casual Workers',
+                    shortLabel: 'Workers',
                     href: '/labor/workers',
                     active: Boolean(currentUrl.startsWith('/labor/workers')),
                 },
                 {
                     label: 'Daily Labor Wages',
+                    shortLabel: 'Wages',
                     href: '/labor/muster-rolls',
                     active: Boolean(currentUrl.startsWith('/labor/muster-rolls')),
                 },
                 {
                     label: 'Attendance',
+                    shortLabel: 'Attendance',
                     href: '/hr/attendance',
                     active: Boolean(currentUrl.startsWith('/hr/attendance')),
                 },
                 {
                     label: 'Leave Requests',
+                    shortLabel: 'Leaves',
                     href: '/hr/leaves',
                     active: Boolean(currentUrl.startsWith('/hr/leaves')),
                 },
@@ -186,46 +192,55 @@ export default function AuthenticatedLayout({ title, header, children }) {
             return [
                 {
                     label: 'Dashboard',
+                    shortLabel: 'Dashboard',
                     href: '/inventory',
                     active: Boolean(currentUrl === '/inventory' || currentUrl.startsWith('/inventory/dashboard')),
                 },
                 {
                     label: 'Requisitions',
+                    shortLabel: 'Requisitions',
                     href: '/inventory/requisitions',
                     active: Boolean(currentUrl.startsWith('/inventory/requisitions')),
                 },
                 {
                     label: 'Purchase Orders',
+                    shortLabel: 'Orders',
                     href: '/inventory/purchase-orders',
                     active: Boolean(currentUrl.startsWith('/inventory/purchase-orders')),
                 },
                 {
                     label: 'Goods Receiving',
+                    shortLabel: 'Receiving',
                     href: '/inventory/goods-receiving',
                     active: Boolean(currentUrl.startsWith('/inventory/goods-receiving')),
                 },
                 {
                     label: 'Warehouse Stock',
+                    shortLabel: 'Stock',
                     href: '/inventory/items',
                     active: Boolean(currentUrl.startsWith('/inventory/items')),
                 },
                 {
                     label: 'Gate Passes & Loans',
+                    shortLabel: 'Loans',
                     href: '/inventory/loans',
                     active: Boolean(currentUrl.startsWith('/inventory/loans')),
                 },
                 {
                     label: 'Equipment Fleet',
+                    shortLabel: 'Fleet',
                     href: '/inventory/equipment',
                     active: Boolean(currentUrl.startsWith('/inventory/equipment') || (currentUrl.startsWith('/equipment') && !currentUrl.startsWith('/equipment/maintenance'))),
                 },
                 {
                     label: 'Fleet Maintenance',
+                    shortLabel: 'Maintenance',
                     href: '/equipment/maintenance',
                     active: Boolean(currentUrl.startsWith('/equipment/maintenance')),
                 },
                 {
                     label: 'Suppliers & Vendors',
+                    shortLabel: 'Vendors',
                     href: '/inventory/vendors',
                     active: Boolean(currentUrl.startsWith('/inventory/vendors')),
                 },
@@ -236,11 +251,13 @@ export default function AuthenticatedLayout({ title, header, children }) {
             return [
                 {
                     label: 'Dashboard',
+                    shortLabel: 'Dashboard',
                     href: '/finance',
                     active: Boolean(currentUrl === '/finance' || currentUrl.startsWith('/finance/dashboard')),
                 },
                 {
                     label: 'Projects & Billing',
+                    shortLabel: 'Projects',
                     href: '/finance/projects',
                     active: Boolean(
                         currentUrl.startsWith('/finance/projects') ||
@@ -250,6 +267,7 @@ export default function AuthenticatedLayout({ title, header, children }) {
                 },
                 {
                     label: 'Expenses & Vouchers',
+                    shortLabel: 'Expenses',
                     href: '/finance/expenses',
                     active: Boolean(
                         currentUrl.startsWith('/finance/expenses') ||
@@ -258,6 +276,7 @@ export default function AuthenticatedLayout({ title, header, children }) {
                 },
                 {
                     label: 'Payroll & Labor',
+                    shortLabel: 'Payroll',
                     href: '/labor/muster-rolls',
                     active: Boolean(
                         currentUrl.startsWith('/labor') ||
@@ -493,49 +512,53 @@ export default function AuthenticatedLayout({ title, header, children }) {
             <Head title={title ? `${title} — Natanem Engineering` : 'Natanem Engineering ERP'} />
 
             {/* TOP NAVIGATION BAR (BuildIQ Style) */}
-            <div className="relative z-40 w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 print:hidden no-print">
-                <header className="relative z-40 bg-[#0b0f19] dark:bg-slate-900/95 text-white rounded-2xl md:rounded-3xl px-4 sm:px-6 py-3 shadow-xl border border-slate-800/80 backdrop-blur-xl flex items-center justify-between gap-3 sm:gap-6">
+            <div className="relative z-40 w-full max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 pt-3 sm:pt-6 print:hidden no-print">
+                <header className="relative z-40 bg-[#0b0f19] dark:bg-slate-900/95 text-white rounded-2xl md:rounded-3xl px-3 sm:px-5 lg:px-6 py-2.5 sm:py-3 shadow-xl border border-slate-800/80 backdrop-blur-xl flex items-center justify-between gap-2 sm:gap-4 min-w-0">
                     {/* Left: Brand Identity */}
-                    <div className="flex items-center gap-3 shrink-0">
-                        <Link href={dashboardUrl} className="flex items-center gap-2.5 group">
-                            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-700 to-indigo-600 text-white flex items-center justify-center shadow-md shadow-blue-600/30 group-hover:scale-105 transition-transform">
-                                <Building2 className="w-5 h-5" />
+                    <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+                        <Link href={dashboardUrl} className="flex items-center gap-2 group">
+                            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-blue-700 to-indigo-600 text-white flex items-center justify-center shadow-md shadow-blue-600/30 group-hover:scale-105 transition-transform shrink-0">
+                                <Building2 className="w-4 h-4 sm:w-5 sm:h-5" />
                             </div>
-                            <span className="font-extrabold text-sm sm:text-base tracking-tight text-white group-hover:text-blue-200 transition-colors">
+                            <span className="font-extrabold text-xs sm:text-sm lg:text-base tracking-tight text-white group-hover:text-blue-200 transition-colors whitespace-nowrap">
                                 Natanem Engineering
                             </span>
                         </Link>
                     </div>
 
                     {/* Center: Navigation Pill Tabs (Desktop) */}
-                    <nav className="hidden lg:flex items-center gap-1.5 bg-slate-900/70 p-1 rounded-full border border-slate-800">
+                    <nav className="hidden lg:flex items-center gap-1 xl:gap-1.5 bg-slate-900/70 p-1 rounded-full border border-slate-800 min-w-0 overflow-x-auto no-scrollbar">
                         {navItems.map((item) => (
                             <Link
                                 key={item.label}
                                 href={item.href}
-                                className={`text-xs font-semibold px-3 xl:px-4 py-1.5 rounded-full whitespace-nowrap transition-all duration-200 ${
+                                className={`text-[11px] xl:text-xs font-semibold px-2.5 xl:px-3.5 py-1.5 rounded-full whitespace-nowrap transition-all duration-200 shrink-0 ${
                                     item.active
                                         ? 'bg-white text-slate-950 shadow-sm font-bold scale-[1.02]'
                                         : 'text-slate-300 hover:text-white hover:bg-slate-800/80'
                                 }`}
                             >
-                                {item.label}
+                                <span className={item.shortLabel ? 'hidden 2xl:inline' : ''}>{item.label}</span>
+                                {item.shortLabel && (
+                                    <span className="2xl:hidden">{item.shortLabel}</span>
+                                )}
                             </Link>
                         ))}
                     </nav>
 
                     {/* Right: Actions & Profile */}
-                    <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+                    <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
                         {/* Quick Actions Dropdown */}
                         <div className="relative" ref={quickActionRef}>
                             <button
                                 onClick={() => setQuickActionsOpen(!quickActionsOpen)}
-                                className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md shadow-blue-600/20 transition-all cursor-pointer"
+                                className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md shadow-blue-600/20 transition-all cursor-pointer whitespace-nowrap shrink-0"
                             >
-                                <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                                <span>{isAdmin ? 'Approval Center' : 'Quick Actions'}</span>
+                                <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                                <span className="hidden sm:inline">{isAdmin ? 'Approval Center' : 'Quick Actions'}</span>
+                                <span className="sm:hidden">{isAdmin ? 'Approvals' : 'Actions'}</span>
                                 {isAdmin && pendingApprovalsCount > 0 && (
-                                    <span className="ml-1 px-1.5 py-0.5 rounded-full bg-rose-500 text-white font-extrabold text-[10px] shadow-sm animate-pulse">
+                                    <span className="ml-0.5 sm:ml-1 px-1.5 py-0.5 rounded-full bg-rose-500 text-white font-extrabold text-[10px] shadow-sm animate-pulse">
                                         {pendingApprovalsCount}
                                     </span>
                                 )}
@@ -576,7 +599,7 @@ export default function AuthenticatedLayout({ title, header, children }) {
                         {/* Notifications Bell */}
                         <Link
                             href="/notifications"
-                            className="relative w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+                            className="relative w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition-colors shrink-0"
                             title="Notifications"
                         >
                             <Bell className="w-4 h-4" />
@@ -592,34 +615,34 @@ export default function AuthenticatedLayout({ title, header, children }) {
                         <button
                             onClick={toggleTheme}
                             type="button"
-                            className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+                            className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
                             title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
                         >
                             {darkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
                         </button>
 
                         {/* User Profile Avatar with Dropdown */}
-                        <div className="relative" ref={dropdownRef}>
+                        <div className="relative shrink-0" ref={dropdownRef}>
                             <button
                                 onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                                className="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-slate-800 transition-colors cursor-pointer"
+                                className="flex items-center gap-1.5 sm:gap-2 pl-1 pr-1.5 sm:pr-2.5 py-1 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-slate-800 transition-colors cursor-pointer shrink-0"
                                 title="Open Profile Menu"
                             >
                                 {user?.employee?.profile_picture_url || user?.profile_picture_url ? (
                                     <img
                                         src={user.employee?.profile_picture_url || user.profile_picture_url}
                                         alt={user?.name || 'Profile'}
-                                        className="w-7 h-7 rounded-full object-cover ring-1 ring-blue-500/40 shadow-sm"
+                                        className="w-7 h-7 rounded-full object-cover ring-1 ring-blue-500/40 shadow-sm shrink-0"
                                     />
                                 ) : (
-                                    <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-amber-500 to-orange-500 text-slate-950 font-black text-xs flex items-center justify-center shadow-sm">
+                                    <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-amber-500 to-orange-500 text-slate-950 font-black text-xs flex items-center justify-center shadow-sm shrink-0">
                                         {user?.first_name ? user.first_name.charAt(0).toUpperCase() : (user?.name ? user.name.charAt(0).toUpperCase() : 'U')}
                                     </div>
                                 )}
-                                <span className="hidden md:inline text-xs font-semibold text-slate-200">
+                                <span className="hidden 2xl:inline text-xs font-semibold text-slate-200 whitespace-nowrap">
                                     {user?.first_name || user?.name || 'Account'}
                                 </span>
-                                <ChevronDown className="w-3 h-3 text-slate-400" />
+                                <ChevronDown className="w-3 h-3 text-slate-400 shrink-0" />
                             </button>
 
                             {userDropdownOpen && (

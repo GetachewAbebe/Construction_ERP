@@ -90,21 +90,21 @@ export default function MetricCard({
                     {type === 'arc' && (
                         /* Mini Arc gauge */
                         <div className="relative w-14 h-7 overflow-hidden flex items-end justify-center">
-                            <svg viewBox="0 0 44 22" className="w-14 h-7">
+                            <svg viewBox="0 0 48 26" className="w-14 h-7">
                                 <path
-                                    d="M 4 20 A 18 18 0 0 1 40 20"
+                                    d="M 5 23 A 19 19 0 0 1 43 23"
                                     fill="none"
                                     stroke="currentColor"
                                     strokeWidth="4.5"
                                     className="text-slate-100 dark:text-slate-800"
                                 />
                                 <path
-                                    d="M 4 20 A 18 18 0 0 1 40 20"
+                                    d="M 5 23 A 19 19 0 0 1 43 23"
                                     fill="none"
                                     stroke="currentColor"
                                     strokeWidth="4.5"
-                                    strokeDasharray="56.5"
-                                    strokeDashoffset="22"
+                                    strokeDasharray="60"
+                                    strokeDashoffset="24"
                                     strokeLinecap="round"
                                     className="text-rose-500 drop-shadow-sm"
                                 />

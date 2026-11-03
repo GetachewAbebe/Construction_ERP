@@ -35,13 +35,13 @@ export default function GuestLayout({ children }) {
             <div className="pointer-events-none absolute -top-40 -left-40 w-96 h-96 rounded-full bg-blue-600/10 dark:bg-blue-500/10 blur-3xl"></div>
             <div className="pointer-events-none absolute -bottom-40 -right-40 w-96 h-96 rounded-full bg-amber-500/10 dark:bg-amber-400/5 blur-3xl"></div>
 
-            {/* Top Bar with Theme Toggle */}
-            <header className="relative z-10 w-full max-w-md flex items-center justify-end py-2">
+            {/* Top-Right Theme Toggle */}
+            <div className="absolute top-4 right-4 sm:top-6 sm:right-6 z-20">
                 <button
                     onClick={toggleTheme}
                     type="button"
                     title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-                    className="p-2.5 rounded-2xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white bg-white/80 dark:bg-slate-900/80 hover:bg-white dark:hover:bg-slate-900 shadow-sm border border-slate-200/80 dark:border-slate-800/80 backdrop-blur-md transition-all cursor-pointer"
+                    className="p-2.5 rounded-2xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white bg-white/80 dark:bg-slate-900/80 hover:bg-white dark:hover:bg-slate-900 shadow-sm border border-slate-200/80 dark:border-slate-800/80 backdrop-blur-md transition-all cursor-pointer flex items-center justify-center"
                 >
                     {darkMode ? (
                         <Sun className="w-4 h-4 text-amber-400" />
@@ -49,10 +49,10 @@ export default function GuestLayout({ children }) {
                         <Moon className="w-4 h-4 text-slate-700" />
                     )}
                 </button>
-            </header>
+            </div>
 
             {/* Main Content Area */}
-            <main className="relative z-10 w-full max-w-md my-auto py-4">
+            <main className="relative z-10 w-full max-w-md my-auto py-8">
                 {children}
             </main>
 

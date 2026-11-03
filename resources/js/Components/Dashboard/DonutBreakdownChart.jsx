@@ -28,8 +28,8 @@ export default function DonutBreakdownChart({
     const totalVal = safeData.reduce((acc, curr) => acc + Number(curr[valueKey] || 0), 0);
 
     const size = 220;
-    const strokeWidth = 28;
-    const radius = (size - strokeWidth) / 2;
+    const strokeWidth = 24;
+    const radius = (size - strokeWidth - 12) / 2;
     const circumference = 2 * Math.PI * radius;
 
     let cumulativeAngle = 0;
