@@ -295,18 +295,18 @@ export default function AuthenticatedLayout({ title, header, children }) {
             },
             {
                 label: 'Finance',
-                href: '/finance/projects',
-                active: Boolean(currentUrl.startsWith('/finance') || currentUrl.startsWith('/projects/daily-reports')),
+                href: '/finance',
+                active: Boolean(currentUrl.startsWith('/finance') || currentUrl.startsWith('/contracts')),
             },
             {
                 label: 'Inventory',
-                href: '/inventory/items',
+                href: '/inventory',
                 active: Boolean(currentUrl.startsWith('/inventory') || currentUrl.startsWith('/equipment')),
             },
             {
                 label: 'Human Resource',
-                href: '/hr/employees',
-                active: Boolean(currentUrl.startsWith('/hr')),
+                href: '/hr',
+                active: Boolean(currentUrl.startsWith('/hr') || currentUrl.startsWith('/labor')),
             },
             {
                 label: 'Users',
