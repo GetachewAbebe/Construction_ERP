@@ -13,8 +13,11 @@ class UpdateEmployeeRequest extends FormRequest
      */
     public function authorize(): bool
     {
+        /** @var \App\Models\User|null $user */
+        $user = $this->user();
+
         // Support both production (with spaces) and local (camelCase) role names
-        return $this->user()->hasAnyRole([
+        return $user !== null && $user->hasAnyRole([
             'HumanResourceManager',
             'Human Resource Manager',
             'Administrator',
@@ -24,6 +27,8 @@ class UpdateEmployeeRequest extends FormRequest
 
     /**
      * Get the validation rules that apply to the request.
+     *
+     * @return array<string, mixed>
      */
     public function rules(): array
     {

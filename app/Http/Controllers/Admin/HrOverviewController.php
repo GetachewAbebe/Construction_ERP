@@ -9,10 +9,11 @@ use App\Http\Controllers\Controller;
 use App\Models\LeaveRequest;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\View\View;
 
 class HrOverviewController extends Controller
 {
-    public function index()
+    public function index(): View
     {
         // Pending leave approvals
         $pendingQuery = LeaveRequest::query()

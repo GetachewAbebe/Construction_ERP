@@ -13,6 +13,9 @@ class CheckInRequest extends FormRequest
         return true; // Any authenticated user with an employee profile can check in
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         return [

@@ -12,9 +12,15 @@ class StoreUserRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()->hasRole('Administrator') || $this->user()->hasRole('Admin');
+        /** @var \App\Models\User|null $user */
+        $user = $this->user();
+
+        return $user !== null && ($user->hasRole('Administrator') || $user->hasRole('Admin'));
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         return [
