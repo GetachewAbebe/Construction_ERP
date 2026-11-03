@@ -6,13 +6,16 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\SystemSetting;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class SystemSettingsController extends Controller
 {
-    public function index()
+    public function index(): Response
     {
-        $settings = SystemSetting::all()->pluck('value', 'key');
+        $settings = SystemSetting::pluck('value', 'key');
 
         // Ensure defaults if missing
         $defaults = [
@@ -32,10 +35,10 @@ class SystemSettingsController extends Controller
             }
         }
 
-        return \Inertia\Inertia::render('Admin/SystemSettings/Index', compact('settings'));
+        return Inertia::render('Admin/SystemSettings/Index', compact('settings'));
     }
 
-    public function update(Request $request)
+    public function update(Request $request): RedirectResponse
     {
         $data = $request->validate([
             'company_name' => 'required|string|max:255',

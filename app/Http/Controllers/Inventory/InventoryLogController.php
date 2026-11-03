@@ -8,13 +8,14 @@ use App\Http\Controllers\Controller;
 use App\Models\InventoryLog;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class InventoryLogController extends Controller
 {
     /**
      * Display a listing of inventory logs (audit trail).
      */
-    public function index(Request $request)
+    public function index(Request $request): Response
     {
         $query = InventoryLog::with(['item', 'user'])->latest();
 

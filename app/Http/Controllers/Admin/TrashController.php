@@ -8,10 +8,14 @@ use App\Http\Controllers\Controller;
 use App\Models\Employee;
 use App\Models\Expense;
 use App\Models\InventoryItem;
+use App\Models\InventoryLoan;
 use App\Models\LeaveRequest;
 use App\Models\Project;
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 
 class TrashController extends Controller
 {
@@ -23,12 +27,12 @@ class TrashController extends Controller
         Employee::class,
         Expense::class,
         InventoryItem::class,
-        \App\Models\InventoryLoan::class,
+        InventoryLoan::class,
         Project::class,
         LeaveRequest::class,
     ];
 
-    public function index()
+    public function index(): InertiaResponse
     {
         $trashedItems = collect();
 
@@ -38,7 +42,7 @@ class TrashController extends Controller
             'Employee' => Employee::onlyTrashed()->get(),
             'Expense' => Expense::onlyTrashed()->get(),
             'InventoryItem' => InventoryItem::onlyTrashed()->get(),
-            'InventoryLoan' => \App\Models\InventoryLoan::onlyTrashed()->get(),
+            'InventoryLoan' => InventoryLoan::onlyTrashed()->get(),
             'Project' => Project::onlyTrashed()->get(),
             'LeaveRequest' => LeaveRequest::onlyTrashed()->get(),
         ];
@@ -49,7 +53,7 @@ class TrashController extends Controller
                     'id' => $item->id,
                     'type' => $type,
                     'name' => $item->name ?? $item->email ?? $item->id,
-                    'deleted_at' => $item->deleted_at,
+                    'deleted_at' => $item->deleted_at ?? null,
                     'model' => get_class($item),
                 ]);
             }
@@ -57,12 +61,12 @@ class TrashController extends Controller
 
         $trashedItems = $trashedItems->sortByDesc('deleted_at');
 
-        return \Inertia\Inertia::render('Admin/Trash/Index', [
+        return Inertia::render('Admin/Trash/Index', [
             'trashedItems' => $trashedItems->values(),
         ]);
     }
 
-    public function restore(Request $request)
+    public function restore(Request $request): RedirectResponse
     {
         $request->validate([
             'model' => ['required', 'string'],

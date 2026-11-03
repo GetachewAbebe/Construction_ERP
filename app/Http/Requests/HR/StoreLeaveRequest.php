@@ -10,19 +10,29 @@ class StoreLeaveRequest extends FormRequest
 {
     public function authorize(): bool
     {
+        /** @var \App\Models\User|null $user */
+        $user = $this->user();
+
+        if (! $user) {
+            return false;
+        }
+
         // Any authenticated user can potentially submit a leave request (self)
         // HR/Admins can also submit on behalf of others
         // Support both production (with spaces) and local (camelCase) role names
-        return $this->user()->hasAnyRole([
+        return $user->hasAnyRole([
             'HumanResourceManager',
             'Human Resource Manager',
             'Administrator',
             'Admin',
             'Employee',
-        ]) || $this->user()->employee_id > 0;
+        ]) || ($user->employee_id ?? 0) > 0;
         // Adjust based on your specific role hierarchy. For now, allow all authenticated users.
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         return [

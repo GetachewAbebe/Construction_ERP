@@ -6,13 +6,16 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AttendanceSetting;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class AttendanceSettingsController extends Controller
 {
-    public function index()
+    public function index(): Response
     {
-        $settings = AttendanceSetting::all()->pluck('value', 'key');
+        $settings = AttendanceSetting::pluck('value', 'key');
 
         // Ensure defaults if missing (though they should be seeded)
         $defaults = [
@@ -27,10 +30,10 @@ class AttendanceSettingsController extends Controller
             }
         }
 
-        return \Inertia\Inertia::render('Admin/AttendanceSettings/Index', compact('settings'));
+        return Inertia::render('Admin/AttendanceSettings/Index', compact('settings'));
     }
 
-    public function update(Request $request)
+    public function update(Request $request): RedirectResponse
     {
         $data = $request->validate([
             'shift_start_time' => 'required|date_format:H:i',

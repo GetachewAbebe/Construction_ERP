@@ -106,8 +106,11 @@ class InventoryLoanController extends Controller
                 try {
                     if ($admins->isNotEmpty()) {
                         Notification::send($admins, new InventoryLoanStatusNotification($loan, 'request'));
-                        foreach ($admins as $admin) {
-                            Mail::to($admin->email)->send(new NewInventoryLoanRequestMail($loan, auth()->user()));
+                        $currentUser = auth()->user();
+                        if ($currentUser instanceof User) {
+                            foreach ($admins as $admin) {
+                                Mail::to($admin->email)->send(new NewInventoryLoanRequestMail($loan, $currentUser));
+                            }
                         }
                     }
                 } catch (\Exception $e) {
@@ -203,15 +206,16 @@ class InventoryLoanController extends Controller
                 return;
             }
 
-            $item = $loan->item()->lockForUpdate()->first();
+            $item = InventoryItem::whereKey($loan->inventory_item_id)->lockForUpdate()->first();
 
             if ($item) {
+                $employeeName = $loan->employee ? $loan->employee->name : 'N/A';
                 // Use Service to log change and handle quantity
                 $this->inventoryService->logLoanChange(
                     $item,
                     $loan->quantity,
                     'loan_returned',
-                    "Returned loan ID: {$loan->id} from employee: {$loan->employee->name}"
+                    "Returned loan ID: {$loan->id} from employee: {$employeeName}"
                 );
             }
 

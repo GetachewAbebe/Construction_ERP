@@ -12,11 +12,20 @@ class UpdateUserRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()->hasRole('Administrator') || $this->user()->hasRole('Admin');
+        /** @var \App\Models\User|null $user */
+        $user = $this->user();
+
+        return $user !== null && ($user->hasRole('Administrator') || $user->hasRole('Admin'));
     }
 
+    /**
+     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     */
     public function rules(): array
     {
+        $targetUser = $this->route('user');
+        $userId = $targetUser instanceof \App\Models\User ? $targetUser->id : $targetUser;
+
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => [
@@ -24,7 +33,7 @@ class UpdateUserRequest extends FormRequest
                 'string',
                 'email',
                 'max:255',
-                Rule::unique('users', 'email')->ignore($this->route('user')->id),
+                Rule::unique('users', 'email')->ignore($userId),
             ],
             'password' => ['nullable', Password::min(8)],
             'role' => ['required', Rule::in(['Administrator', 'HumanResourceManager', 'InventoryManager', 'FinancialManager'])],

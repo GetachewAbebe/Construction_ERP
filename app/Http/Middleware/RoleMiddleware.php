@@ -15,8 +15,9 @@ class RoleMiddleware
      *  ->middleware('role:Administrator')
      *  ->middleware('role:Administrator,HumanResourceManager')
      */
-    public function handle(Request $request, Closure $next, ...$roles): Response
+    public function handle(Request $request, Closure $next, string ...$roles): Response
     {
+        /** @var \App\Models\User|null $user */
         $user = $request->user();
 
         if (! $user) {
@@ -26,7 +27,7 @@ class RoleMiddleware
         // 1. Spatie Roles are the primary source of truth
         foreach ($roles as $role) {
             $normalizedUserRole = str_replace(' ', '', strtolower((string) $user->role));
-            $normalizedRequiredRole = str_replace(' ', '', strtolower((string) $role));
+            $normalizedRequiredRole = str_replace(' ', '', strtolower($role));
 
             // Check Spatie hasRole()
             if ($user->hasRole($role)) {
@@ -47,12 +48,15 @@ class RoleMiddleware
 
         // 2. Logic to keep the 'role' column in sync with Spatie roles if missing
         if (empty($user->role) && $user->roles->count() > 0) {
-            $user->role = $user->roles->first()->name;
-            $user->save();
+            $firstRole = $user->roles->first();
+            if ($firstRole && isset($firstRole->name)) {
+                $user->role = (string) $firstRole->name;
+                $user->save();
+            }
 
             // Re-check after sync
             foreach ($roles as $role) {
-                if (strtolower($user->role) === str_replace(' ', '', strtolower($role))) {
+                if ($user->role !== null && strtolower((string) $user->role) === str_replace(' ', '', strtolower($role))) {
                     return $next($request);
                 }
             }

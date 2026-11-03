@@ -31,11 +31,14 @@ Route::post('/login', function (Request $request) {
 });
 
 Route::middleware('auth:sanctum')->get('/me', function (Request $request) {
+    /** @var \App\Models\User $user */
+    $user = $request->user();
+
     return [
-        'id' => $request->user()->id,
-        'name' => $request->user()->name,
-        'email' => $request->user()->email,
-        'roles' => $request->user()->getRoleNames(),
+        'id' => $user->id,
+        'name' => $user->name,
+        'email' => $user->email,
+        'roles' => $user->getRoleNames(),
     ];
 });
 Route::middleware('auth:sanctum')->post('/logout', function (Request $request) {
