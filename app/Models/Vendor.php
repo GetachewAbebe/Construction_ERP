@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
 class Vendor extends Model
 {
+    /** @use HasFactory<\Database\Factories\VendorFactory> */
     use HasFactory; // SoftDeletes;
 
     protected $fillable = [
@@ -61,18 +64,19 @@ class Vendor extends Model
      */
     public function generateUniqueCode(string $name): string
     {
-        $prefix = strtoupper(substr(preg_replace('/[^A-Z]/', '', strtoupper($name)), 0, 3));
+        $cleaned = (string) preg_replace('/[^A-Z]/', '', strtoupper($name));
+        $prefix = strtoupper(substr($cleaned, 0, 3));
         if (strlen($prefix) < 3) {
             $prefix = 'VEN';
         }
 
         $count = static::where('code', 'LIKE', $prefix.'-%')->count() + 1;
-        $code = $prefix.'-'.str_pad($count, 3, '0', STR_PAD_LEFT);
+        $code = $prefix.'-'.str_pad((string) $count, 3, '0', STR_PAD_LEFT);
 
         // Ensure real uniqueness
         while (static::where('code', $code)->exists()) {
             $count++;
-            $code = $prefix.'-'.str_pad($count, 3, '0', STR_PAD_LEFT);
+            $code = $prefix.'-'.str_pad((string) $count, 3, '0', STR_PAD_LEFT);
         }
 
         return $code;
@@ -80,8 +84,11 @@ class Vendor extends Model
 
     /**
      * Scope: Active vendors only.
+     *
+     * @param  Builder<static>  $query
+     * @return Builder<static>
      */
-    public function scopeActive($query)
+    public function scopeActive(Builder $query): Builder
     {
         if (\Illuminate\Support\Facades\Schema::hasColumn('vendors', 'is_active')) {
             return $query->where('is_active', true);
@@ -90,12 +97,18 @@ class Vendor extends Model
         return $query;
     }
 
-    public function purchaseOrders()
+    /**
+     * @return HasMany<PurchaseOrder, $this>
+     */
+    public function purchaseOrders(): HasMany
     {
         return $this->hasMany(PurchaseOrder::class);
     }
 
-    public function goodsReceivingNotes()
+    /**
+     * @return HasMany<GoodsReceivingNote, $this>
+     */
+    public function goodsReceivingNotes(): HasMany
     {
         return $this->hasMany(GoodsReceivingNote::class);
     }

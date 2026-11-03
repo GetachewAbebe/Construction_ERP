@@ -8,15 +8,17 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Inventory\StoreVendorRequest;
 use App\Http\Requests\Inventory\UpdateVendorRequest;
 use App\Models\Vendor;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 
 class VendorController extends Controller
 {
     /**
      * Display the vendor registry.
      */
-    public function index(Request $request)
+    public function index(Request $request): InertiaResponse
     {
         $q = $request->input('q');
 
@@ -36,7 +38,7 @@ class VendorController extends Controller
     /**
      * Show form to add a new vendor.
      */
-    public function create()
+    public function create(): InertiaResponse
     {
         return Inertia::render('Inventory/Vendors/Create');
     }
@@ -44,7 +46,7 @@ class VendorController extends Controller
     /**
      * Store the new vendor record.
      */
-    public function store(StoreVendorRequest $request)
+    public function store(StoreVendorRequest $request): RedirectResponse
     {
         $vendor = Vendor::create($request->validated());
 
@@ -55,7 +57,7 @@ class VendorController extends Controller
     /**
      * Show vendor details.
      */
-    public function show(Vendor $vendor)
+    public function show(Vendor $vendor): InertiaResponse
     {
         return Inertia::render('Inventory/Vendors/Show', compact('vendor'));
     }
@@ -63,7 +65,7 @@ class VendorController extends Controller
     /**
      * Show form to edit vendor metadata.
      */
-    public function edit(Vendor $vendor)
+    public function edit(Vendor $vendor): InertiaResponse
     {
         return Inertia::render('Inventory/Vendors/Edit', compact('vendor'));
     }
@@ -71,7 +73,7 @@ class VendorController extends Controller
     /**
      * Update vendor metadata.
      */
-    public function update(UpdateVendorRequest $request, Vendor $vendor)
+    public function update(UpdateVendorRequest $request, Vendor $vendor): RedirectResponse
     {
         $vendor->update($request->validated());
 
@@ -82,7 +84,7 @@ class VendorController extends Controller
     /**
      * Remove vendor from active registry.
      */
-    public function destroy(Vendor $vendor)
+    public function destroy(Vendor $vendor): RedirectResponse
     {
         $name = $vendor->name;
         $vendor->delete();

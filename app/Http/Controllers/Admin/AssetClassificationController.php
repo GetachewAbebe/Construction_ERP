@@ -7,11 +7,14 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AssetClassification;
 use App\Services\AssetClassificationService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 
 class AssetClassificationController extends Controller
 {
-    protected $service;
+    protected AssetClassificationService $service;
 
     public function __construct(AssetClassificationService $service)
     {
@@ -21,29 +24,29 @@ class AssetClassificationController extends Controller
     /**
      * Display the strategic classification registry.
      */
-    public function index()
+    public function index(): InertiaResponse
     {
         $classifications = AssetClassification::with('parent')
             ->orderBy('hierarchy_path')
             ->paginate(25);
 
-        return \Inertia\Inertia::render('Inventory/AssetClassifications/Index', compact('classifications'));
+        return Inertia::render('Inventory/AssetClassifications/Index', compact('classifications'));
     }
 
     /**
      * Provision a new classification level.
      */
-    public function create()
+    public function create(): InertiaResponse
     {
         $parents = AssetClassification::orderBy('name')->get();
 
-        return \Inertia\Inertia::render('Inventory/AssetClassifications/Create', compact('parents'));
+        return Inertia::render('Inventory/AssetClassifications/Create', compact('parents'));
     }
 
     /**
      * Register the new classification in the system.
      */
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:asset_classifications,name',
@@ -62,14 +65,14 @@ class AssetClassificationController extends Controller
     /**
      * Reconfigure metadata for a classification.
      */
-    public function edit(AssetClassification $assetClassification)
+    public function edit(AssetClassification $assetClassification): InertiaResponse
     {
         $parents = AssetClassification::where('id', '!=', $assetClassification->id)
             ->where('hierarchy_path', 'NOT LIKE', $assetClassification->hierarchy_path.'%')
             ->orderBy('name')
             ->get();
 
-        return \Inertia\Inertia::render('Inventory/AssetClassifications/Edit', [
+        return Inertia::render('Inventory/AssetClassifications/Edit', [
             'classification' => $assetClassification,
             'parents' => $parents,
         ]);
@@ -78,7 +81,7 @@ class AssetClassificationController extends Controller
     /**
      * Persist the reconfigured metadata.
      */
-    public function update(Request $request, AssetClassification $assetClassification)
+    public function update(Request $request, AssetClassification $assetClassification): RedirectResponse
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:asset_classifications,name,'.$assetClassification->id,
@@ -97,7 +100,7 @@ class AssetClassificationController extends Controller
     /**
      * Decommission a classification from active service.
      */
-    public function destroy(AssetClassification $assetClassification, Request $request)
+    public function destroy(AssetClassification $assetClassification, Request $request): RedirectResponse
     {
         $name = $assetClassification->name;
 

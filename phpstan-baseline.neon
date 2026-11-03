@@ -43,54 +43,6 @@ parameters:
 			path: app/Http/Controllers/Admin/ActivityLogController.php
 
 		-
-			rawMessage: 'Method App\Http\Controllers\Admin\AssetClassificationController::create() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Admin/AssetClassificationController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\Admin\AssetClassificationController::destroy() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Admin/AssetClassificationController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\Admin\AssetClassificationController::edit() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Admin/AssetClassificationController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\Admin\AssetClassificationController::index() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Admin/AssetClassificationController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\Admin\AssetClassificationController::store() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Admin/AssetClassificationController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\Admin\AssetClassificationController::update() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Admin/AssetClassificationController.php
-
-		-
-			rawMessage: Property App\Http\Controllers\Admin\AssetClassificationController::$service has no type specified.
-			identifier: missingType.property
-			count: 1
-			path: app/Http/Controllers/Admin/AssetClassificationController.php
-
-		-
-			rawMessage: Relation 'parent' is not found in App\Models\AssetClassification model.
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Admin/AssetClassificationController.php
-
-		-
 			rawMessage: 'Called ''pluck'' on Laravel collection, but could have been retrieved as a query.'
 			identifier: larastan.noUnnecessaryCollectionCall
 			count: 1
@@ -589,54 +541,6 @@ parameters:
 			path: app/Http/Controllers/Inventory/InventoryLogController.php
 
 		-
-			rawMessage: 'Method App\Http\Controllers\Inventory\VendorController::create() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Inventory/VendorController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\Inventory\VendorController::destroy() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Inventory/VendorController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\Inventory\VendorController::edit() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Inventory/VendorController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\Inventory\VendorController::index() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Inventory/VendorController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\Inventory\VendorController::show() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Inventory/VendorController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\Inventory\VendorController::store() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Inventory/VendorController.php
-
-		-
-			rawMessage: 'Method App\Http\Controllers\Inventory\VendorController::update() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Inventory/VendorController.php
-
-		-
-			rawMessage: 'Parameter #1 $view of function view expects view-string|null, string given.'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/Inventory/VendorController.php
-
-		-
 			rawMessage: Cannot access property $unreadNotifications on App\Models\User|null.
 			identifier: property.nonObject
 			count: 1
@@ -695,60 +599,6 @@ parameters:
 			identifier: missingType.return
 			count: 1
 			path: app/Http/Controllers/SimpleAuthController.php
-
-		-
-			rawMessage: 'Array has 3 duplicate keys with value ''role'' (''role'', ''role'', ''role'').'
-			identifier: array.duplicateKey
-			count: 1
-			path: app/Http/Kernel.php
-
-		-
-			rawMessage: Class App\Http\Middleware\EncryptCookies not found.
-			identifier: class.notFound
-			count: 1
-			path: app/Http/Kernel.php
-
-		-
-			rawMessage: Class App\Http\Middleware\PreventRequestsDuringMaintenance not found.
-			identifier: class.notFound
-			count: 1
-			path: app/Http/Kernel.php
-
-		-
-			rawMessage: Class App\Http\Middleware\TrimStrings not found.
-			identifier: class.notFound
-			count: 1
-			path: app/Http/Kernel.php
-
-		-
-			rawMessage: Class App\Http\Middleware\TrustProxies not found.
-			identifier: class.notFound
-			count: 1
-			path: app/Http/Kernel.php
-
-		-
-			rawMessage: Class App\Http\Middleware\VerifyCsrfToken not found.
-			identifier: class.notFound
-			count: 1
-			path: app/Http/Kernel.php
-
-		-
-			rawMessage: Class Spatie\Permission\Middlewares\PermissionMiddleware not found.
-			identifier: class.notFound
-			count: 2
-			path: app/Http/Kernel.php
-
-		-
-			rawMessage: Class Spatie\Permission\Middlewares\RoleMiddleware not found.
-			identifier: class.notFound
-			count: 2
-			path: app/Http/Kernel.php
-
-		-
-			rawMessage: Class Spatie\Permission\Middlewares\RoleOrPermissionMiddleware not found.
-			identifier: class.notFound
-			count: 2
-			path: app/Http/Kernel.php
 
 		-
 			rawMessage: 'Call to function method_exists() with App\Models\User and ''hasAnyRole'' will always evaluate to true.'
@@ -1225,54 +1075,6 @@ parameters:
 			path: app/Models/InventoryLog.php
 
 		-
-			rawMessage: 'Call to function method_exists() with class-string<static(App\Models\LeaveRequest)> and ''restored'' will always evaluate to true.'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/LeaveRequest.php
-
-		-
-			rawMessage: 'Class App\Models\LeaveRequest uses generic trait Illuminate\Database\Eloquent\Factories\HasFactory but does not specify its types: TFactory'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/LeaveRequest.php
-
-		-
-			rawMessage: 'Method App\Models\LeaveRequest::approver() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/LeaveRequest.php
-
-		-
-			rawMessage: 'Method App\Models\LeaveRequest::bootLogsActivity() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/LeaveRequest.php
-
-		-
-			rawMessage: 'Method App\Models\LeaveRequest::employee() return type with generic class Illuminate\Database\Eloquent\Relations\BelongsTo does not specify its types: TRelatedModel, TDeclaringModel'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/LeaveRequest.php
-
-		-
-			rawMessage: 'Method App\Models\LeaveRequest::logActivity() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/LeaveRequest.php
-
-		-
-			rawMessage: 'Method App\Models\LeaveRequest::logActivity() has parameter $action with no type specified.'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/LeaveRequest.php
-
-		-
-			rawMessage: 'Method App\Models\LeaveRequest::logActivity() has parameter $changes with no type specified.'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/LeaveRequest.php
-
-		-
 			rawMessage: 'Class App\Models\NotificationTemplate uses generic trait Illuminate\Database\Eloquent\Factories\HasFactory but does not specify its types: TFactory'
 			identifier: missingType.generics
 			count: 1
@@ -1307,42 +1109,6 @@ parameters:
 			identifier: missingType.generics
 			count: 1
 			path: app/Models/SystemSetting.php
-
-		-
-			rawMessage: 'Class App\Models\Vendor uses generic trait Illuminate\Database\Eloquent\Factories\HasFactory but does not specify its types: TFactory'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/Vendor.php
-
-		-
-			rawMessage: 'Method App\Models\Vendor::scopeActive() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Vendor.php
-
-		-
-			rawMessage: 'Method App\Models\Vendor::scopeActive() has parameter $query with no type specified.'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Vendor.php
-
-		-
-			rawMessage: 'Parameter #1 $string of function str_pad expects string, int<1, max> given.'
-			identifier: argument.type
-			count: 1
-			path: app/Models/Vendor.php
-
-		-
-			rawMessage: 'Parameter #1 $string of function str_pad expects string, int<2, max> given.'
-			identifier: argument.type
-			count: 1
-			path: app/Models/Vendor.php
-
-		-
-			rawMessage: 'Parameter #1 $string of function substr expects string, string|null given.'
-			identifier: argument.type
-			count: 1
-			path: app/Models/Vendor.php
 
 		-
 			rawMessage: 'Method App\Notifications\ExpenseStatusNotification::__construct() has parameter $type with no type specified.'
@@ -1445,48 +1211,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 2
 			path: app/Notifications/LeaveRequestStatusNotification.php
-
-		-
-			rawMessage: Access to an undefined property App\Models\AssetClassification::$children.
-			identifier: property.notFound
-			count: 1
-			path: app/Services/AssetClassificationService.php
-
-		-
-			rawMessage: 'Method App\Services\AssetClassificationService::create() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Services/AssetClassificationService.php
-
-		-
-			rawMessage: 'Method App\Services\AssetClassificationService::create() has parameter $data with no value type specified in iterable type array.'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Services/AssetClassificationService.php
-
-		-
-			rawMessage: 'Method App\Services\AssetClassificationService::rebuildChildPaths() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Services/AssetClassificationService.php
-
-		-
-			rawMessage: 'Method App\Services\AssetClassificationService::update() has no return type specified.'
-			identifier: missingType.return
-			count: 1
-			path: app/Services/AssetClassificationService.php
-
-		-
-			rawMessage: 'Method App\Services\AssetClassificationService::update() has parameter $data with no value type specified in iterable type array.'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Services/AssetClassificationService.php
-
-		-
-			rawMessage: 'Parameter #1 $string of function substr expects string, string|null given.'
-			identifier: argument.type
-			count: 1
-			path: app/Services/AssetClassificationService.php
 
 		-
 			rawMessage: Access to an undefined property App\Models\Employee::$first_name.
