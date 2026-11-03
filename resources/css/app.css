@@ -1,15 +1,12 @@
 /*
- | Sneat Design System for Laravel / Livewire
- | Clean, elevated SaaS dashboard aesthetic with soft shadows and pastel badges
+ | Natanem Engineering ERP Design System
+ | Tailwind CSS v4 + daisyUI
  */
 @import "tailwindcss";
 
 /* Tell Tailwind where to scan for class names */
 @source "../views/**/*.blade.php";
 @source "../js/**/*.{jsx,tsx,js,ts}";
-@source "../../app/Livewire/**/*.php";
-@source "../../vendor/robsontenorio/mary/src/**/*.php";
-@source "../../vendor/robsontenorio/blade-ui-kit/blade-heroicons/src/**/*.php";
 
 /* daisyUI configuration */
 @plugin "daisyui" {

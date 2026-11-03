@@ -8,7 +8,7 @@ export default defineConfig({
     plugins: [
         laravel({
             input: [
-                'resources/css/mary.css',
+                'resources/css/app.css',
                 'resources/js/app.jsx',
                 'resources/js/app.js',
             ],

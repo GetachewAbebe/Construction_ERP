@@ -36,7 +36,7 @@
     </script>
 
     @viteReactRefresh
-    @vite(['resources/css/mary.css', 'resources/js/app.jsx'])
+    @vite(['resources/css/app.css', 'resources/js/app.jsx'])
     @inertiaHead
 </head>
 <body class="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased selection:bg-blue-900 selection:text-white">
