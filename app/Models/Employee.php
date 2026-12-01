@@ -10,7 +10,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * @property int $id
@@ -204,21 +203,16 @@ class Employee extends Model
     }
 
     /**
-     * PREMIUM SOLUTION: Get profile picture URL with intelligent fallback
-     * Works regardless of symlink configuration or server setup
+     * Serve employee profile pictures through the authenticated route rather than public storage.
      */
     public function getProfilePictureUrlAttribute(): ?string
     {
         $path = trim((string) $this->profile_picture, ' /\\');
-        if (! $path) {
+        if ($path === '') {
             return null;
         }
 
-        // Use standard Storage URL if path is valid
-        // This leverages the /storage/ symlink which is more reliable in most browsers
-        $url = Storage::disk('public')->url($path);
-
-        // Add cache-busting timestamp
+        $url = route('employee.profile-picture', ['filename' => basename(str_replace('\\', '/', $path))]);
         $timestamp = $this->updated_at ? $this->updated_at->timestamp : time();
 
         return $url.'?v='.$timestamp;

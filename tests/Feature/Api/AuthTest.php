@@ -110,4 +110,15 @@ class AuthTest extends TestCase
         $response->assertHeader('X-Content-Type-Options', 'nosniff');
         $response->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     }
+
+    public function test_health_endpoint_checks_database_and_sanctum_tokens_expire(): void
+    {
+        $this->getJson('/up')
+            ->assertOk()
+            ->assertJsonPath('status', 'up')
+            ->assertJsonPath('database', 'ok');
+
+        $this->assertIsInt(config('sanctum.expiration'));
+        $this->assertGreaterThan(0, config('sanctum.expiration'));
+    }
 }

@@ -1,22 +1,34 @@
-import { Building2, Edit, Eye, Paperclip, Receipt, Trash2 } from 'lucide-react';
-import { Link } from '@inertiajs/react';
+import { useState } from 'react';
+import { Building2, Edit, Eye, Paperclip, Trash2 } from 'lucide-react';
+import { Link, router } from '@inertiajs/react';
 import CalendarDate from '@/Components/CalendarDate';
-import { formatCurrency, handleDelete } from '@/Components/Expenses/helpers';
+import { formatCurrency } from '@/Components/Expenses/helpers';
+import Card from '@/Components/ui/Card';
+import ConfirmModal from '@/Components/ui/ConfirmModal';
+import Pagination from '@/Components/ui/Pagination';
+import StatusBadge from '@/Components/ui/StatusBadge';
 
 export default function ExpensesTable({ expenseList, expenses }) {
+    const [pendingDelete, setPendingDelete] = useState(null);
+    const [deleting, setDeleting] = useState(false);
+
+    const confirmDelete = () => {
+        if (!pendingDelete) return;
+        setDeleting(true);
+        router.delete(`/finance/expenses/${pendingDelete.id}`, {
+            onFinish: () => {
+                setDeleting(false);
+                setPendingDelete(null);
+            },
+        });
+    };
+
     return (
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
-            <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                    <Receipt className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                    <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                        Detailed Expenditure Ledger
-                    </h2>
-                </div>
-                <span className="text-[11px] font-mono text-slate-400">
-                    Showing {expenseList.length} of {expenses?.total || 0} vouchers
-                </span>
-            </div>
+        <Card
+            title="Expense vouchers"
+            description={`Showing ${expenseList.length} of ${expenses?.total || 0} vouchers`}
+            flush
+        >
 
             <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
@@ -78,20 +90,12 @@ export default function ExpensesTable({ expenseList, expenses }) {
                                         {formatCurrency(exp.amount)}
                                     </td>
                                     <td className="py-3.5 px-4">
-                                        <span className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                                            exp.status === 'approved'
-                                                ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900'
-                                                : exp.status === 'rejected'
-                                                ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900'
-                                                : 'bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-900'
-                                        }`}>
-                                            {exp.status || 'Pending'}
-                                        </span>
-                                        {exp.status === 'approved' && exp.payment_status && (
-                                            <span className={`ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${exp.payment_status === 'paid' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300' : 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300'}`}>
-                                                {exp.payment_status}
-                                            </span>
-                                        )}
+                                        <div className="flex items-center gap-1.5">
+                                            <StatusBadge status={exp.status || 'pending'} />
+                                            {exp.status === 'approved' && exp.payment_status && (
+                                                <StatusBadge status={exp.payment_status} />
+                                            )}
+                                        </div>
                                     </td>
                                     <td className="py-3.5 px-4 text-right">
                                         <div className="flex items-center justify-end gap-1.5">
@@ -112,7 +116,8 @@ export default function ExpensesTable({ expenseList, expenses }) {
                                                         <Edit className="w-4 h-4" />
                                                     </Link>
                                                     <button
-                                                        onClick={() => handleDelete(exp.id)}
+                                                        type="button"
+                                                        onClick={() => setPendingDelete(exp)}
                                                         className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
                                                         title="Delete"
                                                     >
@@ -129,31 +134,17 @@ export default function ExpensesTable({ expenseList, expenses }) {
                 </table>
             </div>
 
-            {/* Pagination */}
-            {expenses?.links && expenses.links.length > 3 && (
-                <div className="px-4 py-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
-                    <div>
-                        Showing {expenses.from || 0} to {expenses.to || 0} of {expenses.total || 0} expenses
-                    </div>
-                    <div className="flex items-center gap-1">
-                        {expenses.links.map((link, idx) => (
-                            <Link
-                                key={idx}
-                                href={link.url || '#'}
-                                preserveScroll
-                                className={`px-2.5 py-1 rounded-lg text-xs font-semibold ${
-                                    link.active
-                                        ? 'bg-blue-600 text-white'
-                                        : link.url
-                                        ? 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                                        : 'text-slate-300 dark:text-slate-700 cursor-not-allowed'
-                                }`}
-                                dangerouslySetInnerHTML={{ __html: link.label }}
-                            />
-                        ))}
-                    </div>
-                </div>
-            )}
-        </div>
+            <Pagination meta={expenses} itemLabel="expenses" />
+
+            <ConfirmModal
+                open={pendingDelete !== null}
+                title="Delete expense voucher?"
+                message={`Delete "${pendingDelete?.description || pendingDelete?.category || 'this voucher'}"? Committed project budget will be released.`}
+                confirmLabel="Delete voucher"
+                processing={deleting}
+                onConfirm={confirmDelete}
+                onCancel={() => setPendingDelete(null)}
+            />
+        </Card>
     );
 }

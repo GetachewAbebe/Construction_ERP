@@ -13,6 +13,7 @@ use App\Models\InventoryItem;
 use App\Models\InventoryLoan;
 use App\Models\User;
 use App\Notifications\InventoryLoanStatusNotification;
+use App\Services\CsvExport;
 use App\Services\InventoryService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -43,12 +44,14 @@ class InventoryLoanController extends Controller
 
         $loans = InventoryLoan::with(['item', 'employee.position_rel', 'approvedBy', 'rejectedBy'])
             ->when($q, function ($query, $q) {
-                $query->whereHas('employee', function ($sub) use ($q) {
-                    $sub->where('first_name', 'like', "%{$q}%")
-                        ->orWhere('last_name', 'like', "%{$q}%");
-                })->orWhereHas('item', function ($sub) use ($q) {
-                    $sub->where('name', 'like', "%{$q}%")
-                        ->orWhere('item_no', 'like', "%{$q}%");
+                $query->where(function ($outer) use ($q): void {
+                    $outer->whereHas('employee', function ($sub) use ($q): void {
+                        $sub->where('first_name', 'ilike', "%{$q}%")
+                            ->orWhere('last_name', 'ilike', "%{$q}%");
+                    })->orWhereHas('item', function ($sub) use ($q): void {
+                        $sub->where('name', 'ilike', "%{$q}%")
+                            ->orWhere('item_no', 'ilike', "%{$q}%");
+                    });
                 });
             })
             ->when($status, function ($query, $status) {
@@ -225,20 +228,11 @@ class InventoryLoanController extends Controller
     {
         $loans = InventoryLoan::with(['item', 'employee', 'approvedBy', 'rejectedBy'])
             ->latest('id')
-            ->get();
+            ->lazy(200);
 
-        $headers = [
-            'Content-Type' => 'text/csv',
-            'Content-Disposition' => 'attachment; filename="inventory_loans_export_'.date('Y-m-d_His').'.csv"',
-            'Pragma' => 'no-cache',
-            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
-            'Expires' => '0',
-        ];
-
-        $callback = function () use ($loans) {
-            /** @var resource $file */
-            $file = fopen('php://output', 'w');
-            fputcsv($file, [
+        return CsvExport::download(
+            'inventory_loans_export_'.date('Y-m-d_His').'.csv',
+            [
                 'Loan ID',
                 'Item No',
                 'Item Name',
@@ -250,32 +244,27 @@ class InventoryLoanController extends Controller
                 'Returned At',
                 'Approved By',
                 'Remarks / Purpose',
-            ]);
-
-            foreach ($loans as $loan) {
+            ],
+            $loans->map(function (InventoryLoan $loan): array {
                 $borrowerName = trim(($loan->employee->first_name ?? '').' '.($loan->employee->last_name ?? ''));
-                if (! $borrowerName && $loan->employee) {
+                if ($borrowerName === '' && $loan->employee !== null) {
                     $borrowerName = $loan->employee->name ?? 'Employee #'.$loan->employee_id;
                 }
 
-                fputcsv($file, [
+                return [
                     $loan->id,
                     $loan->item->item_no ?? 'N/A',
                     $loan->item->name ?? 'N/A',
-                    $borrowerName ?: 'N/A',
+                    $borrowerName !== '' ? $borrowerName : 'N/A',
                     $loan->quantity,
-                    strtoupper($loan->status),
+                    strtoupper((string) $loan->status),
                     $loan->requested_at?->format('Y-m-d') ?? '',
                     $loan->approved_at?->format('Y-m-d') ?? '',
                     $loan->returned_at?->format('Y-m-d') ?? '',
                     $loan->approvedBy->name ?? 'N/A',
                     $loan->remarks ?? '',
-                ]);
-            }
-
-            fclose($file);
-        };
-
-        return response()->stream($callback, 200, $headers);
+                ];
+            }),
+        );
     }
 }

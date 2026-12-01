@@ -9,10 +9,10 @@ use App\Enums\UserStatus;
 use App\Models\Employee;
 use App\Models\User;
 use App\Services\Approvals\ApprovalException;
+use App\Services\PrivateFiles;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Login accounts and the employee record each one is linked to.
@@ -21,6 +21,8 @@ use Illuminate\Support\Facades\Storage;
  */
 class UserAccountService
 {
+    public function __construct(private readonly PrivateFiles $files) {}
+
     /**
      * @param  AccountData  $data
      */
@@ -143,10 +145,8 @@ class UserAccountService
         $details += ['user_id' => $user->id, 'email' => $user->email];
 
         if ($picture !== null) {
-            if ($employee?->profile_picture) {
-                Storage::disk('public')->delete($employee->profile_picture);
-            }
-            $details['profile_picture'] = $picture->store('employees', 'public');
+            $this->files->delete($employee?->profile_picture);
+            $details['profile_picture'] = $this->files->store($picture, 'employees');
         }
 
         if ($employee === null) {

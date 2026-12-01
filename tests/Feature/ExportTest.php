@@ -49,6 +49,26 @@ class ExportTest extends TestCase
         $this->assertStringContainsString('expenses_export_', (string) $response->headers->get('content-disposition'));
     }
 
+    public function test_csv_export_neutralizes_spreadsheet_formulas(): void
+    {
+        $admin = $this->actingAdmin();
+        $project = Project::create(['name' => 'Site Beta', 'budget' => 50000, 'status' => 'in_progress']);
+        Expense::create([
+            'project_id' => $project->id,
+            'user_id' => $admin->id,
+            'category' => 'Materials',
+            'amount' => 100,
+            'expense_date' => now()->toDateString(),
+            'status' => 'pending',
+            'description' => '=CMD("calc")',
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('finance.expenses.export'));
+
+        $response->assertStatus(200);
+        $this->assertStringContainsString("'=CMD", $response->streamedContent());
+    }
+
     public function test_hr_can_export_attendance_csv(): void
     {
         $admin = $this->actingAdmin();

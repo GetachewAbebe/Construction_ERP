@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\Process\Process;
 
 class MaintenanceController extends Controller
 {
@@ -152,37 +153,43 @@ class MaintenanceController extends Controller
             $connection = config("database.connections.{$database}");
 
             if ($database === 'pgsql') {
-                // PostgreSQL backup
-                $command = sprintf(
-                    'pg_dump -h %s -U %s -d %s > %s',
-                    escapeshellarg($connection['host']),
-                    escapeshellarg($connection['username']),
-                    escapeshellarg($connection['database']),
-                    escapeshellarg($backupPath)
+                $process = new Process(
+                    [
+                        'pg_dump',
+                        '-h', (string) ($connection['host'] ?? '127.0.0.1'),
+                        '-p', (string) ($connection['port'] ?? '5432'),
+                        '-U', (string) ($connection['username'] ?? ''),
+                        '-d', (string) ($connection['database'] ?? ''),
+                        '-f', $backupPath,
+                    ],
+                    null,
+                    ['PGPASSWORD' => (string) ($connection['password'] ?? '')],
+                    null,
+                    120
                 );
-
-                // Set password environment variable
-                putenv("PGPASSWORD={$connection['password']}");
-                exec($command, $output, $returnVar);
-                putenv('PGPASSWORD');
-
+                $process->run();
             } elseif ($database === 'mysql') {
-                // MySQL backup
-                $command = sprintf(
-                    'mysqldump -h %s -u %s -p%s %s > %s',
-                    escapeshellarg($connection['host']),
-                    escapeshellarg($connection['username']),
-                    escapeshellarg($connection['password']),
-                    escapeshellarg($connection['database']),
-                    escapeshellarg($backupPath)
+                $process = new Process(
+                    [
+                        'mysqldump',
+                        '-h', (string) ($connection['host'] ?? '127.0.0.1'),
+                        '-P', (string) ($connection['port'] ?? '3306'),
+                        '-u', (string) ($connection['username'] ?? ''),
+                        '--result-file='.$backupPath,
+                        (string) ($connection['database'] ?? ''),
+                    ],
+                    null,
+                    ['MYSQL_PWD' => (string) ($connection['password'] ?? '')],
+                    null,
+                    120
                 );
-                exec($command, $output, $returnVar);
+                $process->run();
             } else {
                 return redirect()->route('admin.maintenance.index')
                     ->with('error', 'Database backup not supported for this connection type.');
             }
 
-            if ($returnVar === 0 && File::exists($backupPath)) {
+            if ($process->isSuccessful() && File::exists($backupPath)) {
                 return redirect()->route('admin.maintenance.index')
                     ->with('success', "Database backup successfully created: {$backupFileName}. Archive stored in secure backup repository.");
             } else {

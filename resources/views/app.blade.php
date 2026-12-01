@@ -13,7 +13,7 @@
 
     <title inertia>{{ config('app.name', 'Natanem Engineering ERP') }}</title>
 
-    <script>
+    <script @if(\Illuminate\Support\Facades\Vite::cspNonce()) nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}" @endif>
         (function () {
             var saved = localStorage.getItem('erp-theme');
             var isDark = (saved === 'natanem-dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches));
@@ -33,6 +33,5 @@
 </head>
 <body class="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased selection:bg-blue-900 selection:text-white">
     @inertia
-    <script data-page="app" type="application/json">@json($page)</script>
 </body>
 </html>

@@ -7,12 +7,14 @@ namespace App\Services;
 use App\Models\Department;
 use App\Models\Employee;
 use App\Models\Position;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 class HumanResourceService
 {
+    public function __construct(private readonly PrivateFiles $files) {}
+
     /**
      * Get employees with filtering and pagination.
      *
@@ -26,14 +28,14 @@ class HumanResourceService
         if (! empty($filters['q'])) {
             $search = $filters['q'];
             $query->where(function ($q) use ($search) {
-                $q->where('first_name', 'like', "%{$search}%")
-                    ->orWhere('last_name', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%")
+                $q->where('first_name', 'ilike', "%{$search}%")
+                    ->orWhere('last_name', 'ilike', "%{$search}%")
+                    ->orWhere('email', 'ilike', "%{$search}%")
                     ->orWhereHas('department_rel', function ($dq) use ($search) {
-                        $dq->where('name', 'like', "%{$search}%");
+                        $dq->where('name', 'ilike', "%{$search}%");
                     })
                     ->orWhereHas('position_rel', function ($pq) use ($search) {
-                        $pq->where('title', 'like', "%{$search}%");
+                        $pq->where('title', 'ilike', "%{$search}%");
                     });
             });
         }
@@ -59,8 +61,8 @@ class HumanResourceService
             $data = $this->processEmployeeData($data);
 
             // Handle Profile Picture
-            if (! empty($data['profile_picture']) && is_object($data['profile_picture']) && method_exists($data['profile_picture'], 'store')) {
-                $data['profile_picture'] = $data['profile_picture']->store('employees', 'public');
+            if (! empty($data['profile_picture']) && $data['profile_picture'] instanceof UploadedFile) {
+                $data['profile_picture'] = $this->files->store($data['profile_picture'], 'employees');
             }
 
             // Sync Department & Position
@@ -87,11 +89,9 @@ class HumanResourceService
             $data = $this->processEmployeeData($data);
 
             // Handle Profile Picture
-            if (! empty($data['profile_picture']) && is_object($data['profile_picture']) && method_exists($data['profile_picture'], 'store')) {
-                if ($employee->profile_picture) {
-                    Storage::disk('public')->delete($employee->profile_picture);
-                }
-                $data['profile_picture'] = $data['profile_picture']->store('employees', 'public');
+            if (! empty($data['profile_picture']) && $data['profile_picture'] instanceof UploadedFile) {
+                $this->files->delete($employee->profile_picture);
+                $data['profile_picture'] = $this->files->store($data['profile_picture'], 'employees');
             }
 
             // Sync Department & Position

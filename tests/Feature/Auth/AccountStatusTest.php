@@ -8,8 +8,10 @@ use App\Models\ActivityLog;
 use App\Models\Employee;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class AccountStatusTest extends TestCase
@@ -136,7 +138,27 @@ class AccountStatusTest extends TestCase
 
     public function test_profile_pictures_need_a_login(): void
     {
+        Storage::fake('local');
+        Storage::fake('public');
+
         $this->get('/profile-picture/employees/a.jpg')->assertRedirect();
         $this->actingAs($this->user())->get('/profile-picture/../../.env')->assertNotFound();
+
+        $admin = $this->user('Administrator');
+        $pngBytes = (string) base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', true);
+        $this->actingAs($admin)->post(route('hr.employees.store'), [
+            'first_name' => 'Test',
+            'last_name' => 'Photo',
+            'email' => 'photo@example.com',
+            'hire_date' => now()->toDateString(),
+            'status' => 'Active',
+            'profile_picture' => UploadedFile::fake()->createWithContent('avatar.png', $pngBytes),
+        ])->assertSessionHasNoErrors();
+
+        $employee = Employee::where('email', 'photo@example.com')->firstOrFail();
+        $this->assertNotNull($employee->profile_picture);
+        Storage::disk('local')->assertExists($employee->profile_picture);
+        Storage::disk('public')->assertMissing($employee->profile_picture);
+        $this->assertStringContainsString('/profile-picture/', (string) $employee->profile_picture_url);
     }
 }

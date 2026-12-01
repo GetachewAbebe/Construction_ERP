@@ -6,6 +6,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Vite;
 use Symfony\Component\HttpFoundation\Response;
 
 class SecurityHeaders
@@ -15,6 +16,9 @@ class SecurityHeaders
      */
     public function handle(Request $request, Closure $next): Response
     {
+        $isDev = app()->environment('local', 'testing');
+        $nonce = $isDev ? null : Vite::useCspNonce();
+
         /** @var Response $response */
         $response = $next($request);
 
@@ -39,18 +43,30 @@ class SecurityHeaders
         }
 
         // Allow Vite development server origins when in local development
-        $viteOrigins = app()->environment('local', 'testing')
+        $viteOrigins = $isDev
             ? ' http://127.0.0.1:5173 http://localhost:5173 ws://127.0.0.1:5173 ws://localhost:5173'
             : '';
+
+        if ($isDev) {
+            $scriptSrc = "script-src 'self' 'unsafe-inline' 'unsafe-eval'{$viteOrigins}";
+            $connectSrc = "connect-src 'self' ws: wss: http: https:{$viteOrigins}";
+        } elseif ($request->is('prints/*', '*/print')) {
+            // Printable Blade templates still trigger window.print() via button onclick handlers.
+            $scriptSrc = "script-src 'self' 'unsafe-inline'";
+            $connectSrc = "connect-src 'self'";
+        } else {
+            $scriptSrc = "script-src 'self' 'nonce-{$nonce}'";
+            $connectSrc = "connect-src 'self'";
+        }
 
         // Content Security Policy
         $csp = [
             "default-src 'self'{$viteOrigins}",
-            "script-src 'self' 'unsafe-inline' 'unsafe-eval'{$viteOrigins}",
+            $scriptSrc,
             "style-src 'self' 'unsafe-inline'{$viteOrigins}",
             "font-src 'self' data:{$viteOrigins}",
-            "img-src 'self' data: blob: https:{$viteOrigins}",
-            "connect-src 'self' ws: wss: http: https:{$viteOrigins}",
+            "img-src 'self' data: blob:{$viteOrigins}",
+            $connectSrc,
             "frame-ancestors 'self'",
             "base-uri 'self'",
             "form-action 'self'",

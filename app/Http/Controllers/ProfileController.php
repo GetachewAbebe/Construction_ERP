@@ -7,12 +7,12 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Models\Employee;
 use App\Models\User;
+use App\Services\PrivateFiles;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -103,7 +103,7 @@ class ProfileController extends Controller
     /**
      * Update the authenticated user's profile.
      */
-    public function update(ProfileUpdateRequest $request): RedirectResponse
+    public function update(ProfileUpdateRequest $request, PrivateFiles $files): RedirectResponse
     {
         $user = Auth::user();
         if (! $user instanceof User) {
@@ -137,22 +137,12 @@ class ProfileController extends Controller
         }
 
         // Handle Profile Picture
-        if ($request->hasFile('profile_picture')) {
-            if ($employee) {
-                // Delete old picture if it exists
-                if ($employee->profile_picture && Storage::disk('public')->exists($employee->profile_picture)) {
-                    Storage::disk('public')->delete($employee->profile_picture);
-                }
-
-                $uploaded = $request->file('profile_picture');
-                if ($uploaded) {
-                    $path = $uploaded->store('employees', 'public');
-                    if ($path !== false) {
-                        // Ensure forward slashes for cross-platform compatibility
-                        $standardPath = str_replace('\\', '/', $path);
-                        $employee->update(['profile_picture' => $standardPath]);
-                    }
-                }
+        if ($request->hasFile('profile_picture') && $employee !== null) {
+            $uploaded = $request->file('profile_picture');
+            if ($uploaded !== null) {
+                $files->delete($employee->profile_picture);
+                $path = $files->store($uploaded, 'employees');
+                $employee->update(['profile_picture' => str_replace('\\', '/', $path)]);
             }
         }
 

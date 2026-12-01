@@ -10,6 +10,7 @@ use App\Http\Requests\Operations\StoreEquipmentLogRequest;
 use App\Models\Equipment;
 use App\Models\EquipmentLog;
 use App\Models\Project;
+use App\Services\CsvExport;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -26,9 +27,9 @@ class EquipmentController extends Controller
         if ($request->filled('q')) {
             $q = $request->q;
             $query->where(function ($sub) use ($q) {
-                $sub->where('name', 'like', "%{$q}%")
-                    ->orWhere('plate_number', 'like', "%{$q}%")
-                    ->orWhere('type', 'like', "%{$q}%");
+                $sub->where('name', 'ilike', "%{$q}%")
+                    ->orWhere('plate_number', 'ilike', "%{$q}%")
+                    ->orWhere('type', 'ilike', "%{$q}%");
             });
         }
 
@@ -158,9 +159,9 @@ class EquipmentController extends Controller
         if ($request->filled('q')) {
             $q = $request->q;
             $query->where(function ($sub) use ($q) {
-                $sub->where('name', 'like', "%{$q}%")
-                    ->orWhere('plate_number', 'like', "%{$q}%")
-                    ->orWhere('type', 'like', "%{$q}%");
+                $sub->where('name', 'ilike', "%{$q}%")
+                    ->orWhere('plate_number', 'ilike', "%{$q}%")
+                    ->orWhere('type', 'ilike', "%{$q}%");
             });
         }
 
@@ -177,24 +178,9 @@ class EquipmentController extends Controller
             $query->where('project_id', $request->project_id);
         }
 
-        $filename = 'equipment_fleet_telemetry_'.date('Y-m-d_His').'.csv';
-
-        $headers = [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
-            'Pragma' => 'no-cache',
-            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
-            'Expires' => '0',
-        ];
-
-        $callback = function () use ($query) {
-            $file = fopen('php://output', 'w');
-            if ($file === false) {
-                return;
-            }
-            fwrite($file, "\xEF\xBB\xBF");
-
-            fputcsv($file, [
+        return CsvExport::download(
+            'equipment_fleet_telemetry_'.date('Y-m-d_His').'.csv',
+            [
                 'ID',
                 'Machinery / Plant Name',
                 'Plate / Serial No',
@@ -208,31 +194,22 @@ class EquipmentController extends Controller
                 'Purchase Cost (ETB)',
                 'Fuel Burn Rate (L/hr)',
                 'Maintenance Alert',
-            ]);
-
-            $query->orderBy('name')->chunk(100, function ($equipments) use ($file) {
-                foreach ($equipments as $eq) {
-                    fputcsv($file, [
-                        $eq->id,
-                        $eq->name,
-                        $eq->plate_number ?? 'N/A',
-                        $eq->type,
-                        $eq->project->name ?? 'Unassigned / Yard',
-                        strtoupper((string) $eq->status),
-                        number_format((float) $eq->operating_hours, 2, '.', ''),
-                        $eq->next_service_hours ?? 'N/A',
-                        $eq->fuel_type ?? 'Diesel',
-                        $eq->purchase_date ? (string) $eq->purchase_date : 'N/A',
-                        $eq->purchase_cost ? number_format((float) $eq->purchase_cost, 2, '.', '') : '0.00',
-                        $eq->fuel_efficiency ? number_format((float) $eq->fuel_efficiency, 2, '.', '').' L/hr' : 'No fuel logs',
-                        strtoupper($eq->service_status),
-                    ]);
-                }
-            });
-
-            fclose($file);
-        };
-
-        return response()->stream($callback, 200, $headers);
+            ],
+            $query->orderBy('name')->lazy(100)->map(fn (Equipment $eq): array => [
+                $eq->id,
+                $eq->name,
+                $eq->plate_number ?? 'N/A',
+                $eq->type,
+                $eq->project->name ?? 'Unassigned / Yard',
+                strtoupper((string) $eq->status),
+                number_format((float) $eq->operating_hours, 2, '.', ''),
+                $eq->next_service_hours ?? 'N/A',
+                $eq->fuel_type ?? 'Diesel',
+                $eq->purchase_date ? (string) $eq->purchase_date : 'N/A',
+                $eq->purchase_cost ? number_format((float) $eq->purchase_cost, 2, '.', '') : '0.00',
+                $eq->fuel_efficiency ? number_format((float) $eq->fuel_efficiency, 2, '.', '').' L/hr' : 'No fuel logs',
+                strtoupper($eq->service_status),
+            ]),
+        );
     }
 }
