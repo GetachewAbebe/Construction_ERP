@@ -16,10 +16,6 @@ return [
     |
     */
 
-    'deploy' => [
-        'secret' => env('DEPLOY_WEBHOOK_SECRET'),
-    ],
-
     'postmark' => [
         'token' => env('POSTMARK_TOKEN'),
     ],
