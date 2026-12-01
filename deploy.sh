@@ -132,10 +132,48 @@ $PHP_BIN artisan view:cache
 # ==========================================
 # 8. Sync Public Assets to Web Root
 # ==========================================
+echo "🎨 Fetching compiled frontend assets..."
+FRONTEND_RELEASE_BASE="https://github.com/GetachewAbebe/Construction_ERP/releases/download/frontend-build"
+FRONTEND_ARCHIVE="/tmp/frontend-build.tar.gz"
+FRONTEND_SHA_FILE="/tmp/frontend-build.tar.gz.sha256"
+
+rm -f "$FRONTEND_ARCHIVE" "$FRONTEND_SHA_FILE"
+rm -rf /tmp/frontend-build-extract
+
+curl -fsSL --max-time 60 -o "$FRONTEND_ARCHIVE" "${FRONTEND_RELEASE_BASE}/frontend-build.tar.gz"
+curl -fsSL --max-time 30 -o "$FRONTEND_SHA_FILE" "${FRONTEND_RELEASE_BASE}/frontend-build.tar.gz.sha256"
+
+$PHP_BIN -r '
+    $expected = strtolower(trim((string) file_get_contents($argv[1])));
+    $actual = hash_file("sha256", $argv[2]);
+    if ($expected === "" || ! hash_equals($expected, $actual)) {
+        fwrite(STDERR, "Frontend build checksum mismatch.\n");
+        exit(1);
+    }
+' "$FRONTEND_SHA_FILE" "$FRONTEND_ARCHIVE"
+
+mkdir -p /tmp/frontend-build-extract
+tar -xzf "$FRONTEND_ARCHIVE" -C /tmp/frontend-build-extract
+
+if [ ! -f "/tmp/frontend-build-extract/build/manifest.json" ]; then
+    echo "❌ Extracted frontend archive is missing build/manifest.json."
+    rm -f "$FRONTEND_ARCHIVE" "$FRONTEND_SHA_FILE"
+    rm -rf /tmp/frontend-build-extract
+    exit 1
+fi
+
+rm -rf public/build
+mv /tmp/frontend-build-extract/build public/build
+rm -f "$FRONTEND_ARCHIVE" "$FRONTEND_SHA_FILE"
+rm -rf /tmp/frontend-build-extract
+
 echo "📂 Syncing public assets to web root..."
 
 # Kill any lingering dev-server indicator in the repository folder
 rm -f public/hot
+
+# Remove stale hashed asset bundles before syncing the fresh build
+rm -rf /home/natanewn/public_html/erp/build
 
 # Sync the fresh, compiled public assets to your live web root
 /bin/cp -rT /home/natanewn/repositories/Construction_ERP/public /home/natanewn/public_html/erp

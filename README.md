@@ -169,18 +169,18 @@ Pushing to `main` deploys to production automatically:
 
 1. GitHub Actions **CI** runs Pint over the whole tree, PHPStan and the tests, and builds the
    frontend (the build is **not** shipped). Any failure stops the release.
-2. Only if CI passes, **CD** calls the deployment webhook (`public/deploy-webhook.php`) on the server.
-3. The server runs `deploy.sh`: maintenance mode → `git reset --hard origin/main` →
-   `composer install --no-dev` → **`php artisan migrate --force`** → config/route/view cache →
-   copy `public/` to the web root → back online.
+2. Only if CI passes, **CD** builds the Vite frontend bundle (`npm ci && npm run build`), publishes
+   `frontend-build.tar.gz` (plus `.sha256`) to the `frontend-build` GitHub Release, and calls the
+   deployment webhook (`public/deploy-webhook.php`) on the server.
+3. The server runs `deploy.sh`: download & SHA-256 verify `frontend-build.tar.gz` → maintenance
+   mode → `git reset --hard origin/main` → `composer install --no-dev` →
+   **`php artisan migrate --force`** → config/route/view cache → extract `public/build` & copy
+   `public/` to the web root → back online.
 
-Two consequences:
+Consequence:
 
 - **Migrations run in production as soon as a change reaches `main`.** Back up the production
   database before merging migration changes.
-- **Frontend assets are not built by `deploy.sh`.** `public/build` is gitignored, so new or changed
-  screens only appear after `npm ci && npm run build` is run on the server (then copy `public/` to
-  the web root again), or after the deploy pipeline is changed to build or ship the assets.
 
 ---
 
@@ -197,9 +197,8 @@ then the finance steps, each in order.
 ### Technical
 
 1. Back up the production database.
-2. Deploy (merge to `main`); confirm migrations ran.
-3. Build the frontend on the server (`npm ci && npm run build`) and copy `public/` to the web root.
-4. Run `php artisan ledger:backfill --dry-run`, review, then `php artisan ledger:backfill`.
+2. Deploy (merge to `main`); confirm migrations and frontend asset sync ran.
+3. Run `php artisan ledger:backfill --dry-run`, review, then `php artisan ledger:backfill`.
 
 ### Finance and operations
 

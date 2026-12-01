@@ -7,18 +7,48 @@ on:
     types:
       - completed
 
+concurrency:
+  group: cd-production
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    permissions:
+      contents: write
 
     steps:
-      - name: Debug connectivity
+      - name: Checkout tested commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install NPM dependencies & build assets
         run: |
-          echo "=== DNS lookup ==="
-          nslookup erp.natanemengineering.com || true
-          echo "=== Ping test ==="
-          curl -sv --max-time 10 https://erp.natanemengineering.com/ 2>&1 | head -40 || true
+          npm ci
+          npm run build
+          tar -czf frontend-build.tar.gz -C public build
+          sha256sum frontend-build.tar.gz | awk '{print $1}' > frontend-build.tar.gz.sha256
+
+      - name: Publish frontend build artifact
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view frontend-build >/dev/null 2>&1; then
+            gh release upload frontend-build frontend-build.tar.gz frontend-build.tar.gz.sha256 --clobber
+          else
+            gh release create frontend-build frontend-build.tar.gz frontend-build.tar.gz.sha256 \
+              --target "${{ github.event.workflow_run.head_sha }}" \
+              --title "Latest Frontend Build" \
+              --notes "Automated frontend build artifacts deployed by CD."
+          fi
 
       - name: Trigger deployment webhook
         env:
