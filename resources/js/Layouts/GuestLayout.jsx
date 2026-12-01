@@ -59,8 +59,6 @@ export default function GuestLayout({ children }) {
             {/* Meaningful Enterprise Footer */}
             <footer className="relative z-10 w-full max-w-lg text-center text-xs text-slate-400 dark:text-slate-500 py-3 leading-relaxed">
                 <span>© 2026 Natanem Engineering &amp; Construction PLC</span>
-                <span className="hidden sm:inline mx-1.5 text-slate-300 dark:text-slate-700">•</span>
-                <span className="block sm:inline text-[11px] sm:text-xs text-slate-400/90 dark:text-slate-500">Enterprise Resource Planning. All rights reserved.</span>
             </footer>
         </div>
     );
