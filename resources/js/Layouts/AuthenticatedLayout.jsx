@@ -55,9 +55,11 @@ export default function AuthenticatedLayout({ title, children }) {
                 </main>
                 <Footer
                     homeUrl={homeUrl}
+                    area={area}
                     role={label}
                     profileUrl={profileUrl}
                     approvals={approvals}
+                    unread={counts?.unreadNotifications ?? 0}
                 />
             </div>
         </div>
