@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Head, usePage } from '@inertiajs/react';
+import Footer from '@/Components/Layout/Footer';
 import Messages from '@/Components/Layout/Messages';
 import { navigationFor } from '@/Components/Layout/navigation';
 import Sidebar from '@/Components/Layout/Sidebar';
@@ -14,28 +15,50 @@ export default function AuthenticatedLayout({ title, children }) {
     const theme = useTheme();
     const [menuOpen, setMenuOpen] = useState(false);
     const navigation = navigationFor(area, url);
+    const homeUrl = `/${area ?? ''}`;
+    const profileUrl = `/${area ?? 'admin'}/profile`;
+    const approvals = counts?.approvals ?? 0;
 
     return (
         <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100">
             <Head title={title ? `${title} — Natanem Engineering` : 'Natanem Engineering ERP'} />
-            <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:z-[60] focus:m-2 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:text-sm">Skip to content</a>
+            <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:z-[60] focus:m-2 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:text-sm">
+                Skip to content
+            </a>
 
-            <Sidebar navigation={navigation} approvals={counts?.approvals} homeUrl={`/${area ?? ''}`} open={menuOpen} onClose={() => setMenuOpen(false)} />
+            <Sidebar
+                navigation={navigation}
+                approvals={approvals}
+                homeUrl={homeUrl}
+                role={label}
+                open={menuOpen}
+                onClose={() => setMenuOpen(false)}
+            />
 
-            <div className="lg:pl-64 print:pl-0">
+            <div className="min-h-screen flex flex-col lg:pl-64 print:pl-0">
                 <Topbar
                     user={user}
                     role={label}
-                    profileUrl={`/${area ?? 'admin'}/profile`}
+                    homeUrl={homeUrl}
+                    profileUrl={profileUrl}
+                    title={title}
+                    navigation={navigation}
+                    approvals={approvals}
                     unread={counts?.unreadNotifications ?? 0}
                     create={navigation.create}
                     theme={theme}
                     onMenu={() => setMenuOpen(true)}
                 />
-                <main id="content" className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 py-6 print:p-0 print:max-w-none">
+                <main id="content" className="flex-1 mx-auto w-full max-w-[1440px] px-4 sm:px-6 py-6 print:p-0 print:max-w-none">
                     <Messages flash={flash} errors={errors} />
                     {children}
                 </main>
+                <Footer
+                    homeUrl={homeUrl}
+                    role={label}
+                    profileUrl={profileUrl}
+                    approvals={approvals}
+                />
             </div>
         </div>
     );

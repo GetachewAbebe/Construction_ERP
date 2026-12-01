@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Moon, Sun } from 'lucide-react';
+import { Building2, Moon, Sun } from 'lucide-react';
+import CalendarToggle from '@/Components/CalendarToggle';
 
 export default function GuestLayout({ children }) {
     const [darkMode, setDarkMode] = useState(() => {
@@ -23,42 +24,61 @@ export default function GuestLayout({ children }) {
     }, [darkMode]);
 
     const toggleTheme = () => {
-        setDarkMode(prev => !prev);
+        setDarkMode((prev) => !prev);
     };
 
     return (
-        <div className="relative min-h-screen flex flex-col justify-between items-center p-4 sm:p-6 lg:p-8 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 selection:bg-blue-900 selection:text-white transition-colors duration-300 overflow-hidden">
-            {/* Subtle Engineering Blueprint Ambient Background */}
-            <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#e2e8f01a_1px,transparent_1px),linear-gradient(to_bottom,#e2e8f01a_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,#1e293b2a_1px,transparent_1px),linear-gradient(to_bottom,#1e293b2a_1px,transparent_1px)] bg-[size:32px_32px]"></div>
-            
-            {/* Ambient Gradient Glows */}
-            <div className="pointer-events-none absolute -top-40 -left-40 w-96 h-96 rounded-full bg-blue-600/10 dark:bg-blue-500/10 blur-3xl"></div>
-            <div className="pointer-events-none absolute -bottom-40 -right-40 w-96 h-96 rounded-full bg-amber-500/10 dark:bg-amber-400/5 blur-3xl"></div>
+        <div className="relative min-h-screen flex flex-col justify-between bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 selection:bg-blue-900 selection:text-white transition-colors duration-300 overflow-hidden">
+            {/* Clean Enterprise Guest Header */}
+            <header className="relative z-20 w-full border-b border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md">
+                <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
+                        <span className="flex w-8 h-8 items-center justify-center rounded-lg bg-blue-700 text-white">
+                            <Building2 className="w-4.5 h-4.5" aria-hidden />
+                        </span>
+                        <div className="leading-tight">
+                            <div className="text-sm font-semibold text-slate-900 dark:text-white">
+                                Natanem ERP
+                            </div>
+                            <div className="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">
+                                Engineering &amp; Construction PLC
+                            </div>
+                        </div>
+                    </div>
 
-            {/* Top-Right Theme Toggle */}
-            <div className="absolute top-4 right-4 sm:top-6 sm:right-6 z-20">
-                <button
-                    onClick={toggleTheme}
-                    type="button"
-                    title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-                    className="p-2.5 rounded-2xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white bg-white/80 dark:bg-slate-900/80 hover:bg-white dark:hover:bg-slate-900 shadow-sm border border-slate-200/80 dark:border-slate-800/80 backdrop-blur-md transition-all cursor-pointer flex items-center justify-center"
-                >
-                    {darkMode ? (
-                        <Sun className="w-4 h-4 text-amber-400" />
-                    ) : (
-                        <Moon className="w-4 h-4 text-slate-700" />
-                    )}
-                </button>
-            </div>
+                    <div className="flex items-center gap-2">
+                        <CalendarToggle />
+                        <button
+                            onClick={toggleTheme}
+                            type="button"
+                            aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+                            className="flex w-9 h-9 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                        >
+                            {darkMode ? (
+                                <Sun className="w-4 h-4 text-amber-400" />
+                            ) : (
+                                <Moon className="w-4 h-4 text-slate-700" />
+                            )}
+                        </button>
+                    </div>
+                </div>
+            </header>
 
-            {/* Main Content Area */}
-            <main className="relative z-10 w-full max-w-md my-auto py-8">
+            {/* Centered Auth Card Area */}
+            <main className="relative z-10 w-full max-w-md mx-auto my-auto px-4 py-10">
                 {children}
             </main>
 
-            {/* Meaningful Enterprise Footer */}
-            <footer className="relative z-10 w-full max-w-lg text-center text-xs text-slate-400 dark:text-slate-500 py-3 leading-relaxed">
-                <span>© 2026 Natanem Engineering &amp; Construction PLC</span>
+            {/* Enterprise Footer */}
+            <footer className="relative z-10 w-full border-t border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-slate-900/80">
+                <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                    <span>
+                        &copy; {new Date().getFullYear()} Natanem Engineering &amp; Construction PLC
+                    </span>
+                    <span className="text-slate-400 dark:text-slate-500">
+                        Construction Enterprise Resource Planning
+                    </span>
+                </div>
             </footer>
         </div>
     );
