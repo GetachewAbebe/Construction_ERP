@@ -65,4 +65,4 @@ if (function_exists('fastcgi_finish_request')) {
 $deployScript = $appPath.'/deploy.sh';
 $logFile = $appPath.'/storage/logs/deploy.log';
 
-exec('nohup /bin/bash '.escapeshellarg($deployScript).' >> '.escapeshellarg($logFile).' 2>&1 &');
+exec('cd '.escapeshellarg($appPath).' && nohup /bin/bash '.escapeshellarg($deployScript).' >> '.escapeshellarg($logFile).' 2>&1 &');

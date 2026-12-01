@@ -7,7 +7,10 @@
 # Exit immediately if a command exits with a non-zero status.
 set -e
 
-echo "🚀 Initiating Robust Deployment..."
+APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$APP_DIR"
+
+echo "🚀 Initiating Robust Deployment in $APP_DIR..."
 
 LOCK_FILE="/tmp/natanem_deploy.lock"
 
@@ -176,7 +179,7 @@ rm -f public/hot
 rm -rf /home/natanewn/public_html/erp/build
 
 # Sync the fresh, compiled public assets to your live web root
-/bin/cp -rT /home/natanewn/repositories/Construction_ERP/public /home/natanewn/public_html/erp
+/bin/cp -rT "${APP_DIR}/public" /home/natanewn/public_html/erp
 
 # Final safety sweep: make sure no dev indicator survived the copy into public_html
 rm -f /home/natanewn/public_html/erp/hot
