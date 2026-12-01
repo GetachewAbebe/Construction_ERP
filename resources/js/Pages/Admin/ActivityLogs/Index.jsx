@@ -1,7 +1,6 @@
-import { Head, Link } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import CalendarDate from '@/Components/CalendarDate';
-import { Activity, Clock, User, Shield, ArrowLeft } from 'lucide-react';
 
 export default function Index({ logs }) {
     const logList = logs?.data || [];

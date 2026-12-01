@@ -12,10 +12,7 @@ import {
     Plus,
     RefreshCw,
     CheckCircle2,
-    AlertCircle,
     ArrowLeft,
-    ShieldCheck,
-    Layers,
     Server,
 } from 'lucide-react';
 

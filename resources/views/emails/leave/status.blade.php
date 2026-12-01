@@ -13,17 +13,13 @@
 
     <table class="info-table">
         <tr>
-            <td>Leave Type</td>
-            <td>{{ $leave->type }}</td>
-        </tr>
-        <tr>
             <td>Dates</td>
-            <td>{{ $leave->start_date }} to {{ $leave->end_date }}</td>
+            <td>{{ $leave->start_date->format('M d, Y') }} to {{ $leave->end_date->format('M d, Y') }}</td>
         </tr>
-        @if($leave->admin_remark)
+        @if($leave->rejection_reason)
         <tr>
-            <td>Admin Remarks</td>
-            <td>{{ $leave->admin_remark }}</td>
+            <td>Reason</td>
+            <td>{{ $leave->rejection_reason }}</td>
         </tr>
         @endif
     </table>

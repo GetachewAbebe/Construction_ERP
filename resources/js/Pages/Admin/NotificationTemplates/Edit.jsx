@@ -1,6 +1,6 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { ArrowLeft, Save, Mail, Bell, MessageSquare } from 'lucide-react';
+import { ArrowLeft, Save } from 'lucide-react';
 
 export default function Edit({ notificationTemplate }) {
     const rawVars = Array.isArray(notificationTemplate.variables)

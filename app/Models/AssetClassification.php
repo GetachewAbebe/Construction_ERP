@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -13,8 +12,7 @@ use Illuminate\Support\Str;
 
 class AssetClassification extends Model
 {
-    /** @use HasFactory<\Database\Factories\AssetClassificationFactory> */
-    use HasFactory, SoftDeletes;
+    use SoftDeletes;
 
     protected $fillable = [
         'name',
@@ -30,7 +28,7 @@ class AssetClassification extends Model
     /**
      * Boot: Auto-generate slug and update hierarchy path.
      */
-    protected static function boot()
+    protected static function boot(): void
     {
         parent::boot();
 

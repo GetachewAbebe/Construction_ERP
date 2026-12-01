@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Link, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import {
     ClipboardList,
@@ -8,9 +7,6 @@ import {
     Trash2,
     Save,
     AlertTriangle,
-    Package,
-    Building2,
-    Calendar,
 } from 'lucide-react';
 
 export default function Create({ projects = [], inventoryItems = [], suggestedRequisitionNo = '' }) {

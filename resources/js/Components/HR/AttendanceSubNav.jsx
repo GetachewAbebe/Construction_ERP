@@ -1,4 +1,4 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import {
     ClipboardList,
     Calendar,
@@ -7,6 +7,7 @@ import {
     DollarSign,
     Download,
 } from 'lucide-react';
+import useRole from '@/hooks/useRole';
 
 /**
  * Universal attendance & payroll navigation tab bar.
@@ -14,24 +15,7 @@ import {
  * operational daily attendance sheets remain strictly within HR scope.
  */
 export default function AttendanceSubNav({ active = 'monthly-summary', exportUrl = null }) {
-    const { auth } = usePage().props;
-    const user = auth?.user;
-
-    const getNormalizedRole = () => {
-        const directRole = (user?.role || '').toLowerCase();
-        if (directRole) return directRole;
-        if (Array.isArray(user?.roles)) {
-            return user.roles.map(r => (typeof r === 'string' ? r : r?.name || '')).join(' ').toLowerCase();
-        }
-        if (typeof user?.roles === 'string') {
-            return user.roles.toLowerCase();
-        }
-        return '';
-    };
-
-    const roleString = getNormalizedRole();
-    const isAdmin = roleString.includes('admin');
-    const isFinance = !isAdmin && (roleString.includes('financ') || roleString.includes('account'));
+    const { isFinance } = useRole();
 
     const allTabs = [
         {

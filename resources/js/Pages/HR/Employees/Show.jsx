@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import CalendarDate from '@/Components/CalendarDate';
 import {
@@ -8,17 +8,12 @@ import {
     Briefcase,
     Mail,
     Phone,
-    Calendar,
-    DollarSign,
-    CheckCircle2,
     Clock,
-    UserCheck,
     CalendarCheck,
     Shield,
-    FileText,
 } from 'lucide-react';
 
-export default function Show({ employee, recentLeaves = [] }) {
+export default function Show({ employee, recentLeaves = [], canManage = false }) {
     const fullName = `${employee.first_name || ''} ${employee.last_name || ''}`.trim() || 'Employee Profile';
     const departmentName = employee.department_rel?.name || employee.department || 'Site Operations';
     const positionTitle = employee.position_rel?.title || employee.position || 'Operations Staff';
@@ -59,13 +54,13 @@ export default function Show({ employee, recentLeaves = [] }) {
                     </div>
 
                     <div className="flex items-center gap-2.5">
-                        <Link
+                        {canManage && <Link
                             href={`/hr/employees/${employee.id}/edit`}
                             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm transition-colors cursor-pointer"
                         >
                             <Edit className="w-3.5 h-3.5" />
                             <span>Edit Record</span>
-                        </Link>
+                        </Link>}
                     </div>
                 </div>
 

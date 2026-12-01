@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\ProjectStatus;
 use App\Traits\LogsActivity;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -14,12 +15,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property int $id
  * @property string $name
  * @property float|null $budget
- * @property-read \Illuminate\Database\Eloquent\Collection<int, Expense> $expenses
+ * @property-read Collection<int, Expense> $expenses
+ * @property ProjectStatus $status
  */
 class Project extends Model
 {
-    /** @use HasFactory<\Database\Factories\ProjectFactory> */
-    use HasFactory, LogsActivity, SoftDeletes;
+    use LogsActivity, SoftDeletes;
 
     protected $fillable = [
         'name',
@@ -28,6 +29,9 @@ class Project extends Model
         'start_date',
         'end_date',
         'budget',
+        'contract_value',
+        'budget_locked_at',
+        'budget_locked_by',
         'status',
     ];
 
@@ -35,7 +39,31 @@ class Project extends Model
         'start_date' => 'date',
         'end_date' => 'date',
         'budget' => 'decimal:2',
+        'contract_value' => 'decimal:2',
+        'status' => ProjectStatus::class,
+        'budget_locked_at' => 'datetime',
     ];
+
+    /**
+     * @return HasMany<ProjectCostCode, $this>
+     */
+    public function costCodes(): HasMany
+    {
+        return $this->hasMany(ProjectCostCode::class)->orderBy('code');
+    }
+
+    /**
+     * @return HasMany<ChangeOrder, $this>
+     */
+    public function changeOrders(): HasMany
+    {
+        return $this->hasMany(ChangeOrder::class);
+    }
+
+    public function isBudgetLocked(): bool
+    {
+        return $this->budget_locked_at !== null;
+    }
 
     /**
      * @return HasMany<Expense, $this>

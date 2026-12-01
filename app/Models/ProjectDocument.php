@@ -6,11 +6,10 @@ namespace App\Models;
 
 use App\Services\EthiopianCalendarService;
 use App\Traits\LogsActivity;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
@@ -27,7 +26,7 @@ use Illuminate\Support\Facades\Storage;
  * @property int $uploaded_by
  * @property string $status
  * @property int|null $approved_by
- * @property \Illuminate\Support\Carbon|null $approved_at
+ * @property Carbon|null $approved_at
  * @property string|null $description
  * @property string|null $ethiopian_date_text
  * @property-read Project $project
@@ -35,11 +34,10 @@ use Illuminate\Support\Facades\Storage;
  * @property-read User $uploader
  * @property-read User|null $approver
  * @property-read string $formatted_file_size
- * @property-read string $file_url
  */
 class ProjectDocument extends Model
 {
-    use HasFactory, LogsActivity, SoftDeletes;
+    use LogsActivity, SoftDeletes;
 
     protected $fillable = [
         'project_id',
@@ -67,7 +65,6 @@ class ProjectDocument extends Model
 
     protected $appends = [
         'formatted_file_size',
-        'file_url',
         'ethiopian_created_at',
     ];
 
@@ -82,21 +79,33 @@ class ProjectDocument extends Model
         });
     }
 
+    /**
+     * @return BelongsTo<Project, $this>
+     */
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);
     }
 
+    /**
+     * @return BelongsTo<ProjectMilestone, $this>
+     */
     public function milestone(): BelongsTo
     {
         return $this->belongsTo(ProjectMilestone::class, 'milestone_id');
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function uploader(): BelongsTo
     {
         return $this->belongsTo(User::class, 'uploaded_by');
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function approver(): BelongsTo
     {
         return $this->belongsTo(User::class, 'approved_by');
@@ -111,12 +120,7 @@ class ProjectDocument extends Model
             $bytes /= 1024;
         }
 
-        return round($bytes, 2) . ' ' . $units[$i];
-    }
-
-    public function getFileUrlAttribute(): string
-    {
-        return Storage::url($this->file_path);
+        return round($bytes, 2).' '.$units[$i];
     }
 
     public function getEthiopianCreatedAtAttribute(): string
@@ -126,20 +130,5 @@ class ProjectDocument extends Model
         }
 
         return EthiopianCalendarService::formatDual(now());
-    }
-
-    public function scopeApproved($query)
-    {
-        return $query->where('status', 'approved');
-    }
-
-    public function scopeUnderReview($query)
-    {
-        return $query->where('status', 'under_review');
-    }
-
-    public function scopeOfType($query, string $type)
-    {
-        return $query->where('document_type', $type);
     }
 }

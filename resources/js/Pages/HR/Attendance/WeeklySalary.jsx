@@ -1,23 +1,20 @@
 import { useState, useMemo } from 'react';
-import { Head, Link, router, usePage } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import AttendanceSubNav from '@/Components/HR/AttendanceSubNav';
 import CalendarDate from '@/Components/CalendarDate';
 import DonutBreakdownChart from '@/Components/Dashboard/DonutBreakdownChart';
 import {
-    Calendar,
     DollarSign,
     Search,
     ChevronLeft,
     ChevronRight,
-    Info,
     Building2,
     Users,
     TrendingUp,
-    CheckCircle2,
     Clock,
-    Briefcase,
 } from 'lucide-react';
+import useRole from '@/hooks/useRole';
 
 export default function WeeklySalary({
     weekStart,
@@ -98,14 +95,7 @@ export default function WeeklySalary({
         return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase() || 'ST';
     };
 
-    const { auth } = usePage().props;
-    const user = auth?.user;
-    const directRole = (user?.role || '').toLowerCase();
-    const rolesString = Array.isArray(user?.roles)
-        ? user.roles.map(r => (typeof r === 'string' ? r : r?.name || '')).join(' ').toLowerCase()
-        : (typeof user?.roles === 'string' ? user.roles.toLowerCase() : '');
-    const roleString = directRole || rolesString;
-    const isFinance = roleString.includes('financ') || roleString.includes('account');
+    const { isFinance } = useRole();
 
     return (
         <AuthenticatedLayout title="Weekly Wage Projections" header={isFinance ? "Finance & Payroll Operations" : "Human Resources"}>

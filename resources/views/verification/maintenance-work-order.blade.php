@@ -27,12 +27,12 @@
 <body>
     <div class="card">
         <div class="header">
-            @if($workOrder->status === 'completed')
+            @if($workOrder->status->value === 'completed')
                 <div class="badge-valid">✓ Maintenance Completed & Certified</div>
             @elseif($workOrder->order_type === 'breakdown')
                 <div class="badge-breakdown">⚠️ Breakdown In Progress</div>
             @else
-                <div class="badge-pending">⏳ Status: {{ ucfirst($workOrder->status) }}</div>
+                <div class="badge-pending">⏳ Status: {{ $workOrder->status->label() }}</div>
             @endif
             <h1>Natanem Engineering PLC</h1>
             <p>Fleet & Heavy Equipment Work Order Verification</p>

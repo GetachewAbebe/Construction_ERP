@@ -1,6 +1,6 @@
-import { Head, Link, useForm } from '@inertiajs/react';
+import { useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Settings, Save, Building2, Mail, Phone, MapPin, Globe, DollarSign } from 'lucide-react';
+import { Save } from 'lucide-react';
 
 export default function Index({ settings = {} }) {
     const { data, setData, post, processing, errors } = useForm({

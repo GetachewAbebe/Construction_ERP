@@ -20,7 +20,7 @@ class ProjectMilestoneTest extends TestCase
         parent::setUp();
 
         Role::firstOrCreate(['name' => 'Administrator', 'guard_name' => 'web']);
-        Role::firstOrCreate(['name' => 'Financial Manager', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'FinancialManager', 'guard_name' => 'web']);
     }
 
     private function actingAdmin(): User
@@ -33,8 +33,8 @@ class ProjectMilestoneTest extends TestCase
 
     private function actingFinancialManager(): User
     {
-        $user = User::factory()->create(['role' => 'Financial Manager']);
-        $user->assignRole('Financial Manager');
+        $user = User::factory()->create(['role' => 'FinancialManager']);
+        $user->assignRole('FinancialManager');
 
         return $user;
     }
@@ -79,7 +79,7 @@ class ProjectMilestoneTest extends TestCase
         $admin = $this->actingAdmin();
         $project = Project::create([
             'name' => 'Test Project',
-            'status' => 'active',
+            'status' => 'in_progress',
             'budget' => 100000.00,
         ]);
 
@@ -125,7 +125,7 @@ class ProjectMilestoneTest extends TestCase
         ]);
 
         // Initially: (100 * 40 + 0 * 60) / 100 = 40%
-        $this->assertEquals(40.0, $project->fresh()->physical_progress_percentage);
+        $this->assertEquals(40.0, $project->refresh()->physical_progress_percentage);
 
         // Update milestone 2 progress to 50% via quick patch endpoint
         $response = $this->actingAs($financeManager)->patch(
@@ -140,7 +140,7 @@ class ProjectMilestoneTest extends TestCase
         $this->assertEquals('in_progress', $milestone2->status);
 
         // New overall: (100 * 40 + 50 * 60) / 100 = 70.0%
-        $this->assertEquals(70.0, $project->fresh()->physical_progress_percentage);
+        $this->assertEquals(70.0, $project->refresh()->physical_progress_percentage);
 
         // Complete milestone 2 to 100%
         $this->actingAs($financeManager)->patch(
@@ -151,7 +151,7 @@ class ProjectMilestoneTest extends TestCase
         $milestone2->refresh();
         $this->assertEquals('completed', $milestone2->status);
         $this->assertNotNull($milestone2->completed_at);
-        $this->assertEquals(100.0, $project->fresh()->physical_progress_percentage);
+        $this->assertEquals(100.0, $project->refresh()->physical_progress_percentage);
     }
 
     public function test_can_update_and_delete_milestone(): void

@@ -1,16 +1,10 @@
-import { useState } from 'react';
-import { Head, Link } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import CalendarDate from '@/Components/CalendarDate';
 import {
-    FileInput,
     ArrowLeft,
     CheckCircle2,
     Printer,
-    Building2,
-    Truck,
-    Calendar,
-    ShoppingCart,
     PackageCheck,
     AlertOctagon,
 } from 'lucide-react';

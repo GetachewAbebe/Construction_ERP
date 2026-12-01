@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Artisan;
@@ -51,7 +52,7 @@ class MaintenanceController extends Controller
         // Get database backups
         $backups = $this->listBackupsData();
 
-        return \Inertia\Inertia::render('Admin/Maintenance/Index', compact('systemInfo', 'cacheInfo', 'storageInfo', 'logFiles', 'pendingMigrations', 'backups'));
+        return Inertia::render('Admin/Maintenance/Index', compact('systemInfo', 'cacheInfo', 'storageInfo', 'logFiles', 'pendingMigrations', 'backups'));
     }
 
     public function runMigrations(): RedirectResponse
@@ -63,7 +64,7 @@ class MaintenanceController extends Controller
 
             return redirect()->route('admin.maintenance.index')
                 ->with('success', 'Database schema synchronization complete. '.$output);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             return redirect()->route('admin.maintenance.index')
                 ->with('error', 'Migration operation failed: '.$e->getMessage());
         }
@@ -77,7 +78,7 @@ class MaintenanceController extends Controller
 
             // Count lines that say 'No' in the 'Ran?' column
             return substr_count($status, '| No');
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             return 0;
         }
     }
@@ -92,7 +93,7 @@ class MaintenanceController extends Controller
 
             return redirect()->route('admin.maintenance.index')
                 ->with('success', 'System cache matrix successfully purged. All cached configurations, routes, and views have been expunged from memory.');
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             return redirect()->route('admin.maintenance.index')
                 ->with('error', 'Cache purge operation failed: '.$e->getMessage());
         }
@@ -108,7 +109,7 @@ class MaintenanceController extends Controller
 
             return redirect()->route('admin.maintenance.index')
                 ->with('success', 'System optimization protocols executed successfully. Application performance has been enhanced through strategic caching.');
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             return redirect()->route('admin.maintenance.index')
                 ->with('error', 'Optimization operation failed: '.$e->getMessage());
         }
@@ -128,7 +129,7 @@ class MaintenanceController extends Controller
 
             return redirect()->route('admin.maintenance.index')
                 ->with('success', 'System log archives successfully expunged. All historical log files have been removed from storage.');
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             return redirect()->route('admin.maintenance.index')
                 ->with('error', 'Log purge operation failed: '.$e->getMessage());
         }
@@ -188,7 +189,7 @@ class MaintenanceController extends Controller
                 return redirect()->route('admin.maintenance.index')
                     ->with('error', 'Database backup operation failed. Ensure database credentials and utilities are properly configured.');
             }
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             return redirect()->route('admin.maintenance.index')
                 ->with('error', 'Backup creation failed: '.$e->getMessage());
         }

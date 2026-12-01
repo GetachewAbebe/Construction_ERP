@@ -20,7 +20,7 @@ class LeaveApprovalTest extends TestCase
     {
         Role::findOrCreate('Administrator', 'web');
         Role::findOrCreate('HumanResourceManager', 'web');
-        Role::findOrCreate('Human Resource Manager', 'web');
+        Role::findOrCreate('HumanResourceManager', 'web');
         $user = User::factory()->create();
         $user->assignRole('Administrator');
 
@@ -79,12 +79,13 @@ class LeaveApprovalTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->post(route('admin.requests.leave.reject', $leave))
+            ->post(route('admin.requests.leave.reject', $leave), ['rejection_reason' => 'Handover not arranged'])
             ->assertSessionHas('success')
             ->assertRedirect();
 
         $leave->refresh();
         $this->assertSame('Rejected', $leave->status);
+        $this->assertSame('Handover not arranged', $leave->rejection_reason);
         $this->assertEquals($admin->id, $leave->approved_by);
 
         // Verify EmployeeOnLeave record does NOT exist

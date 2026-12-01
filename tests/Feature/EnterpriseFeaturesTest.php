@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Models\DailyProgressReport;
+use App\Models\Employee;
 use App\Models\Equipment;
 use App\Models\EquipmentLog;
 use App\Models\Expense;
@@ -30,7 +31,7 @@ class EnterpriseFeaturesTest extends TestCase
         parent::setUp();
 
         Role::firstOrCreate(['name' => 'Administrator', 'guard_name' => 'web']);
-        Role::firstOrCreate(['name' => 'Financial Manager', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'FinancialManager', 'guard_name' => 'web']);
     }
 
     private function actingAdmin(): User
@@ -43,11 +44,10 @@ class EnterpriseFeaturesTest extends TestCase
 
     public function test_can_log_daily_progress_report_with_photos(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
         $admin = $this->actingAdmin();
         $project = Project::create([
             'name' => 'Bole Commercial Tower',
-            'code' => 'BCT-01',
             'status' => 'in_progress',
             'budget' => 5000000.00,
         ]);
@@ -86,7 +86,6 @@ class EnterpriseFeaturesTest extends TestCase
         $admin = $this->actingAdmin();
         $project = Project::create([
             'name' => 'Hawassa Industrial Shed',
-            'code' => 'HIS-02',
             'status' => 'in_progress',
             'budget' => 2500000.00,
         ]);
@@ -111,12 +110,17 @@ class EnterpriseFeaturesTest extends TestCase
 
     public function test_qr_code_service_generates_valid_svg(): void
     {
-        $qr = new QrCodeService();
+        $qr = new QrCodeService;
         $svg = $qr->svg('https://erp.natanemengineering.com/verify/gate-pass/42', 150);
 
         $this->assertStringStartsWith('<svg', $svg);
         $this->assertStringEndsWith('</svg>', $svg);
         $this->assertStringContainsString('width="150"', $svg);
+
+        // This exact code was read back with a scanner. If it changes (say, after upgrading the
+        // QR library), scan a printed document before updating the value.
+        preg_match('/ d="([^"]+)"/', $svg, $match);
+        $this->assertSame('9367665f25f070e3951aae1901afe30e38f10041', sha1($match[1] ?? ''));
     }
 
     public function test_can_verify_gate_pass_via_mobile_endpoint(): void
@@ -124,7 +128,6 @@ class EnterpriseFeaturesTest extends TestCase
         $admin = $this->actingAdmin();
         $item = InventoryItem::create([
             'name' => 'DeWalt Demolition Hammer',
-            'item_code' => 'TL-001',
             'category' => 'Tools',
             'quantity' => 10,
             'unit_of_measurement' => 'pcs',
@@ -132,7 +135,7 @@ class EnterpriseFeaturesTest extends TestCase
             'status' => 'available',
         ]);
 
-        $employee = \App\Models\Employee::create([
+        $employee = Employee::create([
             'first_name' => 'Abebe',
             'last_name' => 'Kebede',
             'email' => 'abebe@natanemengineering.com',
@@ -145,19 +148,18 @@ class EnterpriseFeaturesTest extends TestCase
             'employee_id' => $employee->id,
             'requested_by_user_id' => $admin->id,
             'quantity' => 1,
-            'loan_date' => now()->toDateString(),
             'status' => 'approved',
             'approved_by' => $admin->id,
         ]);
 
         // Public/mobile verification screen
-        $response = $this->get(route('verify.gate-pass', $loan->id));
+        $response = $this->get(QrCodeService::verificationUrl('verify.gate-pass', $loan->id));
         $response->assertOk();
         $response->assertSee('DeWalt Demolition Hammer');
         $response->assertSee('Official Authentic Gate Pass');
 
         // Site supervisor confirms delivery
-        $confirmResponse = $this->actingAs($admin)->post(route('verify.gate-pass.confirm', $loan->id));
+        $confirmResponse = $this->actingAs($admin)->post(QrCodeService::verificationUrl('verify.gate-pass.confirm', $loan->id));
         $confirmResponse->assertSessionHas('success');
 
         $loan->refresh();
@@ -169,7 +171,6 @@ class EnterpriseFeaturesTest extends TestCase
         $admin = $this->actingAdmin();
         $project = Project::create([
             'name' => 'Gerji Luxury Apartments',
-            'code' => 'GLA-03',
             'status' => 'in_progress',
             'budget' => 8000000.00,
         ]);
@@ -185,7 +186,7 @@ class EnterpriseFeaturesTest extends TestCase
             'approved_by' => $admin->id,
         ]);
 
-        $response = $this->get(route('verify.expense-voucher', $expense->id));
+        $response = $this->get(QrCodeService::verificationUrl('verify.expense-voucher', $expense->id));
         $response->assertOk();
         $response->assertSee('ETB 75,000.00');
         $response->assertSee('Gerji Luxury Apartments');
@@ -227,7 +228,6 @@ class EnterpriseFeaturesTest extends TestCase
         $admin = $this->actingAdmin();
         $project = Project::create([
             'name' => 'Lebu Residential Villas',
-            'code' => 'LRV-04',
             'status' => 'in_progress',
             'budget' => 4000000.00,
         ]);

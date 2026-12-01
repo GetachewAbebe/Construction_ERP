@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Models\ClientPaymentCertificate;
-use App\Models\ClientPaymentReceipt;
 use App\Models\Project;
 use App\Models\User;
+use App\Services\QrCodeService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -21,7 +21,7 @@ class ClientBillingWorkflowTest extends TestCase
         parent::setUp();
 
         Role::firstOrCreate(['name' => 'Administrator', 'guard_name' => 'web']);
-        Role::firstOrCreate(['name' => 'Financial Manager', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'FinancialManager', 'guard_name' => 'web']);
     }
 
     private function actingAdmin(): User
@@ -39,7 +39,7 @@ class ClientBillingWorkflowTest extends TestCase
         $project = Project::create([
             'name' => 'Addis Smart City Tower',
             'location' => 'Bole Medhanialem',
-            'status' => 'active',
+            'status' => 'in_progress',
             'budget' => 50000000.00,
         ]);
 
@@ -78,15 +78,17 @@ class ClientBillingWorkflowTest extends TestCase
         $this->assertEquals(637500.00, (float) $ipc->tax_amount);
         $this->assertEquals(4887500.00, (float) $ipc->total_certified_amount);
         $this->assertEquals(4887500.00, (float) $ipc->balance_due);
-        $this->assertEquals('submitted', $ipc->status);
+        $this->assertEquals('submitted', $ipc->status->value);
 
         // Step 2: Supervising Consultant Certification
-        $certifyResponse = $this->actingAs($admin)->post(route('finance.client-certificates.certify', $ipc->id));
+        // Certified by a different person than the one who prepared it (segregation of duties).
+        $certifier = $this->actingAdmin();
+        $certifyResponse = $this->actingAs($certifier)->post(route('finance.client-certificates.certify', $ipc->id));
         $certifyResponse->assertSessionHas('success');
 
         $ipc->refresh();
-        $this->assertEquals('certified', $ipc->status);
-        $this->assertEquals(now()->toDateString(), $ipc->certification_date->toDateString());
+        $this->assertEquals('certified', $ipc->status->value);
+        $this->assertEquals(now()->toDateString(), $ipc->certification_date?->toDateString());
 
         // Step 3: Record Partial Client Payment Receipt (e.g. 2,000,000 ETB via CPO)
         $payment1Response = $this->actingAs($admin)->post(route('finance.client-certificates.payments.store', $ipc->id), [
@@ -103,7 +105,7 @@ class ClientBillingWorkflowTest extends TestCase
 
         $this->assertEquals(2000000.00, (float) $ipc->amount_paid);
         $this->assertEquals(2887500.00, (float) $ipc->balance_due);
-        $this->assertEquals('partially_paid', $ipc->status);
+        $this->assertEquals('partially_paid', $ipc->status->value);
 
         // Step 4: Record Remaining Balance Payment (2,887,500 ETB via RTGS)
         $payment2Response = $this->actingAs($admin)->post(route('finance.client-certificates.payments.store', $ipc->id), [
@@ -120,7 +122,7 @@ class ClientBillingWorkflowTest extends TestCase
 
         $this->assertEquals(4887500.00, (float) $ipc->amount_paid);
         $this->assertEquals(0.00, (float) $ipc->balance_due);
-        $this->assertEquals('paid', $ipc->status);
+        $this->assertEquals('paid', $ipc->status->value);
 
         // Step 5: Verify Project-level aggregates & retention tracking
         $project->refresh();
@@ -135,7 +137,7 @@ class ClientBillingWorkflowTest extends TestCase
             ->assertSee('Addis Smart City Tower')
             ->assertSee('SCAN TO VERIFY');
 
-        $verifyResponse = $this->get(route('verify.client-ipc', $ipc));
+        $verifyResponse = $this->get(QrCodeService::verificationUrl('verify.client-ipc', $ipc->id));
         $verifyResponse->assertOk()
             ->assertSee($ipc->certificate_no)
             ->assertSee('Addis Smart City Tower');

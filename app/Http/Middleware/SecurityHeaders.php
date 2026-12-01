@@ -46,9 +46,9 @@ class SecurityHeaders
         // Content Security Policy
         $csp = [
             "default-src 'self'{$viteOrigins}",
-            "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://fonts.googleapis.com{$viteOrigins}",
-            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com{$viteOrigins}",
-            "font-src 'self' https://fonts.gstatic.com data:{$viteOrigins}",
+            "script-src 'self' 'unsafe-inline' 'unsafe-eval'{$viteOrigins}",
+            "style-src 'self' 'unsafe-inline'{$viteOrigins}",
+            "font-src 'self' data:{$viteOrigins}",
             "img-src 'self' data: blob: https:{$viteOrigins}",
             "connect-src 'self' ws: wss: http: https:{$viteOrigins}",
             "frame-ancestors 'self'",

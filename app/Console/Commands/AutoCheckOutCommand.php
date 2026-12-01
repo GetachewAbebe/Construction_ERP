@@ -6,8 +6,8 @@ namespace App\Console\Commands;
 
 use App\Models\Attendance;
 use App\Services\AttendanceService;
-use Carbon\Carbon;
 use Illuminate\Console\Command;
+use Illuminate\Support\Carbon;
 
 class AutoCheckOutCommand extends Command
 {
@@ -41,7 +41,7 @@ class AutoCheckOutCommand extends Command
             return self::SUCCESS;
         }
 
-        $shiftEndTime = $attendanceService->getSetting('shift_end_time', '17:00');
+        $shiftEndTime = $attendanceService->getSetting('shift_end_time');
         $checkoutTime = Carbon::parse($shiftEndTime)->setDate($today->year, $today->month, $today->day);
 
         // If current time is earlier than shift end, use current time?

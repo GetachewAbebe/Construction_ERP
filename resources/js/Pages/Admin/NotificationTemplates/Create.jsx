@@ -1,6 +1,6 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { ArrowLeft, Save, Mail, Bell, MessageSquare, Info } from 'lucide-react';
+import { ArrowLeft, Save } from 'lucide-react';
 
 export default function Create() {
     const { data, setData, post, processing, errors } = useForm({

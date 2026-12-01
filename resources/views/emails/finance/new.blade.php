@@ -11,12 +11,12 @@
             <td>{{ $user->name }}</td>
         </tr>
         <tr>
-            <td>Title</td>
-            <td>{{ $expense->title }}</td>
+            <td>Description</td>
+            <td>{{ $expense->description ?: $expense->category }}</td>
         </tr>
         <tr>
             <td>Amount</td>
-            <td>ETB {{ number_format($expense->amount, 2) }}</td>
+            <td>ETB {{ number_format((float) $expense->amount, 2) }}</td>
         </tr>
         <tr>
             <td>Project</td>
@@ -24,7 +24,7 @@
         </tr>
         <tr>
             <td>Date</td>
-            <td>{{ $expense->expense_date }}</td>
+            <td>{{ $expense->expense_date->format('M d, Y') }}</td>
         </tr>
     </table>
 

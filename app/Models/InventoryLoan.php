@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Traits\LogsActivity;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
@@ -18,24 +18,23 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property int|null $approved_by_user_id
  * @property int $quantity
  * @property string $status
- * @property \Illuminate\Support\Carbon|null $requested_at
- * @property \Illuminate\Support\Carbon|null $due_date
+ * @property Carbon|null $requested_at
+ * @property Carbon|null $due_date
  * @property string|null $remarks
  * @property string|null $notes
  * @property int|null $approved_by
- * @property \Illuminate\Support\Carbon|null $approved_at
+ * @property Carbon|null $approved_at
  * @property int|null $rejected_by
- * @property \Illuminate\Support\Carbon|null $rejected_at
- * @property \Illuminate\Support\Carbon|null $returned_at
+ * @property Carbon|null $rejected_at
+ * @property Carbon|null $returned_at
  * @property string|null $rejection_reason
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property Carbon|null $deleted_at
  */
 class InventoryLoan extends Model
 {
-    /** @use HasFactory<\Database\Factories\InventoryLoanFactory> */
-    use HasFactory, LogsActivity, SoftDeletes;
+    use LogsActivity, SoftDeletes;
 
     protected $fillable = [
         'inventory_item_id',

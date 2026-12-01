@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Models\User;
@@ -16,7 +18,7 @@ class ProfileTest extends TestCase
         parent::setUp();
 
         // Create role needed for profile redirects
-        Role::create(['name' => 'Administrator', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'Administrator', 'guard_name' => 'web']);
     }
 
     public function test_profile_page_is_displayed(): void
@@ -25,7 +27,7 @@ class ProfileTest extends TestCase
         $user->assignRole('Administrator');
 
         $response = $this
-            ->actingAs($user)
+            ->actingAs($user->refresh())
             ->get(route('admin.profile.show'));
 
         $response->assertOk();
@@ -56,9 +58,9 @@ class ProfileTest extends TestCase
 
     public function test_financial_manager_redirects_to_finance_dashboard(): void
     {
-        Role::firstOrCreate(['name' => 'Financial Manager', 'guard_name' => 'web']);
-        $fm = User::factory()->create(['role' => 'Financial Manager']);
-        $fm->assignRole('Financial Manager');
+        Role::firstOrCreate(['name' => 'FinancialManager', 'guard_name' => 'web']);
+        $fm = User::factory()->create(['role' => 'FinancialManager']);
+        $fm->assignRole('FinancialManager');
 
         $response = $this
             ->actingAs($fm)

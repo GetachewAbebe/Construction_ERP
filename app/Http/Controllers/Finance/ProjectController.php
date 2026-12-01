@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Finance;
 
+use App\Enums\ProjectStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Projects\StoreProjectRequest;
 use App\Http\Requests\Projects\UpdateProjectRequest;
@@ -12,8 +13,6 @@ use App\Models\Expense;
 use App\Models\Project;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
 
@@ -42,8 +41,8 @@ class ProjectController extends Controller
 
         $totalBudget = (float) Project::sum('budget');
         $totalApprovedSpending = (float) Expense::where('status', 'approved')->sum('amount');
-        $activeProjectsCount = Project::whereIn('status', ['active', 'In Progress', 'operational'])->count();
-        $completedProjectsCount = Project::where('status', 'completed')->count();
+        $activeProjectsCount = Project::where('status', ProjectStatus::InProgress)->count();
+        $completedProjectsCount = Project::where('status', ProjectStatus::Completed)->count();
         $totalProjectsCount = Project::count();
 
         // Top projects by budget for Donut chart
@@ -52,23 +51,14 @@ class ProjectController extends Controller
             ->where('budget', '>', 0)
             ->orderByDesc('budget')
             ->limit(6)
+            ->toBase()
             ->get(['name as category', 'budget as total'])
             ->map(fn ($p) => [
                 'category' => $p->category,
                 'total' => (float) $p->total,
             ]);
 
-        // Status breakdown
-        $statusBreakdown = Project::query()
-            ->select('status as category', DB::raw('count(*) as total'))
-            ->groupBy('status')
-            ->get()
-            ->map(fn ($s) => [
-                'category' => ucfirst($s->category ?: 'Draft'),
-                'total' => (int) $s->total,
-            ]);
-
-        $totalCertified = (float) (ClientPaymentCertificate::whereIn('status', ['certified', 'partially_paid', 'paid'])->sum('total_certified_amount') ?? 0);
+        $totalCertified = (float) (ClientPaymentCertificate::whereIn('status', ['certified', 'partially_paid', 'paid'])->sum('total_certified_amount'));
 
         $stats = [
             'total_budget' => $totalBudget,
@@ -80,11 +70,11 @@ class ProjectController extends Controller
             'total_certified' => $totalCertified,
         ];
 
-        return \Inertia\Inertia::render('Finance/Projects/Index', [
+        return Inertia::render('Finance/Projects/Index', [
+            'statuses' => ProjectStatus::options(),
             'projects' => $projects,
             'stats' => $stats,
             'budgetDistribution' => $budgetDistribution,
-            'statusBreakdown' => $statusBreakdown,
             'status' => $status ?? '',
             'q' => $search ?? '',
         ]);
@@ -92,23 +82,17 @@ class ProjectController extends Controller
 
     public function create(): InertiaResponse
     {
-        return Inertia::render('Finance/Projects/Create');
+        return Inertia::render('Finance/Projects/Create', ['statuses' => ProjectStatus::options()]);
     }
 
     public function store(StoreProjectRequest $request): RedirectResponse
     {
         $data = $request->validated();
 
-        try {
-            $project = Project::create($data);
+        $project = Project::create($data);
 
-            return redirect()->route('finance.projects.index')
-                ->with('success', "Project site '{$project->name}' has been successfully added to registry.");
-        } catch (\Exception $e) {
-            Log::error('Project creation failed: '.$e->getMessage());
-
-            return back()->withInput()->with('error', 'Error: Failed to initialize project site. Please check input values.');
-        }
+        return redirect()->route('finance.projects.index')
+            ->with('success', "Project site '{$project->name}' has been successfully added to registry.");
     }
 
     public function show(Project $project): InertiaResponse
@@ -127,42 +111,40 @@ class ProjectController extends Controller
             'milestone_summary',
         ]);
 
-        return Inertia::render('Finance/Projects/Show', compact('project'));
+        return Inertia::render('Finance/Projects/Show', ['project' => $project, 'statusLabels' => ProjectStatus::labels()]);
     }
 
     public function edit(Project $project): InertiaResponse
     {
-        return Inertia::render('Finance/Projects/Edit', compact('project'));
+        return Inertia::render('Finance/Projects/Edit', ['project' => $project, 'statuses' => ProjectStatus::options()]);
     }
 
     public function update(UpdateProjectRequest $request, Project $project): RedirectResponse
     {
         $data = $request->validated();
 
-        try {
-            $project->update($data);
-
-            return redirect()->route('finance.projects.index')
-                ->with('success', "Project details for '{$project->name}' have been successfully updated.");
-        } catch (\Exception $e) {
-            Log::error('Project update failed: '.$e->getMessage());
-
-            return back()->withInput()->with('error', 'Critical Error: Failed to update project configuration.');
+        // After the baseline is locked, budget and contract value change only through change orders.
+        if ($project->isBudgetLocked()) {
+            foreach (['budget', 'contract_value'] as $field) {
+                if (array_key_exists($field, $data) && abs((float) $data[$field] - (float) $project->{$field}) > 0.001) {
+                    return back()->withInput()->with('error', 'The budget baseline is locked. Use a change order to change the budget or contract value.');
+                }
+                unset($data[$field]);
+            }
         }
+
+        $project->update($data);
+
+        return redirect()->route('finance.projects.index')
+            ->with('success', "Project details for '{$project->name}' have been successfully updated.");
     }
 
     public function destroy(Project $project): RedirectResponse
     {
-        try {
-            $name = $project->name;
-            $project->delete();
+        $name = $project->name;
+        $project->delete();
 
-            return redirect()->route('finance.projects.index')
-                ->with('success', "Project '{$name}' has been removed from registry.");
-        } catch (\Exception $e) {
-            Log::error('Project deletion failed: '.$e->getMessage());
-
-            return back()->with('error', 'Critical Error: Failed to execute project archival sequence.');
-        }
+        return redirect()->route('finance.projects.index')
+            ->with('success', "Project '{$name}' has been removed from registry.");
     }
 }

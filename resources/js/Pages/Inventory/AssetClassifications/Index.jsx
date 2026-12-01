@@ -3,13 +3,11 @@ import { Head, Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import {
     Boxes,
-    Layers,
     Plus,
     Edit3,
     Trash2,
     ArrowLeft,
     Search,
-    ChevronRight,
 } from 'lucide-react';
 
 export default function Index({ classifications }) {

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Traits\LogsActivity;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -24,11 +24,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string $status
  * @property string|null $notes
  * @property-read Project|null $project
- * @property-read \Illuminate\Database\Eloquent\Collection<int, SubcontractorCertificate> $certificates
+ * @property-read Collection<int, SubcontractorCertificate> $certificates
+ * @property int|null $project_cost_code_id
  */
 class Subcontractor extends Model
 {
-    use HasFactory, LogsActivity, SoftDeletes;
+    use LogsActivity, SoftDeletes;
 
     protected $table = 'subcontractors';
 
@@ -43,23 +44,24 @@ class Subcontractor extends Model
         'email',
         'status',
         'notes',
+        'project_cost_code_id',
     ];
 
     protected $casts = [
         'contract_sum' => 'decimal:2',
     ];
 
-    protected $appends = [
-        'total_certified',
-        'total_retained',
-        'remaining_balance',
-    ];
-
+    /**
+     * @return BelongsTo<Project, $this>
+     */
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);
     }
 
+    /**
+     * @return HasMany<SubcontractorCertificate, $this>
+     */
     public function certificates(): HasMany
     {
         return $this->hasMany(SubcontractorCertificate::class);
@@ -67,14 +69,14 @@ class Subcontractor extends Model
 
     public function getTotalCertifiedAttribute(): float
     {
-        return (float) $this->certificates()
+        return (float) $this->certificates
             ->whereIn('status', ['approved', 'paid'])
             ->sum('gross_amount');
     }
 
     public function getTotalRetainedAttribute(): float
     {
-        return (float) $this->certificates()
+        return (float) $this->certificates
             ->whereIn('status', ['approved', 'paid'])
             ->sum('retention_amount');
     }

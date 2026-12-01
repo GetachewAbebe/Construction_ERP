@@ -12,7 +12,5 @@ class ExpenseApproved
 {
     use Dispatchable, SerializesModels;
 
-    public function __construct(public Expense $expense)
-    {
-    }
+    public function __construct(public Expense $expense) {}
 }

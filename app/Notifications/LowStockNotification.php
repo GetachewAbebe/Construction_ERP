@@ -60,4 +60,3 @@ class LowStockNotification extends Notification
         ];
     }
 }
-

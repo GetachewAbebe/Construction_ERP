@@ -1,20 +1,17 @@
 import { useState } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import CalendarDate from '@/Components/CalendarDate';
 import {
-    Users,
     UserPlus,
     Search,
     Shield,
     Edit,
     Trash2,
     Eye,
-    Mail,
-    Phone,
 } from 'lucide-react';
 
-export default function Index({ users, q = '', roles = [] }) {
+export default function Index({ users, q = '' }) {
     const [search, setSearch] = useState(q);
 
     const handleFilter = (e) => {

@@ -1,6 +1,6 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { ArrowLeft, Save, Boxes } from 'lucide-react';
+import { ArrowLeft, Save } from 'lucide-react';
 
 export default function Edit({ classification, parents = [] }) {
     const { data, setData, put, processing, errors } = useForm({

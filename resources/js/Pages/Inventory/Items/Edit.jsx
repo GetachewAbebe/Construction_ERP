@@ -1,8 +1,8 @@
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Link, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { ArrowLeft, Save, AlertTriangle } from 'lucide-react';
 
-export default function Edit({ item, classifications = [], vendors = [] }) {
+export default function Edit({ item, classifications = [], warehouses = [] }) {
     const { data, setData, put, processing, errors } = useForm({
         item_no: item.item_no || '',
         name: item.name || '',
@@ -10,7 +10,8 @@ export default function Edit({ item, classifications = [], vendors = [] }) {
         classification_id: item.classification_id || '',
         unit_of_measurement: item.unit_of_measurement || 'pcs',
         quantity: item.quantity || 0,
-        store_location: item.store_location || '',
+        warehouse_id: item.warehouse_id || '',
+        opening_unit_cost: '',
         in_date: item.in_date ? item.in_date.split('T')[0] : '',
         vendor_id: item.vendor_id || '',
     });
@@ -117,15 +118,17 @@ export default function Edit({ item, classifications = [], vendors = [] }) {
 
                             <div>
                                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5 uppercase tracking-wider">
-                                    Warehouse Location <span className="text-rose-500">*</span>
+                                    Warehouse <span className="text-rose-500">*</span>
                                 </label>
-                                <input
-                                    type="text"
+                                <select
                                     required
-                                    value={data.store_location}
-                                    onChange={(e) => setData('store_location', e.target.value)}
+                                    value={data.warehouse_id}
+                                    onChange={(e) => setData('warehouse_id', e.target.value)}
                                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-900/20"
-                                />
+                                >
+                                    {warehouses.map((w) => <option key={w.id} value={w.id}>{w.name} ({w.code})</option>)}
+                                </select>
+                                <p className="mt-1 text-[11px] text-slate-500">To move stock to another warehouse, use a stock transfer.</p>
                             </div>
                         </div>
 
@@ -137,11 +140,40 @@ export default function Edit({ item, classifications = [], vendors = [] }) {
                                 <input
                                     type="number"
                                     min="0"
+                                    step="0.001"
                                     required
                                     value={data.quantity}
                                     onChange={(e) => setData('quantity', e.target.value)}
                                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-900/20 font-mono"
                                 />
+                            </div>
+
+                            <div>
+                                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5 uppercase tracking-wider">
+                                    Unit Cost (moving average)
+                                </label>
+                                {Number(item.unit_cost) > 0 ? (
+                                    <div className="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/60 text-xs font-mono text-slate-700 dark:text-slate-200">
+                                        ETB {Number(item.unit_cost).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 })}
+                                        <span className="block text-[10px] text-slate-500 font-sans mt-0.5">
+                                            Stock value ETB {(Number(item.quantity) * Number(item.unit_cost)).toLocaleString(undefined, { minimumFractionDigits: 2 })}. Quantity changes here are posted as stock adjustments.
+                                        </span>
+                                    </div>
+                                ) : (
+                                    <>
+                                        <input
+                                            type="number"
+                                            min="0.01"
+                                            step="0.01"
+                                            value={data.opening_unit_cost}
+                                            onChange={(e) => setData('opening_unit_cost', e.target.value)}
+                                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-900/20 font-mono"
+                                            placeholder="Not costed yet: set opening cost"
+                                        />
+                                        <p className="mt-1 text-[11px] text-amber-600">This stock has no value in the books. Enter its unit cost once to value it.</p>
+                                    </>
+                                )}
+                                {errors.opening_unit_cost && <p className="mt-1 text-[11px] text-rose-500">{errors.opening_unit_cost}</p>}
                             </div>
 
                             <div>

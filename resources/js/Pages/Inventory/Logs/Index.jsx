@@ -1,6 +1,5 @@
-import { Head, Link } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { History, ArrowUpRight, ArrowDownRight, Package } from 'lucide-react';
 
 export default function Index({ logs }) {
     const logList = logs?.data || [];

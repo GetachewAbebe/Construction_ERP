@@ -6,9 +6,11 @@ namespace Tests\Feature;
 
 use App\Models\CasualLaborer;
 use App\Models\Expense;
+use App\Models\JournalEntry;
 use App\Models\MusterRoll;
 use App\Models\Project;
 use App\Models\User;
+use App\Services\QrCodeService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -22,8 +24,8 @@ class SiteLaborWorkflowTest extends TestCase
         parent::setUp();
 
         Role::firstOrCreate(['name' => 'Administrator', 'guard_name' => 'web']);
-        Role::firstOrCreate(['name' => 'Human Resource Manager', 'guard_name' => 'web']);
-        Role::firstOrCreate(['name' => 'Financial Manager', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'HumanResourceManager', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'FinancialManager', 'guard_name' => 'web']);
     }
 
     private function actingAdmin(): User
@@ -146,14 +148,18 @@ class SiteLaborWorkflowTest extends TestCase
         $this->assertEquals(156.26, (float) $roll->total_overtime_amount);
         $this->assertEquals(50.00, (float) $roll->total_deductions);
         $this->assertEquals(806.26, (float) $roll->total_net_amount);
-        $this->assertEquals('submitted', $roll->status);
+        $this->assertEquals('submitted', $roll->status->value);
 
         // 5. Approve Muster Roll
-        $approveResponse = $this->post(route('labor.muster-rolls.approve', $roll->id));
+        // Approved by someone other than the site clerk who prepared it.
+        $approver = User::factory()->create(['role' => 'Administrator']);
+        $approver->assignRole('Administrator');
+        $approveResponse = $this->actingAs($approver)->post(route('labor.muster-rolls.approve', $roll->id));
+        $this->actingAs($admin);
         $approveResponse->assertRedirect();
         $roll->refresh();
-        $this->assertEquals('approved', $roll->status);
-        $this->assertEquals($admin->id, $roll->approved_by);
+        $this->assertEquals('approved', $roll->status->value);
+        $this->assertEquals($approver->id, $roll->approved_by);
         $this->assertNotNull($roll->approved_at);
 
         // 6. Disburse Wage Payout (Automatic Project Expense Creation)
@@ -164,7 +170,7 @@ class SiteLaborWorkflowTest extends TestCase
         $payoutResponse->assertRedirect();
         $roll->refresh();
 
-        $this->assertEquals('paid', $roll->status);
+        $this->assertEquals('paid', $roll->status->value);
         $this->assertEquals('telebirr', $roll->payment_method);
         $this->assertEquals('TB-90281-SITE', $roll->payout_reference);
         $this->assertNotNull($roll->paid_at);
@@ -179,12 +185,18 @@ class SiteLaborWorkflowTest extends TestCase
         $this->assertEquals($roll->muster_roll_no, $expense->reference_no);
         $this->assertEquals('approved', $expense->status);
 
+        // General ledger: wages expensed, paid out of the bank (telebirr is not cash).
+        $entry = JournalEntry::where('source_type', Expense::class)->where('source_id', $expense->id)->firstOrFail();
+        $lines = $entry->lines()->with('account')->get()->mapWithKeys(fn ($l) => [$l->account->code => [(float) $l->debit, (float) $l->credit]])->all();
+        $this->assertEquals(['5200' => [806.26, 0.0], '1020' => [0.0, 806.26]], $lines);
+        $this->assertSame('paid', $expense->fresh()?->payment_status, 'Wage payouts are paid on the spot.');
+
         // Verify project aggregate casual labor cost
         $project->refresh();
         $this->assertEquals(806.26, (float) $project->total_casual_labor_cost);
 
         // 7. Verify Public Field QR Verification Endpoint
-        $verifyResponse = $this->get(route('verify.muster-roll', $roll->muster_roll_no));
+        $verifyResponse = $this->get(QrCodeService::verificationUrl('verify.muster-roll', $roll->muster_roll_no));
         $verifyResponse->assertOk();
         $verifyResponse->assertSee($roll->muster_roll_no);
         $verifyResponse->assertSee('806.26 ETB');

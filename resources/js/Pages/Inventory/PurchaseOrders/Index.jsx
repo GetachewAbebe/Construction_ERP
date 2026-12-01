@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import CalendarDate from '@/Components/CalendarDate';
 import {
@@ -13,8 +13,6 @@ import {
     Eye,
     Printer,
     FileInput,
-    Truck,
-    Building2,
     Banknote,
 } from 'lucide-react';
 
@@ -52,7 +50,11 @@ export default function Index({
             case 'partially_received':
                 return <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800"><Clock className="w-3 h-3" /> Partial Delivery</span>;
             case 'issued':
-                return <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800"><ShoppingCart className="w-3 h-3" /> Issued / Pending</span>;
+                return <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800"><ShoppingCart className="w-3 h-3" /> Issued</span>;
+            case 'pending_approval':
+                return <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-violet-50 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800"><Clock className="w-3 h-3" /> Awaiting Approval</span>;
+            case 'rejected':
+                return <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800"><XCircle className="w-3 h-3" /> Rejected</span>;
             case 'cancelled':
                 return <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800"><XCircle className="w-3 h-3" /> Cancelled</span>;
             default:
@@ -159,10 +161,12 @@ export default function Index({
                                 className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                             >
                                 <option value="">All Statuses</option>
+                                <option value="pending_approval">Awaiting Approval</option>
                                 <option value="issued">Issued</option>
                                 <option value="partially_received">Partially Received</option>
                                 <option value="received">Fully Received</option>
                                 <option value="cancelled">Cancelled</option>
+                                <option value="rejected">Rejected</option>
                             </select>
                         </div>
 
@@ -265,7 +269,7 @@ export default function Index({
                                                         <Printer className="w-3.5 h-3.5" />
                                                     </a>
 
-                                                    {po.status !== 'received' && po.status !== 'cancelled' && (
+                                                    {(po.status === 'issued' || po.status === 'partially_received') && (
                                                         <Link
                                                             href={`/inventory/goods-receiving/create?po_id=${po.id}`}
                                                             className="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition-colors cursor-pointer"

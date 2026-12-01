@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import CalendarDate from '@/Components/CalendarDate';
 import {
@@ -9,9 +9,7 @@ import {
     Filter,
     Edit,
     Trash2,
-    CheckCircle2,
     AlertTriangle,
-    XCircle,
 } from 'lucide-react';
 
 export default function Index({

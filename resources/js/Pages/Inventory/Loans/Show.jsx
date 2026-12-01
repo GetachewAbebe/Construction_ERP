@@ -1,20 +1,9 @@
-import { Head, Link } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import CalendarDate from '@/Components/CalendarDate';
 import {
     ArrowLeft,
     Printer,
-    CheckCircle2,
-    Clock,
-    XCircle,
-    Package,
-    Building2,
-    Calendar,
-    Shield,
-    MapPin,
-    Truck,
-    FileText,
-    QrCode,
 } from 'lucide-react';
 
 export default function Show({ loan }) {
@@ -38,16 +27,6 @@ export default function Show({ loan }) {
     const quantity = loan.quantity || 1;
     const unit = loan.item?.unit_of_measurement || 'pcs';
     const purpose = loan.remarks || loan.notes || 'Site construction operations and equipment deployment.';
-    const issueDate = loan.requested_at
-        ? new Date(loan.requested_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
-        : (loan.created_at ? new Date(loan.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }));
-    const returnDate = loan.due_date
-        ? new Date(loan.due_date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
-        : (loan.expected_return_date ? new Date(loan.expected_return_date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : 'Indefinite / Project Duration');
-    const returnedAt = loan.returned_at
-        ? new Date(loan.returned_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
-        : 'Pending Return (In Field)';
-
     const isApproved = loan.status === 'approved';
     const isReturned = loan.status === 'returned';
     const isRejected = loan.status === 'rejected';

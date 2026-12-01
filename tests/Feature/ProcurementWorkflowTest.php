@@ -6,7 +6,6 @@ namespace Tests\Feature;
 
 use App\Models\GoodsReceivingNote;
 use App\Models\InventoryItem;
-use App\Models\InventoryLog;
 use App\Models\Project;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseRequisition;
@@ -25,7 +24,7 @@ class ProcurementWorkflowTest extends TestCase
         parent::setUp();
 
         Role::firstOrCreate(['name' => 'Administrator', 'guard_name' => 'web']);
-        Role::firstOrCreate(['name' => 'Inventory Manager', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'InventoryManager', 'guard_name' => 'web']);
     }
 
     private function actingAdmin(): User
@@ -42,7 +41,7 @@ class ProcurementWorkflowTest extends TestCase
 
         $project = Project::create([
             'name' => 'Bole Commercial Complex',
-            'status' => 'active',
+            'status' => 'in_progress',
             'budget' => 10000000.00,
         ]);
 
@@ -92,10 +91,12 @@ class ProcurementWorkflowTest extends TestCase
         $this->assertCount(1, $pr->items);
 
         // Step 2: Approve Purchase Requisition
-        $approveResponse = $this->actingAs($admin)->post(route('inventory.requisitions.approve', $pr->id), [
+        // Approved by someone other than the requester (segregation of duties).
+        $approver = $this->actingAdmin();
+        $approveResponse = $this->actingAs($approver)->post(route('inventory.requisitions.approve', $pr->id), [
             'items' => [
                 [
-                    'id' => $pr->items->first()->id,
+                    'id' => $pr->items->firstOrFail()->id,
                     'quantity_approved' => 200,
                 ],
             ],
@@ -103,7 +104,7 @@ class ProcurementWorkflowTest extends TestCase
 
         $approveResponse->assertSessionHas('success');
         $pr->refresh();
-        $this->assertEquals('approved', $pr->status);
+        $this->assertEquals('approved', $pr->status->value);
 
         // Step 3: Issue Purchase Order from Requisition
         $poResponse = $this->actingAs($admin)->post(route('inventory.purchase-orders.store'), [
@@ -135,10 +136,10 @@ class ProcurementWorkflowTest extends TestCase
         $this->assertEquals(276000.00, (float) $po->total_amount);
 
         $pr->refresh();
-        $this->assertEquals('ordered', $pr->status);
+        $this->assertEquals('ordered', $pr->status->value);
 
         // Step 4: Record Delivery (Goods Receiving Note / GRN)
-        $poItem = $po->items->first();
+        $poItem = $po->items()->firstOrFail();
         $grnResponse = $this->actingAs($admin)->post(route('inventory.goods-receiving.store'), [
             'purchase_order_id' => $po->id,
             'received_date' => now()->toDateString(),
@@ -177,10 +178,25 @@ class ProcurementWorkflowTest extends TestCase
 
         // Step 6: Verify PO and PR status auto-completion
         $po->refresh();
-        $this->assertEquals('received', $po->status);
-        $this->assertEquals(200, (float) $po->items->first()->quantity_received);
+        $this->assertEquals('received', $po->status->value);
+        $this->assertEquals(200, (float) $po->items()->firstOrFail()->quantity_received);
 
         $pr->refresh();
-        $this->assertEquals('completed', $pr->status);
+        $this->assertEquals('completed', $pr->status->value);
+    }
+
+    public function test_a_received_purchase_order_cannot_be_cancelled(): void
+    {
+        $admin = $this->actingAdmin();
+        $vendor = Vendor::create(['name' => 'Supplier', 'code' => 'S1', 'is_active' => true]);
+        $this->actingAs($admin)->post(route('inventory.purchase-orders.store'), [
+            'vendor_id' => $vendor->id, 'order_date' => now()->toDateString(),
+            'items' => [['item_name' => 'Sand', 'unit_of_measurement' => 'm3', 'quantity' => 5, 'unit_price' => 100]],
+        ]);
+        $po = PurchaseOrder::firstOrFail();
+        $po->update(['status' => 'received']);
+
+        $this->actingAs($admin)->post(route('inventory.purchase-orders.cancel', $po))->assertSessionHas('error');
+        $this->assertSame('received', PurchaseOrder::findOrFail($po->id)->status->value);
     }
 }

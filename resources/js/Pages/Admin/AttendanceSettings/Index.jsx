@@ -6,9 +6,7 @@ import {
     Save,
     ArrowLeft,
     CheckCircle2,
-    AlertCircle,
     Info,
-    Calendar,
 } from 'lucide-react';
 
 export default function Index({ settings = {} }) {

@@ -30,7 +30,7 @@ class ExportTest extends TestCase
     public function test_admin_can_export_expenses_csv(): void
     {
         $admin = $this->actingAdmin();
-        $project = Project::create(['name' => 'Site Alpha', 'budget' => 50000, 'status' => 'In Progress']);
+        $project = Project::create(['name' => 'Site Alpha', 'budget' => 50000, 'status' => 'in_progress']);
         Expense::create([
             'project_id' => $project->id,
             'user_id' => $admin->id,

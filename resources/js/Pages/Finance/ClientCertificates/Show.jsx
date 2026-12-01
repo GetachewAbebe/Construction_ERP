@@ -1,26 +1,22 @@
 import { useState } from 'react';
-import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Link, router, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import {
-    FileText,
     ArrowLeft,
     CheckCircle2,
     Clock,
     Printer,
     DollarSign,
-    PiggyBank,
-    Building2,
-    Calendar,
     Receipt,
     Plus,
     X,
 } from 'lucide-react';
 import CalendarDate from '@/Components/CalendarDate';
 
-export default function Show({ certificate }) {
+export default function Show({ certificate, canCertify = false }) {
     const [paymentModalOpen, setPaymentModalOpen] = useState(false);
 
-    const { data, setData, post, processing, errors, reset } = useForm({
+    const { data, setData, post, processing, reset } = useForm({
         amount: certificate.balance_due || '',
         payment_date: new Date().toISOString().split('T')[0],
         payment_method: 'Bank Transfer',
@@ -107,7 +103,7 @@ export default function Show({ certificate }) {
                             <span>Print Certificate / PDF</span>
                         </a>
 
-                        {certificate.status === 'submitted' && (
+                        {canCertify && (
                             <button
                                 type="button"
                                 onClick={handleCertify}

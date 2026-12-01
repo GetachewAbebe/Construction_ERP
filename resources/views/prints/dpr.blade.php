@@ -99,11 +99,11 @@
             </div>
         @endif
 
-        @if(!empty($report->photos) && is_array($report->photos))
+        @if($report->photo_urls !== [])
             <div class="section-box">
-                <div class="label">📷 Visual Progress & Photographic Evidence ({{ count($report->photos) }} Captured)</div>
+                <div class="label">📷 Visual Progress & Photographic Evidence ({{ count($report->photo_urls) }} Captured)</div>
                 <div class="photos-grid">
-                    @foreach($report->photos as $index => $photo)
+                    @foreach($report->photo_urls as $index => $photo)
                         <div class="photo-card">
                             <img src="{{ $photo }}" alt="Site Photo {{ $index + 1 }}">
                             <div class="caption">Field Evidence #{{ $index + 1 }} • {{ $report->project?->name }}</div>

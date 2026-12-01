@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -17,11 +18,11 @@ class HomeController extends Controller
      */
     public function __invoke(Request $request): Response|RedirectResponse
     {
-        /** @var \App\Models\User|null $user */
+        /** @var User|null $user */
         $user = Auth::user();
 
         // If user is already logged in, send them straight to their dashboard
-        if ($user) {
+        if ($user && $user->area() !== null) {
             return redirect()->route($user->getDashboardRouteName());
         }
 

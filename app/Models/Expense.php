@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Traits\LogsActivity;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 
 /**
  * App\Models\Expense
@@ -19,24 +19,24 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property float $amount
  * @property string $category
  * @property string|null $description
- * @property \Illuminate\Support\Carbon $expense_date
+ * @property Carbon $expense_date
  * @property string|null $reference_no
  * @property string $status
  * @property int|null $approved_by
  * @property int|null $rejected_by
  * @property string|null $rejection_reason
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property \Illuminate\Support\Carbon|null $deleted_at
- * @property-read \App\Models\Project $project
- * @property-read \App\Models\User|null $user
- * @property-read \App\Models\User|null $approvedBy
- * @property-read \App\Models\User|null $rejectedBy
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property Carbon|null $deleted_at
+ * @property-read Project $project
+ * @property-read User|null $user
+ * @property-read User|null $approvedBy
+ * @property-read User|null $rejectedBy
+ * @property int|null $project_cost_code_id
  */
 class Expense extends Model
 {
-    /** @use HasFactory<\Database\Factories\ExpenseFactory> */
-    use HasFactory, LogsActivity, SoftDeletes;
+    use LogsActivity, SoftDeletes;
 
     /**
      * The attributes that are mass assignable.
@@ -56,6 +56,12 @@ class Expense extends Model
         'approved_by',
         'rejected_by',
         'rejection_reason',
+        'payment_status',
+        'paid_at',
+        'paid_by',
+        'payment_method',
+        'payment_reference',
+        'project_cost_code_id',
     ];
 
     /**
@@ -74,23 +80,24 @@ class Expense extends Model
      */
     protected $casts = [
         'expense_date' => 'date',
+        'paid_at' => 'date',
         'amount' => 'decimal:2',
     ];
 
     /**
-     * Get the publicly accessible URL for the receipt or document attachment.
+     * URL of the receipt; the file is private and served to finance users only.
      */
     public function getAttachmentUrlAttribute(): ?string
     {
         return $this->attachment_path
-            ? \Illuminate\Support\Facades\Storage::disk('public')->url($this->attachment_path)
+            ? route('finance.expenses.attachment', $this->id)
             : null;
     }
 
     /**
      * Get the construction site project that owns this field expenditure.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Project, $this>
+     * @return BelongsTo<Project, $this>
      */
     public function project(): BelongsTo
     {
@@ -100,7 +107,7 @@ class Expense extends Model
     /**
      * Get the operator user who logged this transaction entry.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this>
+     * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
     {
@@ -110,7 +117,7 @@ class Expense extends Model
     /**
      * Get the management user who approved this resource usage request.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this>
+     * @return BelongsTo<User, $this>
      */
     public function approvedBy(): BelongsTo
     {
@@ -120,7 +127,7 @@ class Expense extends Model
     /**
      * Get the management auditor who rejected this transaction allocation.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this>
+     * @return BelongsTo<User, $this>
      */
     public function rejectedBy(): BelongsTo
     {

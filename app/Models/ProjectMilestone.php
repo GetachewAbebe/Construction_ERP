@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Traits\LogsActivity;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
@@ -16,9 +17,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string $title
  * @property string|null $wbs_code
  * @property string|null $description
- * @property \Illuminate\Support\Carbon|null $start_date
- * @property \Illuminate\Support\Carbon|null $due_date
- * @property \Illuminate\Support\Carbon|null $completed_at
+ * @property Carbon|null $start_date
+ * @property Carbon|null $due_date
+ * @property Carbon|null $completed_at
  * @property int $progress
  * @property float $weight_pct
  * @property float|null $allocated_budget
@@ -31,7 +32,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class ProjectMilestone extends Model
 {
-    use HasFactory, LogsActivity, SoftDeletes;
+    use LogsActivity, SoftDeletes;
 
     protected $fillable = [
         'project_id',
@@ -63,17 +64,26 @@ class ProjectMilestone extends Model
         'is_overdue',
     ];
 
+    /**
+     * @return BelongsTo<Project, $this>
+     */
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
     }
 
-    public function documents(): \Illuminate\Database\Eloquent\Relations\HasMany
+    /**
+     * @return HasMany<ProjectDocument, $this>
+     */
+    public function documents(): HasMany
     {
         return $this->hasMany(ProjectDocument::class, 'milestone_id');
     }
@@ -96,7 +106,7 @@ class ProjectMilestone extends Model
 
         if ($this->progress === 100) {
             $this->status = 'completed';
-            $this->completed_at = $this->completed_at ?? now()->toDateString();
+            $this->completed_at = $this->completed_at ?? now();
         } elseif ($this->progress > 0) {
             $this->status = $this->is_overdue ? 'delayed' : 'in_progress';
             $this->completed_at = null;

@@ -4,14 +4,18 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Api;
 
+use App\Models\Department;
+use App\Models\Employee;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class AuthTest extends TestCase
 {
     use DatabaseTransactions;
+
     public function test_user_can_login_via_api_and_receive_scoped_token(): void
     {
         $user = User::factory()->create([
@@ -19,6 +23,7 @@ class AuthTest extends TestCase
             'password' => Hash::make('Secret123!'),
             'role' => 'FinancialManager',
         ]);
+        $user->assignRole('FinancialManager'); // abilities come from Spatie roles
 
         $response = $this->postJson('/api/login', [
             'email' => 'apitest@natanemengineering.com',
@@ -55,12 +60,35 @@ class AuthTest extends TestCase
 
         // Verify token is revoked statelessly
         $this->flushSession();
-        \Illuminate\Support\Facades\Auth::forgetGuards();
+        Auth::forgetGuards();
 
         $revokedResponse = $this->withHeader('Authorization', 'Bearer '.$token)
             ->getJson('/api/me');
 
         $revokedResponse->assertStatus(401);
+    }
+
+    public function test_me_returns_employee_department_and_position(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'staff@natanemengineering.com',
+            'password' => Hash::make('Secret123!'),
+            'role' => 'FinancialManager',
+        ]);
+        $user->assignRole('FinancialManager');
+        $department = Department::create(['name' => 'Finance']);
+        Employee::create([
+            'user_id' => $user->id, 'first_name' => 'Sara', 'last_name' => 'Tadesse', 'email' => 'staff@natanemengineering.com',
+            'hire_date' => now()->toDateString(), 'status' => 'Active', 'department_id' => $department->id,
+        ]);
+
+        $token = $this->postJson('/api/login', ['email' => 'staff@natanemengineering.com', 'password' => 'Secret123!', 'device_name' => 'Phone'])
+            ->json('token');
+
+        $this->withHeader('Authorization', 'Bearer '.$token)->getJson('/api/me')
+            ->assertOk()
+            ->assertJsonPath('user.employee.department', 'Finance')
+            ->assertJsonPath('current_token.name', 'Phone');
     }
 
     public function test_api_login_rejects_invalid_credentials(): void

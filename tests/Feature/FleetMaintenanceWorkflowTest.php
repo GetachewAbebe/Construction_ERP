@@ -7,10 +7,12 @@ namespace Tests\Feature;
 use App\Models\Equipment;
 use App\Models\Expense;
 use App\Models\InventoryItem;
-use App\Models\InventoryLog;
+use App\Models\JournalEntry;
 use App\Models\MaintenanceWorkOrder;
 use App\Models\Project;
 use App\Models\User;
+use App\Services\Ledger\Postings\ExpensePostings;
+use App\Services\QrCodeService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -24,7 +26,7 @@ class FleetMaintenanceWorkflowTest extends TestCase
         parent::setUp();
 
         Role::firstOrCreate(['name' => 'Administrator', 'guard_name' => 'web']);
-        Role::firstOrCreate(['name' => 'Inventory Manager', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'InventoryManager', 'guard_name' => 'web']);
     }
 
     private function actingAdmin(): User
@@ -126,7 +128,7 @@ class FleetMaintenanceWorkflowTest extends TestCase
         $this->assertEquals(6200.00, (float) $workOrder->parts_cost);
         $this->assertEquals(1500.00, (float) $workOrder->labor_cost);
         $this->assertEquals(7700.00, (float) $workOrder->total_cost);
-        $this->assertEquals('in_progress', $workOrder->status);
+        $this->assertEquals('in_progress', $workOrder->status->value);
 
         // Machine status moved to maintenance
         $machine->refresh();
@@ -141,7 +143,7 @@ class FleetMaintenanceWorkflowTest extends TestCase
 
         $completeResponse->assertRedirect();
         $workOrder->refresh();
-        $this->assertEquals('completed', $workOrder->status);
+        $this->assertEquals('completed', $workOrder->status->value);
         $this->assertEquals(4.50, (float) $workOrder->downtime_hours);
         $this->assertNotNull($workOrder->completed_date);
         $this->assertEquals($admin->id, $workOrder->completed_by);
@@ -180,11 +182,19 @@ class FleetMaintenanceWorkflowTest extends TestCase
         $this->assertEquals('Equipment', $expense->category);
         $this->assertEquals($workOrder->work_order_no, $expense->reference_no);
 
+        // General ledger: maintenance cost, stock parts out of inventory, labor accrued.
+        $entry = JournalEntry::where('source_type', Expense::class)->where('source_id', $expense->id)->firstOrFail();
+        $lines = $entry->lines()->with('account')->get()->mapWithKeys(fn ($l) => [$l->account->code => [(float) $l->debit, (float) $l->credit]])->all();
+        $this->assertEquals(['5800' => [7700.0, 0.0], '1300' => [0.0, 6200.0], '2150' => [0.0, 1500.0]], $lines);
+        // Only the labor portion is still owed; stock parts were already paid for via payables.
+        $this->assertSame('unpaid', $expense->fresh()?->payment_status);
+        $this->assertSame(1500.0, app(ExpensePostings::class)->expenseAmountOwed($expense));
+
         // Verify equipment total maintenance cost calculation
         $this->assertEquals(7700.00, (float) $machine->total_maintenance_cost);
 
         // 5. Test Field QR Mobile Verification
-        $verifyResponse = $this->get(route('verify.maintenance-order', $workOrder->work_order_no));
+        $verifyResponse = $this->get(QrCodeService::verificationUrl('verify.maintenance-order', $workOrder->work_order_no));
         $verifyResponse->assertOk();
         $verifyResponse->assertSee($workOrder->work_order_no);
         $verifyResponse->assertSee('CAT 330D Hydraulic Excavator');

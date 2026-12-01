@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Labor;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Labor\StoreCasualLaborerRequest;
+use App\Http\Requests\Labor\UpdateCasualLaborerRequest;
 use App\Models\CasualLaborer;
 use App\Models\Project;
 use Illuminate\Http\JsonResponse;
@@ -23,11 +25,11 @@ class CasualLaborerController extends Controller
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
                 $q->where('worker_code', 'ILIKE', "%{$search}%")
-                  ->orWhere('first_name', 'ILIKE', "%{$search}%")
-                  ->orWhere('middle_name', 'ILIKE', "%{$search}%")
-                  ->orWhere('last_name', 'ILIKE', "%{$search}%")
-                  ->orWhere('phone', 'ILIKE', "%{$search}%")
-                  ->orWhere('id_card_number', 'ILIKE', "%{$search}%");
+                    ->orWhere('first_name', 'ILIKE', "%{$search}%")
+                    ->orWhere('middle_name', 'ILIKE', "%{$search}%")
+                    ->orWhere('last_name', 'ILIKE', "%{$search}%")
+                    ->orWhere('phone', 'ILIKE', "%{$search}%")
+                    ->orWhere('id_card_number', 'ILIKE', "%{$search}%");
             });
         }
 
@@ -64,23 +66,9 @@ class CasualLaborerController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreCasualLaborerRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'first_name' => ['required', 'string', 'max:100'],
-            'middle_name' => ['nullable', 'string', 'max:100'],
-            'last_name' => ['required', 'string', 'max:100'],
-            'phone' => ['nullable', 'string', 'max:50'],
-            'id_card_number' => ['nullable', 'string', 'max:50'],
-            'trade' => ['required', 'string', 'max:100'],
-            'skill_level' => ['required', 'string', 'in:unskilled,semi_skilled,skilled,master'],
-            'daily_wage_rate' => ['required', 'numeric', 'min:0'],
-            'overtime_hourly_rate' => ['nullable', 'numeric', 'min:0'],
-            'project_id' => ['nullable', 'exists:projects,id'],
-            'emergency_contact_name' => ['nullable', 'string', 'max:100'],
-            'emergency_contact_phone' => ['nullable', 'string', 'max:50'],
-            'notes' => ['nullable', 'string'],
-        ]);
+        $validated = $request->validated();
 
         $validated['worker_code'] = CasualLaborer::generateWorkerCode();
         $validated['overtime_hourly_rate'] = $validated['overtime_hourly_rate'] ?? round($validated['daily_wage_rate'] / 8 * 1.25, 2);
@@ -92,24 +80,9 @@ class CasualLaborerController extends Controller
         return redirect()->back()->with('success', "Worker {$validated['first_name']} {$validated['last_name']} registered successfully ({$validated['worker_code']}).");
     }
 
-    public function update(Request $request, CasualLaborer $worker): RedirectResponse
+    public function update(UpdateCasualLaborerRequest $request, CasualLaborer $worker): RedirectResponse
     {
-        $validated = $request->validate([
-            'first_name' => ['required', 'string', 'max:100'],
-            'middle_name' => ['nullable', 'string', 'max:100'],
-            'last_name' => ['required', 'string', 'max:100'],
-            'phone' => ['nullable', 'string', 'max:50'],
-            'id_card_number' => ['nullable', 'string', 'max:50'],
-            'trade' => ['required', 'string', 'max:100'],
-            'skill_level' => ['required', 'string', 'in:unskilled,semi_skilled,skilled,master'],
-            'daily_wage_rate' => ['required', 'numeric', 'min:0'],
-            'overtime_hourly_rate' => ['nullable', 'numeric', 'min:0'],
-            'project_id' => ['nullable', 'exists:projects,id'],
-            'emergency_contact_name' => ['nullable', 'string', 'max:100'],
-            'emergency_contact_phone' => ['nullable', 'string', 'max:50'],
-            'is_active' => ['required', 'boolean'],
-            'notes' => ['nullable', 'string'],
-        ]);
+        $validated = $request->validated();
 
         $validated['updated_by'] = Auth::id();
         $worker->update($validated);
@@ -136,7 +109,7 @@ class CasualLaborerController extends Controller
         if ($projectId = $request->input('project_id')) {
             $query->where(function ($q) use ($projectId) {
                 $q->where('project_id', $projectId)
-                  ->orWhereNull('project_id');
+                    ->orWhereNull('project_id');
             });
         }
 

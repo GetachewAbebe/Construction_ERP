@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import CalendarDate from '@/Components/CalendarDate';
 import {
-    CalendarDays,
     PlusCircle,
     Search,
     CheckCircle2,
@@ -12,7 +11,6 @@ import {
     Eye,
     Check,
     X,
-    Filter,
 } from 'lucide-react';
 
 export default function Index({
@@ -42,14 +40,14 @@ export default function Index({
 
     const handleApprove = (id) => {
         if (confirm('Approve this leave request?')) {
-            router.post(`/admin/leave/${id}/approve`);
+            router.post(`/admin/requests/leave/${id}/approve`);
         }
     };
 
     const handleReject = (id) => {
         const reason = prompt('Please specify the reason for rejecting this leave request:');
-        if (reason !== null) {
-            router.post(`/admin/leave/${id}/reject`, { reason });
+        if (reason?.trim()) {
+            router.post(`/admin/requests/leave/${id}/reject`, { rejection_reason: reason });
         }
     };
 
@@ -237,15 +235,15 @@ export default function Index({
                                                         >
                                                             <Eye className="w-3.5 h-3.5" />
                                                         </Link>
-                                                        {req.status === 'Pending' && (
+                                                        {req.status === 'Pending' && req.can?.reject && (
                                                             <>
-                                                                <button
+                                                                {req.can.approve && <button
                                                                     onClick={() => handleApprove(req.id)}
                                                                     className="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors cursor-pointer"
                                                                     title="Approve"
                                                                 >
                                                                     <Check className="w-3.5 h-3.5" />
-                                                                </button>
+                                                                </button>}
                                                                 <button
                                                                     onClick={() => handleReject(req.id)}
                                                                     className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"

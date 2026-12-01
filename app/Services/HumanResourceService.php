@@ -17,7 +17,6 @@ class HumanResourceService
      * Get employees with filtering and pagination.
      *
      * @param  array<string, mixed>  $filters
-     * @param  int  $perPage
      * @return LengthAwarePaginator<int, Employee>
      */
     public function getEmployees(array $filters = [], int $perPage = 20): LengthAwarePaginator

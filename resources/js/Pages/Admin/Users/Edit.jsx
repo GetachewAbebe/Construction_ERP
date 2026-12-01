@@ -1,6 +1,6 @@
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Link, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { UserPlus, ArrowLeft, Shield, Mail, Lock, Phone, Save } from 'lucide-react';
+import { ArrowLeft, Mail, Lock, Save } from 'lucide-react';
 
 export default function Edit({ user, roles = [] }) {
     const { data, setData, put, processing, errors } = useForm({
@@ -90,10 +90,7 @@ export default function Edit({ user, roles = [] }) {
                                     onChange={(e) => setData('role', e.target.value)}
                                     className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-900/20"
                                 >
-                                    <option value="Administrator">Administrator (Superuser)</option>
-                                    <option value="HumanResourceManager">Human Resource Manager</option>
-                                    <option value="InventoryManager">Inventory / Store Manager</option>
-                                    <option value="FinancialManager">Financial Treasury Manager</option>
+                                    {roles.map((role) => <option key={role.value} value={role.value}>{role.label}</option>)}
                                 </select>
                                 {errors.role && (
                                     <p className="mt-1 text-[11px] text-rose-500">{errors.role}</p>

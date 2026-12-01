@@ -1,25 +1,21 @@
 import { useState } from 'react';
-import { Head, router } from '@inertiajs/react';
+import { router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import CalendarDate from '@/Components/CalendarDate';
 import {
     CalendarCheck,
     Clock,
     UserCheck,
-    AlertCircle,
     CheckCircle2,
     XCircle,
-    Building2,
-    ChevronRight,
     Calendar,
-    Users,
     Shield,
-    FileText,
 } from 'lucide-react';
 
 export default function LeaveApprovals({ pending = { data: [] }, approved = { data: [] }, stats = {} }) {
     const [activeTab, setActiveTab] = useState('pending');
     const [processingId, setProcessingId] = useState(null);
+    const [rejectionReason, setRejectionReason] = useState('');
     const [actionType, setActionType] = useState(null); // 'approve' | 'reject'
     const [selectedLeave, setSelectedLeave] = useState(null);
 
@@ -34,11 +30,12 @@ export default function LeaveApprovals({ pending = { data: [] }, approved = { da
             ? `/admin/requests/leave/${selectedLeave.id}/approve`
             : `/admin/requests/leave/${selectedLeave.id}/reject`;
 
-        router.post(url, {}, {
+        router.post(url, actionType === 'reject' ? { rejection_reason: rejectionReason } : {}, {
             onFinish: () => {
                 setProcessingId(null);
                 setSelectedLeave(null);
                 setActionType(null);
+                setRejectionReason('');
             },
         });
     };
@@ -430,6 +427,19 @@ export default function LeaveApprovals({ pending = { data: [] }, approved = { da
                                 )}
                             </div>
 
+                            {actionType === 'reject' && (
+                                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                                    Reason for rejecting
+                                    <textarea
+                                        rows={3}
+                                        maxLength={1000}
+                                        value={rejectionReason}
+                                        onChange={(e) => setRejectionReason(e.target.value)}
+                                        className="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-2.5 text-sm text-slate-900 dark:text-white"
+                                    />
+                                </label>
+                            )}
+
                             <div className="flex items-center justify-end gap-2.5 pt-2">
                                 <button
                                     type="button"
@@ -443,7 +453,7 @@ export default function LeaveApprovals({ pending = { data: [] }, approved = { da
                                 </button>
                                 <button
                                     type="button"
-                                    disabled={processingId !== null}
+                                    disabled={processingId !== null || (actionType === 'reject' && !rejectionReason.trim())}
                                     onClick={handleConfirmAction}
                                     className={`px-5 py-2 rounded-xl text-xs font-bold text-white shadow-md transition-all cursor-pointer ${
                                         actionType === 'approve'

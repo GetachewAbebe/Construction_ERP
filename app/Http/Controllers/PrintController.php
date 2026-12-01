@@ -17,8 +17,8 @@ class PrintController extends Controller
     public function expenseVoucher(Expense $expense, QrCodeService $qr): View
     {
         $expense->load(['project', 'user', 'approvedBy']);
-        $verificationUrl = route('verify.expense-voucher', $expense->id);
-        $qrCodeSvg = $qr->svg($verificationUrl, 100, '#1e3a8a');
+        $verificationUrl = QrCodeService::verificationUrl('verify.expense-voucher', $expense->id);
+        $qrCodeSvg = $qr->svg($verificationUrl, 120, '#1e3a8a');
 
         return view('prints.expense-voucher', [
             'expense' => $expense,
@@ -33,8 +33,8 @@ class PrintController extends Controller
     public function loanGatePass(InventoryLoan $loan, QrCodeService $qr): View
     {
         $loan->load(['inventoryItem', 'user', 'employee.department_rel', 'employee.position_rel', 'approvedBy']);
-        $verificationUrl = route('verify.gate-pass', $loan->id);
-        $qrCodeSvg = $qr->svg($verificationUrl, 100, '#0f172a');
+        $verificationUrl = QrCodeService::verificationUrl('verify.gate-pass', $loan->id);
+        $qrCodeSvg = $qr->svg($verificationUrl, 120, '#0f172a');
 
         return view('prints.loan-gate-pass', [
             'loan' => $loan,

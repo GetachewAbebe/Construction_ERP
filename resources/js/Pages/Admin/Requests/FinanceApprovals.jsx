@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Head, router } from '@inertiajs/react';
+import { router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import CalendarDate from '@/Components/CalendarDate';
 import {
@@ -7,13 +7,8 @@ import {
     Clock,
     CheckCircle2,
     XCircle,
-    Building2,
     Shield,
-    AlertCircle,
     FileText,
-    DollarSign,
-    Calendar,
-    ArrowUpRight,
     Paperclip,
     ExternalLink,
 } from 'lucide-react';
@@ -230,7 +225,7 @@ export default function FinanceApprovals({ pendingExpenses = { data: [] }, histo
                                                             )}
                                                             {expense.attachment_path && (
                                                                 <a
-                                                                    href={expense.attachment_url || `/storage/${expense.attachment_path}`}
+                                                                    href={expense.attachment_url}
                                                                     target="_blank"
                                                                     rel="noreferrer"
                                                                     className="inline-flex items-center gap-1 text-[10px] font-bold text-blue-600 dark:text-blue-400 hover:underline bg-blue-50 dark:bg-blue-950/40 px-2 py-0.5 rounded-full border border-blue-200 dark:border-blue-900"
@@ -366,7 +361,7 @@ export default function FinanceApprovals({ pendingExpenses = { data: [] }, histo
                                                             {record.reference_no && <span>• REF: {record.reference_no}</span>}
                                                             {record.attachment_path && (
                                                                 <a
-                                                                    href={record.attachment_url || `/storage/${record.attachment_path}`}
+                                                                    href={record.attachment_url}
                                                                     target="_blank"
                                                                     rel="noreferrer"
                                                                     className="inline-flex items-center gap-1 text-[10px] font-bold text-blue-600 dark:text-blue-400 hover:underline bg-blue-50 dark:bg-blue-950/40 px-1.5 py-0.2 rounded border border-blue-200 dark:border-blue-900"

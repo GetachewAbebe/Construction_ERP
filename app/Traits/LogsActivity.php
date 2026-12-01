@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Traits;
 
 use App\Models\ActivityLog;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Auth;
 
 trait LogsActivity
@@ -16,18 +17,19 @@ trait LogsActivity
         });
 
         static::updated(function ($model): void {
-            $changes = [
-                'before' => array_intersect_key($model->getOriginal(), $model->getDirty()),
-                'after' => $model->getDirty(),
-            ];
-            $model->logActivity('updated', $changes);
+            $after = $model->getDirty();
+            $before = array_intersect_key($model->getOriginal(), $after);
+            $model->logActivity('updated', [
+                'before' => $model->withoutSecrets($before),
+                'after' => $model->withoutSecrets($after),
+            ]);
         });
 
         static::deleted(function ($model): void {
             $model->logActivity('deleted');
         });
 
-        if (in_array(\Illuminate\Database\Eloquent\SoftDeletes::class, class_uses_recursive(static::class), true)) {
+        if (in_array(SoftDeletes::class, class_uses_recursive(static::class), true)) {
             static::restored(function ($model): void {
                 $model->logActivity('restored');
             });
@@ -48,5 +50,20 @@ trait LogsActivity
             'ip_address' => request()->ip(),
             'user_agent' => request()->userAgent(),
         ]);
+    }
+
+    /**
+     * Hidden attributes (passwords, tokens) are logged as changed, never with their value.
+     *
+     * @param  array<string, mixed>  $values
+     * @return array<string, mixed>
+     */
+    protected function withoutSecrets(array $values): array
+    {
+        foreach (array_intersect(array_keys($values), $this->getHidden()) as $field) {
+            $values[$field] = '[hidden]';
+        }
+
+        return $values;
     }
 }

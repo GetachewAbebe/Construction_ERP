@@ -1,10 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+
 return [
 
     'models' => [
-        'permission' => Spatie\Permission\Models\Permission::class,
-        'role' => Spatie\Permission\Models\Role::class,
+        'permission' => Permission::class,
+        'role' => Role::class,
     ],
 
     'table_names' => [
@@ -19,11 +24,13 @@ return [
         'model_morph_key' => 'model_id',
     ],
 
-    'register_permission_check_method' => true,
+    // Off: otherwise a permission named like a policy ability (e.g. "approve") would grant it
+    // and bypass segregation of duties. Access is decided by roles and policies.
+    'register_permission_check_method' => false,
     'display_permission_in_exception' => false,
 
     'cache' => [
-        'expiration_time' => \DateInterval::createFromDateString('24 hours'),
+        'expiration_time' => DateInterval::createFromDateString('24 hours'),
         'key' => 'spatie.permission.cache',
         'store' => 'default',
     ],

@@ -1,28 +1,23 @@
 import { useState } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import CalendarDate from '@/Components/CalendarDate';
 import {
-    ClipboardList,
     ArrowLeft,
     CheckCircle2,
     XCircle,
     ShoppingCart,
     Clock,
-    User,
-    Building2,
-    Calendar,
     AlertTriangle,
-    FileText,
 } from 'lucide-react';
 
-export default function Show({ requisition }) {
+export default function Show({ requisition, canApprove = false, canReject = false }) {
     const [rejectModalOpen, setRejectModalOpen] = useState(false);
     const [rejectionReason, setRejectionReason] = useState('');
     const [approvalItems, setApprovalItems] = useState(() =>
         (requisition.items || []).map((it) => ({
             id: it.id,
-            quantity_approved: it.quantity_approved || it.quantity_requested,
+            quantity_approved: it.quantity_approved ?? it.quantity_requested,
         }))
     );
 
@@ -86,8 +81,7 @@ export default function Show({ requisition }) {
                             <span>Back</span>
                         </Link>
 
-                        {requisition.status === 'pending' && (
-                            <>
+                        {canReject && (
                                 <button
                                     type="button"
                                     onClick={() => setRejectModalOpen(true)}
@@ -96,6 +90,8 @@ export default function Show({ requisition }) {
                                     <XCircle className="w-3.5 h-3.5" />
                                     <span>Reject</span>
                                 </button>
+                        )}
+                        {canApprove && (
                                 <button
                                     type="button"
                                     onClick={handleApprove}
@@ -104,7 +100,6 @@ export default function Show({ requisition }) {
                                     <CheckCircle2 className="w-3.5 h-3.5" />
                                     <span>Approve PR</span>
                                 </button>
-                            </>
                         )}
 
                         {requisition.status === 'approved' && (
@@ -209,7 +204,18 @@ export default function Show({ requisition }) {
                                                 {it.quantity_requested} {it.unit_of_measurement}
                                             </td>
                                             <td className="py-3 px-4 text-right font-bold text-emerald-600 dark:text-emerald-400">
-                                                {it.quantity_approved || it.quantity_requested} {it.unit_of_measurement}
+                                                {canApprove ? (
+                                                    <input
+                                                        type="number"
+                                                        min="0"
+                                                        max={it.quantity_requested}
+                                                        step="any"
+                                                        aria-label={`Approved quantity of ${it.item_name}`}
+                                                        value={approvalItems[idx].quantity_approved}
+                                                        onChange={(e) => setApprovalItems(approvalItems.map((row, i) => (i === idx ? { ...row, quantity_approved: e.target.value } : row)))}
+                                                        className="w-24 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-right text-slate-900 dark:text-white"
+                                                    />
+                                                ) : (it.quantity_approved ?? it.quantity_requested)} {it.unit_of_measurement}
                                             </td>
                                             <td className="py-3 px-4 text-right text-slate-600 dark:text-slate-300">
                                                 {it.estimated_unit_price ? Number(it.estimated_unit_price).toFixed(2) : '0.00'} ETB

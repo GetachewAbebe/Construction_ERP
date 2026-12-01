@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Finance;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Projects\SaveMilestoneRequest;
+use App\Http\Requests\Projects\UpdateMilestoneProgressRequest;
 use App\Models\Project;
 use App\Models\ProjectMilestone;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class ProjectMilestoneController extends Controller
@@ -16,20 +17,9 @@ class ProjectMilestoneController extends Controller
     /**
      * Store a new milestone for the specified project.
      */
-    public function store(Request $request, Project $project): RedirectResponse
+    public function store(SaveMilestoneRequest $request, Project $project): RedirectResponse
     {
-        $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'wbs_code' => 'nullable|string|max:50',
-            'description' => 'nullable|string',
-            'start_date' => 'nullable|date',
-            'due_date' => 'nullable|date|after_or_equal:start_date',
-            'progress' => 'nullable|integer|min:0|max:100',
-            'weight_pct' => 'nullable|numeric|min:0|max:100',
-            'allocated_budget' => 'nullable|numeric|min:0',
-            'status' => 'nullable|string|in:pending,in_progress,completed,delayed',
-            'order' => 'nullable|integer|min:0',
-        ]);
+        $validated = $request->validated();
 
         $nextOrder = $validated['order'] ?? (($project->milestones()->max('order') ?? 0) + 1);
 
@@ -52,7 +42,7 @@ class ProjectMilestoneController extends Controller
         if (! empty($validated['status'])) {
             $milestone->status = $validated['status'];
             if ($validated['status'] === 'completed' && ! $milestone->completed_at) {
-                $milestone->completed_at = now()->toDateString();
+                $milestone->completed_at = now();
                 $milestone->progress = 100;
             }
         }
@@ -65,22 +55,9 @@ class ProjectMilestoneController extends Controller
     /**
      * Update an existing milestone.
      */
-    public function update(Request $request, Project $project, ProjectMilestone $milestone): RedirectResponse
+    public function update(SaveMilestoneRequest $request, Project $project, ProjectMilestone $milestone): RedirectResponse
     {
-        abort_unless($milestone->project_id === $project->id, 404);
-
-        $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'wbs_code' => 'nullable|string|max:50',
-            'description' => 'nullable|string',
-            'start_date' => 'nullable|date',
-            'due_date' => 'nullable|date|after_or_equal:start_date',
-            'progress' => 'nullable|integer|min:0|max:100',
-            'weight_pct' => 'nullable|numeric|min:0|max:100',
-            'allocated_budget' => 'nullable|numeric|min:0',
-            'status' => 'nullable|string|in:pending,in_progress,completed,delayed',
-            'order' => 'nullable|integer|min:0',
-        ]);
+        $validated = $request->validated();
 
         $milestone->fill([
             'title' => $validated['title'],
@@ -100,9 +77,9 @@ class ProjectMilestoneController extends Controller
         if (! empty($validated['status'])) {
             $milestone->status = $validated['status'];
             if ($validated['status'] === 'completed') {
-                $milestone->completed_at = $milestone->completed_at ?? now()->toDateString();
+                $milestone->completed_at = $milestone->completed_at ?? now();
                 $milestone->progress = 100;
-            } elseif ($milestone->progress >= 100 && $validated['status'] !== 'completed') {
+            } elseif ($milestone->progress >= 100) {
                 $milestone->progress = 90;
                 $milestone->completed_at = null;
             }
@@ -116,13 +93,9 @@ class ProjectMilestoneController extends Controller
     /**
      * Fast update for milestone progress (e.g. from slider/inline input).
      */
-    public function updateProgress(Request $request, Project $project, ProjectMilestone $milestone): RedirectResponse
+    public function updateProgress(UpdateMilestoneProgressRequest $request, Project $project, ProjectMilestone $milestone): RedirectResponse
     {
-        abort_unless($milestone->project_id === $project->id, 404);
-
-        $validated = $request->validate([
-            'progress' => 'required|integer|min:0|max:100',
-        ]);
+        $validated = $request->validated();
 
         $milestone->syncProgressState((int) $validated['progress']);
         $milestone->save();
@@ -135,8 +108,6 @@ class ProjectMilestoneController extends Controller
      */
     public function destroy(Project $project, ProjectMilestone $milestone): RedirectResponse
     {
-        abort_unless($milestone->project_id === $project->id, 404);
-
         $title = $milestone->title;
         $milestone->delete();
 

@@ -44,7 +44,7 @@ class NotificationTest extends TestCase
             ->get(route('notifications.open', $notification->id));
 
         $response->assertRedirect(route('admin.requests.finance'));
-        $this->assertNotNull($notification->fresh()->read_at);
+        $this->assertNotNull($notification->refresh()->read_at);
     }
 
     public function test_legacy_expense_request_without_explicit_type_redirects_to_finance_approval(): void
@@ -66,7 +66,7 @@ class NotificationTest extends TestCase
             ->get(route('notifications.open', $notification->id));
 
         $response->assertRedirect(route('admin.requests.finance'));
-        $this->assertNotNull($notification->fresh()->read_at);
+        $this->assertNotNull($notification->refresh()->read_at);
     }
 
     public function test_item_loan_request_notification_open_redirects_to_items_approval(): void
@@ -90,7 +90,7 @@ class NotificationTest extends TestCase
             ->get(route('notifications.open', $notification->id));
 
         $response->assertRedirect(route('admin.requests.items'));
-        $this->assertNotNull($notification->fresh()->read_at);
+        $this->assertNotNull($notification->refresh()->read_at);
     }
 
     public function test_leave_request_notification_open_redirects_to_leave_approval(): void
@@ -114,6 +114,6 @@ class NotificationTest extends TestCase
             ->get(route('notifications.open', $notification->id));
 
         $response->assertRedirect(route('admin.requests.leave-approvals.index'));
-        $this->assertNotNull($notification->fresh()->read_at);
+        $this->assertNotNull($notification->refresh()->read_at);
     }
 }

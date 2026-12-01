@@ -1,12 +1,18 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Middleware;
 
+use App\Services\Approvals\ApprovalQueue;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
 {
+    public function __construct(private readonly ApprovalQueue $queue) {}
+
     /**
      * The root template that's loaded on the first page visit.
      *
@@ -48,14 +54,14 @@ class HandleInertiaRequests extends Middleware
                     'email' => $user->email,
                     'role' => $user->role,
                     'roles' => $user->getRoleNames(),
-                    'permissions' => $user->getAllPermissions()->pluck('name'),
                     'dashboardRoute' => $user->getDashboardRouteName(),
+                    // admin | hr | inventory | finance, from Spatie roles (drives the menus)
+                    'area' => $user->area(),
+                    'roleLabel' => $user->primaryRole()?->label(),
                 ] : null,
             ],
             'counts' => fn () => $user ? [
-                'pendingExpenses' => \App\Models\Expense::whereIn('status', ['pending', 'Pending', \App\Enums\ExpenseStatus::Pending->value])->count(),
-                'pendingLoans' => \App\Models\InventoryLoan::whereIn('status', ['pending', 'Pending', \App\Enums\LoanStatus::Pending->value])->count(),
-                'pendingLeaves' => \App\Models\LeaveRequest::whereIn('status', ['Pending', 'pending', \App\Enums\LeaveStatus::Pending->value])->count(),
+                'approvals' => Cache::remember("approvals.{$user->id}", 30, fn (): int => array_sum(array_column($this->queue->for($user), 'count'))),
                 'unreadNotifications' => $user->unreadNotifications()->count(),
             ] : null,
             'flash' => [

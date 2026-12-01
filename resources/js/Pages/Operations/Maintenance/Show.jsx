@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Link, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import CalendarDate from '@/Components/CalendarDate';
 import {
@@ -9,18 +9,13 @@ import {
     CheckCircle2,
     Clock,
     Truck,
-    Building2,
-    Calendar,
-    DollarSign,
     Package,
     Receipt,
     AlertTriangle,
-    ShieldAlert,
-    Gauge,
     X,
 } from 'lucide-react';
 
-export default function Show({ workOrder }) {
+export default function Show({ workOrder, canComplete = false }) {
     const [isCompleteModalOpen, setIsCompleteModalOpen] = useState(false);
 
     const { data: completeData, setData: setCompleteData, post: postComplete, processing: completeProcessing, reset: resetComplete } = useForm({
@@ -102,7 +97,7 @@ export default function Show({ workOrder }) {
                             <span>Print Job Card</span>
                         </a>
 
-                        {workOrder.status !== 'completed' && (
+                        {canComplete && (
                             <button
                                 onClick={() => setIsCompleteModalOpen(true)}
                                 className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-500/20 transition-all cursor-pointer"
@@ -110,6 +105,9 @@ export default function Show({ workOrder }) {
                                 <CheckCircle2 className="w-4 h-4" />
                                 <span>Complete & Certify Repair</span>
                             </button>
+                        )}
+                        {!canComplete && ['pending', 'in_progress'].includes(workOrder.status) && (
+                            <span className="text-xs text-slate-500">Another authorised person must complete this work order: it exceeds your limit, or you opened it and its value needs a second person.</span>
                         )}
                     </div>
                 </div>

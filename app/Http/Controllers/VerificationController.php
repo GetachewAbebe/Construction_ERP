@@ -4,14 +4,22 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Models\ClientPaymentCertificate;
 use App\Models\Expense;
+use App\Models\GoodsReceivingNote;
 use App\Models\InventoryLoan;
+use App\Models\MaintenanceWorkOrder;
+use App\Models\MusterRoll;
+use App\Models\PurchaseOrder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class VerificationController extends Controller
 {
+    private const CONFIRMED = '• Confirmed received at project site on ';
+
     /**
      * Mobile-optimized verification screen for Inventory Loan Gate Passes.
      */
@@ -27,16 +35,20 @@ class VerificationController extends Controller
     /**
      * One-tap site delivery confirmation for field storekeepers and site supervisors.
      */
-    public function confirmGatePassReceipt(Request $request, InventoryLoan $loan)
+    public function confirmGatePassReceipt(Request $request, InventoryLoan $loan): RedirectResponse
     {
         if ($loan->status !== 'approved') {
             return back()->with('error', 'Only approved gate passes can be marked as received on site.');
         }
 
+        if (str_contains((string) $loan->notes, self::CONFIRMED)) {
+            return back()->with('error', 'Receipt of this gate pass is already confirmed.');
+        }
+
         $verifierName = Auth::user() ? Auth::user()->name : 'Site Supervisor (Verified Scan)';
-        $existingNotes = $loan->notes ? $loan->notes . "\n" : '';
+        $existingNotes = $loan->notes ? $loan->notes."\n" : '';
         $loan->update([
-            'notes' => $existingNotes . "• Confirmed received at project site on " . now()->format('M d, Y H:i') . " by {$verifierName}.",
+            'notes' => $existingNotes.self::CONFIRMED.now()->format('M d, Y H:i')." by {$verifierName}.",
         ]);
 
         return back()->with('success', 'Site delivery confirmed successfully! Material movement record updated.');
@@ -57,7 +69,7 @@ class VerificationController extends Controller
     /**
      * Mobile-optimized verification screen for Purchase Orders.
      */
-    public function verifyPurchaseOrder(\App\Models\PurchaseOrder $order): View
+    public function verifyPurchaseOrder(PurchaseOrder $order): View
     {
         $order->load(['vendor', 'project', 'creator', 'items']);
 
@@ -69,7 +81,7 @@ class VerificationController extends Controller
     /**
      * Mobile-optimized verification screen for Goods Receiving Notes.
      */
-    public function verifyGoodsReceivingNote(\App\Models\GoodsReceivingNote $note): View
+    public function verifyGoodsReceivingNote(GoodsReceivingNote $note): View
     {
         $note->load(['purchaseOrder', 'project', 'vendor', 'receiver', 'items']);
 
@@ -81,7 +93,7 @@ class VerificationController extends Controller
     /**
      * Mobile-optimized verification screen for Client Interim Payment Certificates.
      */
-    public function verifyClientIpc(\App\Models\ClientPaymentCertificate $certificate): View
+    public function verifyClientIpc(ClientPaymentCertificate $certificate): View
     {
         $certificate->load(['project', 'preparer', 'approver']);
 
@@ -95,7 +107,7 @@ class VerificationController extends Controller
      */
     public function verifyMusterRoll(string $musterRollNo): View
     {
-        $musterRoll = \App\Models\MusterRoll::where('muster_roll_no', $musterRollNo)
+        $musterRoll = MusterRoll::where('muster_roll_no', $musterRollNo)
             ->with(['project', 'supervisor', 'approvedBy', 'paidBy', 'items.casualLaborer'])
             ->firstOrFail();
 
@@ -109,7 +121,7 @@ class VerificationController extends Controller
      */
     public function verifyMaintenanceOrder(string $workOrderNo): View
     {
-        $workOrder = \App\Models\MaintenanceWorkOrder::where('work_order_no', $workOrderNo)
+        $workOrder = MaintenanceWorkOrder::where('work_order_no', $workOrderNo)
             ->with(['equipment', 'project', 'assignedMechanic', 'creator', 'completer', 'parts.inventoryItem'])
             ->firstOrFail();
 

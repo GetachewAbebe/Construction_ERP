@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import CalendarDate from '@/Components/CalendarDate';
 import {
@@ -10,14 +9,26 @@ import {
     XCircle,
     Printer,
     FileInput,
-    Truck,
-    Building2,
-    Calendar,
     FileText,
-    QrCode,
 } from 'lucide-react';
 
-export default function Show({ order }) {
+export default function Show({ order, canApprove = false }) {
+    const receivable = order.status === 'issued' || order.status === 'partially_received';
+    const cancellable = !['received', 'cancelled', 'rejected'].includes(order.status);
+
+    const handleApprove = () => {
+        if (confirm(`Approve purchase order ${order.po_no} for ${Number(order.total_amount).toLocaleString()} ETB and issue it to the supplier?`)) {
+            router.post(`/inventory/purchase-orders/${order.id}/approve`, {}, { preserveScroll: true });
+        }
+    };
+
+    const handleReject = () => {
+        const reason = window.prompt(`Reason for rejecting ${order.po_no}?`);
+        if (reason) {
+            router.post(`/inventory/purchase-orders/${order.id}/reject`, { rejection_reason: reason }, { preserveScroll: true });
+        }
+    };
+
     const handleCancel = () => {
         if (confirm(`Are you sure you want to cancel purchase order ${order.po_no}?`)) {
             router.post(`/inventory/purchase-orders/${order.id}/cancel`);
@@ -32,6 +43,10 @@ export default function Show({ order }) {
                 return <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800"><Clock className="w-3.5 h-3.5" /> Partial Deliveries</span>;
             case 'issued':
                 return <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800"><ShoppingCart className="w-3.5 h-3.5" /> Issued</span>;
+            case 'pending_approval':
+                return <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-violet-50 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800"><Clock className="w-3.5 h-3.5" /> Awaiting Approval</span>;
+            case 'rejected':
+                return <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800"><XCircle className="w-3.5 h-3.5" /> Rejected</span>;
             case 'cancelled':
                 return <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800"><XCircle className="w-3.5 h-3.5" /> Cancelled</span>;
             default:
@@ -79,16 +94,38 @@ export default function Show({ order }) {
                             <span>Print PO / PDF</span>
                         </a>
 
-                        {order.status !== 'received' && order.status !== 'cancelled' && (
+                        {canApprove && (
                             <>
-                                <Link
-                                    href={`/inventory/goods-receiving/create?po_id=${order.id}`}
-                                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md shadow-emerald-500/20 transition-all cursor-pointer"
+                                <button
+                                    type="button"
+                                    onClick={handleApprove}
+                                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold shadow-md shadow-violet-500/20 transition-all cursor-pointer"
                                 >
-                                    <FileInput className="w-3.5 h-3.5" />
-                                    <span>Receive Delivery (GRN)</span>
-                                </Link>
+                                    <CheckCircle2 className="w-3.5 h-3.5" />
+                                    <span>Approve PO</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={handleReject}
+                                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-bold transition-colors cursor-pointer"
+                                >
+                                    <span>Reject</span>
+                                </button>
+                            </>
+                        )}
 
+                        {receivable && (
+                            <Link
+                                href={`/inventory/goods-receiving/create?po_id=${order.id}`}
+                                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md shadow-emerald-500/20 transition-all cursor-pointer"
+                            >
+                                <FileInput className="w-3.5 h-3.5" />
+                                <span>Receive Delivery (GRN)</span>
+                            </Link>
+                        )}
+
+                        {cancellable && (
+                            <>
                                 <button
                                     type="button"
                                     onClick={handleCancel}
@@ -101,6 +138,18 @@ export default function Show({ order }) {
                         )}
                     </div>
                 </div>
+
+                {order.status === 'pending_approval' && !canApprove && (
+                    <div className="rounded-2xl border border-violet-200 dark:border-violet-900/60 bg-violet-50 dark:bg-violet-950/30 p-4 text-xs text-violet-800 dark:text-violet-200">
+                        This purchase order is above the approval threshold and is waiting for an authorised approver. Goods cannot be received against it until it is approved.
+                    </div>
+                )}
+
+                {order.status === 'rejected' && (
+                    <div className="rounded-2xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/30 p-4 text-xs text-rose-800 dark:text-rose-200">
+                        <strong>Rejected:</strong> {order.rejection_reason}
+                    </div>
+                )}
 
                 {/* Fulfillment Progress Bar */}
                 <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">

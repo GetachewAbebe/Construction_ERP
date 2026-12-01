@@ -9,12 +9,14 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\HR\StoreLeaveRequest;
 use App\Mail\NewLeaveRequestMail;
 use App\Models\Employee;
+use App\Models\EmployeeOnLeave;
 use App\Models\LeaveRequest;
 use App\Models\User;
 use App\Notifications\LeaveRequestStatusNotification;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Inertia;
@@ -24,15 +26,15 @@ class LeaveRequestController extends Controller
 {
     public function index(Request $request): InertiaResponse
     {
-        $view = $request->get('view', 'active');
+        $view = $request->input('view', 'active');
 
         if ($view === 'logs') {
-            $approved = \App\Models\EmployeeOnLeave::with('employee', 'approver')
+            $approved = EmployeeOnLeave::with('employee', 'approver')
                 ->latest('approved_at')
                 ->paginate(20)
                 ->withQueryString();
 
-            return \Inertia\Inertia::render('HR/Leaves/Index', [
+            return Inertia::render('HR/Leaves/Index', [
                 'approved' => $approved,
                 'view' => $view,
                 'q' => $request->q ?? '',
@@ -59,12 +61,13 @@ class LeaveRequestController extends Controller
         $requests = $query->latest()
             ->paginate(20)
             ->withQueryString();
+        $requests->getCollection()->each(fn (LeaveRequest $leave) => $leave->setAttribute('can', $this->abilities($leave)));
 
         $pendingCount = LeaveRequest::where('status', LeaveStatus::Pending->value)->count();
         $approvedCount = LeaveRequest::where('status', LeaveStatus::Approved->value)->count();
         $rejectedCount = LeaveRequest::where('status', LeaveStatus::Rejected->value)->count();
 
-        return \Inertia\Inertia::render('HR/Leaves/Index', [
+        return Inertia::render('HR/Leaves/Index', [
             'requests' => $requests,
             'pendingCount' => $pendingCount,
             'approvedCount' => $approvedCount,
@@ -86,35 +89,26 @@ class LeaveRequestController extends Controller
     {
         $data = $request->validated();
 
-        try {
-            $leaveRequest = LeaveRequest::create($data);
+        $leaveRequest = LeaveRequest::create($data);
 
-            // Notify Administrators
-            $admins = User::role('Administrator')->get();
-            if ($admins->isEmpty()) {
-                $admins = User::where('id', 1)->get();
-            }
-
-            try {
-                Notification::send($admins, new LeaveRequestStatusNotification($leaveRequest, 'request'));
-                $currentUser = auth()->user();
-                if ($currentUser instanceof User) {
-                    foreach ($admins as $admin) {
-                        Mail::to($admin->email)->send(new NewLeaveRequestMail($leaveRequest, $currentUser));
-                    }
-                }
-            } catch (\Exception $e) {
-                \Log::error('Leave request notification dispatch failed: '.$e->getMessage());
-            }
-
-            return redirect()->route('hr.leaves.index')
-                ->with('success', 'Leave request successfully filed and queued for administrative review.');
-
-        } catch (\Exception $e) {
-            \Log::error('Leave request recording failed: '.$e->getMessage());
-
-            return back()->withInput()->with('error', 'Failed to process leave request. Please check system logs.');
+        // Notify Administrators
+        $admins = User::withAnyRole(['Administrator']);
+        if ($admins->isEmpty()) {
+            $admins = User::where('id', 1)->get();
         }
+
+        rescue(function () use ($admins, $leaveRequest): void {
+            Notification::send($admins, new LeaveRequestStatusNotification($leaveRequest, 'request'));
+            $currentUser = auth()->user();
+            if ($currentUser instanceof User) {
+                foreach ($admins as $admin) {
+                    Mail::to($admin->email)->send(new NewLeaveRequestMail($leaveRequest, $currentUser));
+                }
+            }
+        });
+
+        return redirect()->route('hr.leaves.index')
+            ->with('success', 'Leave request successfully filed and queued for administrative review.');
     }
 
     public function getLeaveDates(Employee $employee): JsonResponse
@@ -137,7 +131,19 @@ class LeaveRequestController extends Controller
     public function show(LeaveRequest $leave): InertiaResponse
     {
         $leave->load('employee');
+        $leave->setAttribute('can', $this->abilities($leave));
 
         return Inertia::render('HR/Leaves/Show', compact('leave'));
+    }
+
+    /**
+     * @return array{approve: bool, reject: bool}
+     */
+    private function abilities(LeaveRequest $leave): array
+    {
+        return [
+            'approve' => Gate::allows('approve', $leave),
+            'reject' => Gate::allows('reject', $leave),
+        ];
     }
 }

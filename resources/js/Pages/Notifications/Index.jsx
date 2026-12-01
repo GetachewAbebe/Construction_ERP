@@ -1,8 +1,7 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import {
     Bell,
-    CheckCircle2,
     Clock,
     AlertCircle,
     ArrowRight,

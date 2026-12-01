@@ -4,16 +4,20 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\ClientCertificateStatus;
+use App\Services\DocumentNumbers;
 use App\Traits\LogsActivity;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property ClientCertificateStatus $status
+ */
 class ClientPaymentCertificate extends Model
 {
-    use HasFactory, LogsActivity, SoftDeletes;
+    use LogsActivity, SoftDeletes;
 
     protected $fillable = [
         'certificate_no',
@@ -49,6 +53,7 @@ class ClientPaymentCertificate extends Model
     ];
 
     protected $casts = [
+        'status' => ClientCertificateStatus::class,
         'period_start' => 'date',
         'period_end' => 'date',
         'submission_date' => 'date',
@@ -74,32 +79,43 @@ class ClientPaymentCertificate extends Model
 
     public static function generateCertificateNo(Project $project): string
     {
-        $code = strtoupper(substr(preg_replace('/[^A-Za-z0-9]/', '', $project->name), 0, 3));
+        $code = strtoupper(substr((string) preg_replace('/[^A-Za-z0-9]/', '', $project->name), 0, 3));
         if (strlen($code) < 3) {
             $code = 'PRJ';
         }
 
-        $nextSeq = static::withTrashed()->where('project_id', $project->id)->count() + 1;
-        $formattedSeq = str_pad((string) $nextSeq, 2, '0', STR_PAD_LEFT);
-
-        return "IPC-{$code}-{$formattedSeq}";
+        // Projects whose names share the same first three letters share one series,
+        // so their numbers can never collide.
+        return DocumentNumbers::next('client_payment_certificates', 'certificate_no', "IPC-{$code}-", 2);
     }
 
+    /**
+     * @return BelongsTo<Project, $this>
+     */
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function preparer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'prepared_by');
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function approver(): BelongsTo
     {
         return $this->belongsTo(User::class, 'approved_by');
     }
 
+    /**
+     * @return HasMany<ClientPaymentReceipt, $this>
+     */
     public function receipts(): HasMany
     {
         return $this->hasMany(ClientPaymentReceipt::class)->orderByDesc('payment_date');

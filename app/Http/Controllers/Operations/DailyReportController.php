@@ -5,15 +5,21 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Operations;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Operations\StoreDailyReportRequest;
 use App\Models\DailyProgressReport;
 use App\Models\Project;
+use App\Services\PrivateFiles;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
 use Inertia\Inertia;
+use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DailyReportController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): Response
     {
         $query = DailyProgressReport::with(['project', 'author']);
 
@@ -44,29 +50,17 @@ class DailyReportController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(StoreDailyReportRequest $request, PrivateFiles $files): RedirectResponse
     {
-        $validated = $request->validate([
-            'project_id' => ['required', 'exists:projects,id'],
-            'report_date' => ['required', 'date'],
-            'weather' => ['required', 'string', 'max:100'],
-            'manpower_count' => ['required', 'integer', 'min:0'],
-            'work_performed' => ['required', 'string'],
-            'materials_received' => ['nullable', 'string'],
-            'machinery_deployed' => ['nullable', 'string'],
-            'safety_incidents' => ['nullable', 'string'],
-            'photos' => ['nullable', 'array'],
-            'photos.*' => ['nullable', 'image', 'max:10240'],
-        ]);
+        $validated = $request->validated();
 
         $validated['user_id'] = Auth::id();
 
         if ($request->hasFile('photos')) {
             $photoPaths = [];
             foreach ($request->file('photos') as $file) {
-                if ($file && $file->isValid()) {
-                    $path = $file->store('reports', 'public');
-                    $photoPaths[] = \Illuminate\Support\Facades\Storage::url($path);
+                if ($file->isValid()) {
+                    $photoPaths[] = $files->store($file, 'reports');
                 }
             }
             $validated['photos'] = $photoPaths;
@@ -78,17 +72,26 @@ class DailyReportController extends Controller
             ->with('success', 'Daily progress diary successfully logged into project historical records.');
     }
 
-    public function show(DailyProgressReport $report)
+    public function show(DailyProgressReport $report): Response
     {
         $report->load(['project', 'author']);
 
         return Inertia::render('Projects/DailyReports/Show', compact('report'));
     }
 
+    public function photo(DailyProgressReport $report, int $index, PrivateFiles $files): StreamedResponse
+    {
+        $path = $report->photoPath($index);
+        $disk = $files->diskFor($path);
+        abort_if($disk === null, 404);
+
+        return $disk->response((string) $path);
+    }
+
     /**
      * Render printable corporate Daily Project Report (DPR).
      */
-    public function print(DailyProgressReport $report)
+    public function print(DailyProgressReport $report): View
     {
         $report->load(['project', 'author']);
 

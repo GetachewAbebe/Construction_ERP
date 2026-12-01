@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreNotificationTemplateRequest;
+use App\Http\Requests\Admin\UpdateNotificationTemplateRequest;
 use App\Models\NotificationTemplate;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
 
@@ -25,17 +26,9 @@ class NotificationTemplateController extends Controller
         return Inertia::render('Admin/NotificationTemplates/Create');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreNotificationTemplateRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'key' => 'required|string|max:255|unique:notification_templates,key|regex:/^[a-z0-9_]+$/',
-            'name' => 'required|string|max:255',
-            'subject' => 'nullable|string|max:255',
-            'body' => 'required|string',
-            'type' => 'required|in:email,notification,sms',
-            'variables' => 'nullable|string',
-            'is_active' => 'boolean',
-        ]);
+        $validated = $request->validated();
 
         // Convert comma-separated variables to array
         if (! empty($validated['variables'])) {
@@ -57,17 +50,9 @@ class NotificationTemplateController extends Controller
         return Inertia::render('Admin/NotificationTemplates/Edit', compact('notificationTemplate'));
     }
 
-    public function update(Request $request, NotificationTemplate $notificationTemplate): RedirectResponse
+    public function update(UpdateNotificationTemplateRequest $request, NotificationTemplate $notificationTemplate): RedirectResponse
     {
-        $validated = $request->validate([
-            'key' => 'required|string|max:255|regex:/^[a-z0-9_]+$/|unique:notification_templates,key,'.$notificationTemplate->id,
-            'name' => 'required|string|max:255',
-            'subject' => 'nullable|string|max:255',
-            'body' => 'required|string',
-            'type' => 'required|in:email,notification,sms',
-            'variables' => 'nullable|string',
-            'is_active' => 'boolean',
-        ]);
+        $validated = $request->validated();
 
         // Convert comma-separated variables to array
         if (! empty($validated['variables'])) {

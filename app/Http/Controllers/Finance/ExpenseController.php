@@ -5,23 +5,39 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Finance;
 
 use App\Enums\ExpenseStatus;
+use App\Enums\ProjectStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Finance\PayExpenseRequest;
+use App\Http\Requests\Finance\StoreExpenseRequest;
+use App\Http\Requests\Finance\UpdateExpenseRequest;
+use App\Mail\NewExpenseRequestMail;
 use App\Models\Expense;
 use App\Models\Project;
+use App\Models\ProjectCostCode;
 use App\Models\User;
+use App\Notifications\ExpenseStatusNotification;
+use App\Services\Approvals\ApprovalException;
+use App\Services\Ledger\Postings\ExpensePostings;
+use App\Services\PrivateFiles;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\View\View;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
+use Inertia\Inertia;
+use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ExpenseController extends Controller
 {
-    private const EXPENSEABLE_PROJECT_STATUSES = ['active', 'operational', 'In Progress'];
+    public function __construct(private readonly ExpensePostings $expensePostings) {}
 
     /**
      * Display a listing of field expenditures.
      */
-    public function index(Request $request)
+    public function index(Request $request): Response
     {
         $status = $request->input('status');
         $search = $request->input('q');
@@ -69,30 +85,19 @@ class ExpenseController extends Controller
             ->groupBy('category')
             ->orderByDesc('total')
             ->limit(6)
+            ->toBase()
             ->get()
             ->map(fn ($row) => [
                 'category' => $row->category ?: 'General Operational',
                 'total' => (float) $row->total,
             ]);
 
-        // Status breakdown for summary cards
-        $statusBreakdown = Expense::query()
-            ->select('status as category', DB::raw('SUM(amount) as total'), DB::raw('COUNT(*) as count'))
-            ->groupBy('status')
-            ->get()
-            ->map(fn ($row) => [
-                'category' => ucfirst($row->category ?: 'Pending'),
-                'total' => (float) $row->total,
-                'count' => (int) $row->count,
-            ]);
-
         $projects = Project::select('id', 'name')->orderBy('name')->get();
 
-        return \Inertia\Inertia::render('Finance/Expenses/Index', [
+        return Inertia::render('Finance/Expenses/Index', [
             'expenses' => $expenses,
             'stats' => $stats,
             'categoryBreakdown' => $categoryBreakdown,
-            'statusBreakdown' => $statusBreakdown,
             'projects' => $projects,
             'status' => $status ?? '',
             'projectId' => $projectId ?? '',
@@ -103,31 +108,25 @@ class ExpenseController extends Controller
     /**
      * Show the form for creating a new expenditure logic.
      */
-    public function create()
+    public function create(): Response
     {
-        $projects = Project::whereIn('status', self::EXPENSEABLE_PROJECT_STATUSES)
+        $projects = Project::whereIn('status', ProjectStatus::open())
             ->orderBy('name')
             ->get();
 
-        return \Inertia\Inertia::render('Finance/Expenses/Create', compact('projects'));
+        $costCodes = ProjectCostCode::options();
+
+        return Inertia::render('Finance/Expenses/Create', compact('projects', 'costCodes'));
     }
 
     /**
      * Store a newly created expenditure in storage.
      */
-    public function store(Request $request): RedirectResponse
+    public function store(StoreExpenseRequest $request, PrivateFiles $files): RedirectResponse
     {
-        $validated = $request->validate([
-            'project_id' => 'required|exists:projects,id',
-            'category' => 'required|string|max:255',
-            'amount' => 'required|numeric|min:0.01',
-            'description' => 'nullable|string',
-            'expense_date' => 'required|date',
-            'reference_no' => 'nullable|string|max:255',
-            'attachment' => 'nullable|file|mimes:pdf,jpg,jpeg,png,webp|max:10240',
-        ]);
+        $validated = $request->validated();
 
-        /** @var \App\Models\Project $project */
+        /** @var Project $project */
         $project = Project::findOrFail($validated['project_id']);
 
         // Remaining budget = total budget minus active and approved expenses (excluding rejected).
@@ -143,8 +142,7 @@ class ExpenseController extends Controller
         }
 
         if ($request->hasFile('attachment')) {
-            $path = $request->file('attachment')->store('expenses', 'public');
-            $validated['attachment_path'] = $path;
+            $validated['attachment_path'] = $files->store($request->file('attachment'), 'expenses');
         }
         unset($validated['attachment']);
 
@@ -153,24 +151,24 @@ class ExpenseController extends Controller
         $expense = $project->expenses()->create($validated);
 
         // Notify Financial Managers
-        try {
-            $managers = User::role('FinancialManager')->get();
+        /** @var User $requester */
+        $requester = Auth::user();
+        rescue(function () use ($expense, $requester): void {
+            $managers = User::withAnyRole(['FinancialManager']);
             if ($managers->isEmpty()) {
-                $managers = User::role('Administrator')->get();
+                $managers = User::withAnyRole(['Administrator']);
             }
             if ($managers->isEmpty()) {
                 $managers = User::where('id', 1)->get();
             }
 
             if ($managers->isNotEmpty()) {
-                \Illuminate\Support\Facades\Notification::send($managers, new \App\Notifications\ExpenseStatusNotification($expense, 'request'));
+                Notification::send($managers, new ExpenseStatusNotification($expense, 'request'));
                 foreach ($managers as $manager) {
-                    \Illuminate\Support\Facades\Mail::to($manager->email)->send(new \App\Mail\NewExpenseRequestMail($expense, auth()->user()));
+                    Mail::to($manager->email)->send(new NewExpenseRequestMail($expense, $requester));
                 }
             }
-        } catch (\Exception $e) {
-            \Log::warning('New expense notification dispatch failed: '.$e->getMessage());
-        }
+        });
 
         return redirect()->route('finance.expenses.index')
             ->with('success', 'Field transaction log verified and recorded successfully.');
@@ -179,51 +177,91 @@ class ExpenseController extends Controller
     /**
      * Display the expenditure voucher.
      */
-    public function show(Expense $expense)
+    public function show(Expense $expense): Response
     {
         $expense->load(['project', 'user', 'approvedBy']);
+        $owed = $expense->status === ExpenseStatus::Approved->value && $expense->payment_status === 'unpaid'
+            ? $this->expensePostings->expenseAmountOwed($expense)
+            : 0.0;
 
-        return \Inertia\Inertia::render('Finance/Expenses/Show', compact('expense'));
+        return Inertia::render('Finance/Expenses/Show', [
+            'expense' => $expense,
+            'amountOwed' => $owed,
+            'canPay' => $owed > 0 && Gate::allows('pay', $expense),
+            'paidBy' => $expense->paid_by ? User::find($expense->paid_by)?->name : null,
+        ]);
+    }
+
+    /**
+     * Show the receipt attached to the voucher.
+     */
+    public function attachment(Expense $expense, PrivateFiles $files): StreamedResponse
+    {
+        $disk = $files->diskFor($expense->attachment_path);
+        abort_if($disk === null, 404);
+
+        return $disk->response((string) $expense->attachment_path);
+    }
+
+    /**
+     * Pay out an approved expense voucher: clears the accrual and posts the cash/bank movement.
+     */
+    public function recordPayment(PayExpenseRequest $request, Expense $expense): RedirectResponse
+    {
+        $validated = $request->validated();
+
+        DB::transaction(function () use ($expense, $validated) {
+            /** @var Expense $locked */
+            $locked = Expense::whereKey($expense->id)->lockForUpdate()->firstOrFail();
+            if ($locked->status !== ExpenseStatus::Approved->value || $locked->payment_status !== 'unpaid') {
+                throw new ApprovalException('Only approved, unpaid expense vouchers can be paid.');
+            }
+
+            Gate::authorize('pay', $locked);
+
+            $locked->forceFill($validated + [
+                'payment_status' => 'paid',
+                'paid_by' => Auth::id(),
+            ])->save();
+
+            $this->expensePostings->expensePaid($locked);
+        });
+
+        return back()->with('success', "Expense voucher #{$expense->id} marked as paid.");
     }
 
     /**
      * Show the form for editing the specified expenditure asset.
      */
-    public function edit(Expense $expense)
+    public function edit(Expense $expense): RedirectResponse|Response
     {
         if ($expense->status !== ExpenseStatus::Pending->value) {
             return redirect()->route('finance.expenses.index')
                 ->with('error', 'Processed or approved expenses cannot be edited.');
         }
 
-        $projects = Project::whereIn('status', self::EXPENSEABLE_PROJECT_STATUSES)
+        $projects = Project::whereIn('status', ProjectStatus::open())
             ->orderBy('name')
             ->get();
 
-        return \Inertia\Inertia::render('Finance/Expenses/Edit', compact('expense', 'projects'));
+        $costCodes = ProjectCostCode::options();
+
+        return Inertia::render('Finance/Expenses/Edit', compact('expense', 'projects', 'costCodes'));
     }
 
     /**
      * Update the specified expenditure asset in storage.
      */
-    public function update(Request $request, Expense $expense): RedirectResponse
+    public function update(UpdateExpenseRequest $request, Expense $expense, PrivateFiles $files): RedirectResponse
     {
         if ($expense->status !== ExpenseStatus::Pending->value) {
             return redirect()->route('finance.expenses.index')
                 ->with('error', 'Processed or approved expenses cannot be edited.');
         }
 
-        $validated = $request->validate([
-            'project_id' => 'required|exists:projects,id',
-            'category' => 'required|string|max:255',
-            'amount' => 'required|numeric|min:0.01',
-            'description' => 'nullable|string',
-            'expense_date' => 'required|date',
-            'reference_no' => 'nullable|string|max:255',
-            'attachment' => 'nullable|file|mimes:pdf,jpg,jpeg,png,webp|max:10240',
-        ]);
+        $validated = $request->validated();
 
-        /** @var \App\Models\Project $project */
+        /** @var Project $project */
         $project = Project::findOrFail($validated['project_id']);
 
         // Remaining budget excludes the expense being edited and excludes rejected expenses.
@@ -240,10 +278,8 @@ class ExpenseController extends Controller
         }
 
         if ($request->hasFile('attachment')) {
-            if ($expense->attachment_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($expense->attachment_path)) {
-                \Illuminate\Support\Facades\Storage::disk('public')->delete($expense->attachment_path);
-            }
-            $validated['attachment_path'] = $request->file('attachment')->store('expenses', 'public');
+            $files->delete($expense->attachment_path);
+            $validated['attachment_path'] = $files->store($request->file('attachment'), 'expenses');
         }
         unset($validated['attachment']);
 
@@ -272,7 +308,7 @@ class ExpenseController extends Controller
     /**
      * Stream out full expenditure transactions as a CSV report file.
      */
-    public function exportCsv(Request $request)
+    public function exportCsv(Request $request): StreamedResponse
     {
         $query = Expense::with(['project', 'user']);
 
@@ -280,7 +316,7 @@ class ExpenseController extends Controller
             $search = $request->input('q');
             $query->where(function ($q) use ($search) {
                 $q->where('category', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%");
+                    ->orWhere('description', 'like', "%{$search}%");
             });
         }
 
@@ -302,8 +338,11 @@ class ExpenseController extends Controller
 
         $callback = function () use ($query) {
             $file = fopen('php://output', 'w');
+            if ($file === false) {
+                return;
+            }
             // Write UTF-8 BOM for Microsoft Excel compatibility
-            fputs($file, "\xEF\xBB\xBF");
+            fwrite($file, "\xEF\xBB\xBF");
 
             fputcsv($file, ['ID', 'Reference No', 'Project', 'Category', 'Amount (ETB)', 'Date', 'Status', 'Logged By', 'Receipt Attached', 'Description']);
 
@@ -312,12 +351,12 @@ class ExpenseController extends Controller
                     fputcsv($file, [
                         $expense->id,
                         $expense->reference_no ?? 'N/A',
-                        $expense->project?->name ?? 'N/A',
+                        $expense->project->name,
                         $expense->category,
                         number_format((float) $expense->amount, 2, '.', ''),
-                        $expense->expense_date?->format('Y-m-d') ?? '',
+                        $expense->expense_date->format('Y-m-d'),
                         strtoupper((string) $expense->status),
-                        $expense->user?->name ?? 'N/A',
+                        $expense->user->name ?? 'N/A',
                         $expense->attachment_path ? 'Yes' : 'No',
                         $expense->description ?? '',
                     ]);

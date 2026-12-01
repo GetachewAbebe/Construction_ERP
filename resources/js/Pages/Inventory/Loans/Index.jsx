@@ -1,17 +1,12 @@
 import { useState } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import CalendarDate from '@/Components/CalendarDate';
 import {
-    Repeat,
     Plus,
     Search,
-    Filter,
     Eye,
     Edit,
-    CheckCircle2,
-    Clock,
-    XCircle,
     Printer,
     FileSpreadsheet,
 } from 'lucide-react';

@@ -4,21 +4,20 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Inventory;
 
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateInventoryItemRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        /** @var \App\Models\User|null $user */
+        /** @var User|null $user */
         $user = $this->user();
 
         // Support both production (with spaces) and local (camelCase) role names
         return $user !== null && $user->hasAnyRole([
             'InventoryManager',
-            'Inventory Manager',
             'Administrator',
-            'Admin',
         ]);
     }
 
@@ -26,7 +25,7 @@ class UpdateInventoryItemRequest extends FormRequest
     {
         if ($this->filled('quantity')) {
             $this->merge([
-                'quantity' => (int) preg_replace('/[^\d\-]/', '', (string) $this->input('quantity')),
+                'quantity' => preg_replace('/[^\d.\-]/', '', (string) $this->input('quantity')),
             ]);
         }
     }
@@ -42,9 +41,11 @@ class UpdateInventoryItemRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:1000'],
             'classification_id' => ['nullable', 'exists:asset_classifications,id'],
             'unit_of_measurement' => ['required', 'string', 'max:255'],
-            'quantity' => ['required', 'integer', 'min:0'],
-            'store_location' => ['required', 'string', 'max:255'],
+            'quantity' => ['required', 'numeric', 'min:0', 'decimal:0,3'],
+            'warehouse_id' => ['required', 'integer', 'exists:warehouses,id'],
             'in_date' => ['required', 'date'],
+            // One-time valuation of stock that was entered before costing existed.
+            'opening_unit_cost' => ['nullable', 'numeric', 'gt:0'],
         ];
     }
 }

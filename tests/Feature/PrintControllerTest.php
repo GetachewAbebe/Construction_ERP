@@ -6,10 +6,16 @@ namespace Tests\Feature;
 
 use App\Models\Employee;
 use App\Models\Expense;
+use App\Models\GoodsReceivingNote;
+use App\Models\GoodsReceivingNoteItem;
 use App\Models\InventoryItem;
 use App\Models\InventoryLoan;
 use App\Models\Project;
+use App\Models\PurchaseOrder;
+use App\Models\PurchaseOrderItem;
 use App\Models\User;
+use App\Models\Vendor;
+use App\Services\QrCodeService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -20,6 +26,7 @@ class PrintControllerTest extends TestCase
     public function test_can_render_printable_expense_payment_voucher(): void
     {
         $user = User::factory()->create();
+        $user->assignRole('Administrator');
         $project = Project::create([
             'name' => 'Kazanchis Headquarters Tower',
             'budget' => 95000000,
@@ -51,6 +58,7 @@ class PrintControllerTest extends TestCase
     public function test_can_render_printable_inventory_loan_gate_pass(): void
     {
         $user = User::factory()->create();
+        $user->assignRole('Administrator');
         $employee = Employee::create([
             'first_name' => 'Abebe',
             'last_name' => 'Bekele',
@@ -97,7 +105,8 @@ class PrintControllerTest extends TestCase
     public function test_can_render_printable_purchase_order_and_qr_verify(): void
     {
         $user = User::factory()->create();
-        $vendor = \App\Models\Vendor::create([
+        $user->assignRole('Administrator');
+        $vendor = Vendor::create([
             'name' => 'National Steel Rolling Mill',
             'code' => 'NSR-001',
             'is_active' => true,
@@ -107,7 +116,7 @@ class PrintControllerTest extends TestCase
             'budget' => 50000000,
         ]);
 
-        $po = \App\Models\PurchaseOrder::create([
+        $po = PurchaseOrder::create([
             'po_no' => 'PO-2026-0001',
             'vendor_id' => $vendor->id,
             'project_id' => $project->id,
@@ -120,7 +129,7 @@ class PrintControllerTest extends TestCase
             'total_amount' => 115000,
         ]);
 
-        \App\Models\PurchaseOrderItem::create([
+        PurchaseOrderItem::create([
             'purchase_order_id' => $po->id,
             'item_name' => 'Reinforcement Steel Bar Ø20mm',
             'unit_of_measurement' => 'tons',
@@ -137,7 +146,7 @@ class PrintControllerTest extends TestCase
             ->assertSee('SCAN TO VERIFY');
 
         // Test public/field QR verification endpoint
-        $verifyResponse = $this->get(route('verify.purchase-order', $po));
+        $verifyResponse = $this->get(QrCodeService::verificationUrl('verify.purchase-order', $po->id));
         $verifyResponse->assertOk()
             ->assertSee('PO-2026-0001')
             ->assertSee('National Steel Rolling Mill');
@@ -146,7 +155,8 @@ class PrintControllerTest extends TestCase
     public function test_can_render_printable_goods_receiving_note_and_qr_verify(): void
     {
         $user = User::factory()->create();
-        $vendor = \App\Models\Vendor::create([
+        $user->assignRole('Administrator');
+        $vendor = Vendor::create([
             'name' => 'Muger Cement Enterprise',
             'code' => 'MUG-001',
             'is_active' => true,
@@ -156,7 +166,7 @@ class PrintControllerTest extends TestCase
             'budget' => 50000000,
         ]);
 
-        $po = \App\Models\PurchaseOrder::create([
+        $po = PurchaseOrder::create([
             'po_no' => 'PO-2026-0002',
             'vendor_id' => $vendor->id,
             'project_id' => $project->id,
@@ -166,7 +176,7 @@ class PrintControllerTest extends TestCase
             'total_amount' => 50000,
         ]);
 
-        $grn = \App\Models\GoodsReceivingNote::create([
+        $grn = GoodsReceivingNote::create([
             'grn_no' => 'GRN-2026-0001',
             'purchase_order_id' => $po->id,
             'project_id' => $project->id,
@@ -177,7 +187,7 @@ class PrintControllerTest extends TestCase
             'status' => 'received',
         ]);
 
-        \App\Models\GoodsReceivingNoteItem::create([
+        GoodsReceivingNoteItem::create([
             'goods_receiving_note_id' => $grn->id,
             'item_name' => 'Ordinary Portland Cement',
             'unit_of_measurement' => 'bags',
@@ -195,9 +205,21 @@ class PrintControllerTest extends TestCase
             ->assertSee('DN-99412');
 
         // Test public QR verification endpoint
-        $verifyResponse = $this->get(route('verify.goods-receiving', $grn));
+        $verifyResponse = $this->get(QrCodeService::verificationUrl('verify.goods-receiving', $grn->id));
         $verifyResponse->assertOk()
             ->assertSee('GRN-2026-0001')
             ->assertSee('Muger Cement Enterprise');
+    }
+
+    public function test_users_without_the_area_role_cannot_print_finance_documents(): void
+    {
+        $owner = User::factory()->create();
+        $project = Project::create(['name' => 'Site', 'budget' => 1]);
+        $expense = Expense::create(['project_id' => $project->id, 'user_id' => $owner->id, 'amount' => 10, 'category' => 'Materials', 'expense_date' => now()->toDateString(), 'status' => 'pending']);
+
+        $storekeeper = User::factory()->create();
+        $storekeeper->assignRole('InventoryManager');
+
+        $this->actingAs($storekeeper)->get(route('prints.expense-voucher', $expense))->assertForbidden();
     }
 }

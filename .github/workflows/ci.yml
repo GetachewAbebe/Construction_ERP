@@ -56,8 +56,14 @@ jobs:
     - name: Install dependencies
       run: composer install --prefer-dist --no-interaction
 
+    - name: Audit PHP dependencies
+      run: composer audit --locked --no-dev
+
     - name: Install NPM dependencies
-      run: npm install
+      run: npm ci
+
+    - name: Lint JavaScript (ESLint)
+      run: npm run lint
 
     - name: Build assets
       run: npm run build
@@ -82,12 +88,10 @@ jobs:
         DB_PASSWORD: password
 
     - name: Linting (Pint)
-      run: ./vendor/bin/pint --test app config database resources routes tests public
+      run: composer lint
 
     - name: Static Analysis (PHPStan)
-      run: ./vendor/bin/phpstan analyse
-
-
+      run: composer analyse
 
     - name: Execute tests (Unit and Feature tests) via PHPUnit
       run: |

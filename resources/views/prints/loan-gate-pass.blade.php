@@ -101,7 +101,7 @@
         $storeLocation = $loan->inventoryItem->store_location ?? 'Central Warehouse';
         $unit = $loan->inventoryItem->unit_of_measurement ?? 'pcs';
         $issueDate = $loan->requested_at ? $loan->requested_at->format('F d, Y') : ($loan->created_at ? $loan->created_at->format('F d, Y') : now()->format('F d, Y'));
-        $dueDate = $loan->due_date ? $loan->due_date->format('F d, Y') : ($loan->expected_return_date ? $loan->expected_return_date->format('F d, Y') : 'Indefinite / Project Duration');
+        $dueDate = $loan->due_date ? $loan->due_date->format('F d, Y') : ($loan->due_date ? $loan->due_date->format('F d, Y') : 'Indefinite / Project Duration');
         $purpose = $loan->remarks ?: ($loan->notes ?: 'Site Construction Operations and Equipment Requisition.');
     @endphp
 

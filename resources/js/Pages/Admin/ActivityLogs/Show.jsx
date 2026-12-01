@@ -1,7 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import CalendarDate from '@/Components/CalendarDate';
-import { ArrowLeft, Clock, User, Shield, Activity, Globe } from 'lucide-react';
+import { ArrowLeft, User, Shield, Activity, Globe } from 'lucide-react';
 
 export default function Show({ log }) {
     return (

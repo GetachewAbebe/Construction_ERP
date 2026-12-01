@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
@@ -25,15 +25,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $task_assigned
  * @property bool $signed
  * @property string|null $remarks
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  * @property-read MusterRoll $musterRoll
  * @property-read CasualLaborer $casualLaborer
  */
 class MusterRollItem extends Model
 {
-    use HasFactory;
-
     protected $fillable = [
         'muster_roll_id',
         'casual_laborer_id',
@@ -64,11 +62,17 @@ class MusterRollItem extends Model
         'signed' => 'boolean',
     ];
 
+    /**
+     * @return BelongsTo<MusterRoll, $this>
+     */
     public function musterRoll(): BelongsTo
     {
         return $this->belongsTo(MusterRoll::class);
     }
 
+    /**
+     * @return BelongsTo<CasualLaborer, $this>
+     */
     public function casualLaborer(): BelongsTo
     {
         return $this->belongsTo(CasualLaborer::class);

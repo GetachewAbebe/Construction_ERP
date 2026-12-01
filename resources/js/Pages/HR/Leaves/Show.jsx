@@ -1,18 +1,18 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { CalendarDays, ArrowLeft, Check, X, User, Clock, FileText } from 'lucide-react';
+import { ArrowLeft, Check, X } from 'lucide-react';
 
 export default function Show({ leave }) {
     const handleApprove = () => {
         if (confirm('Approve this leave request?')) {
-            router.post(`/admin/leave/${leave.id}/approve`);
+            router.post(`/admin/requests/leave/${leave.id}/approve`);
         }
     };
 
     const handleReject = () => {
         const reason = prompt('Please specify the reason for rejecting this leave request:');
-        if (reason !== null) {
-            router.post(`/admin/leave/${leave.id}/reject`, { reason });
+        if (reason?.trim()) {
+            router.post(`/admin/requests/leave/${leave.id}/reject`, { rejection_reason: reason });
         }
     };
 
@@ -37,15 +37,15 @@ export default function Show({ leave }) {
                         </div>
                     </div>
 
-                    {leave.status === 'Pending' && (
+                    {leave.status === 'Pending' && leave.can?.reject && (
                         <div className="flex items-center gap-2">
-                            <button
+                            {leave.can.approve && <button
                                 onClick={handleApprove}
                                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition-colors cursor-pointer"
                             >
                                 <Check className="w-4 h-4" />
                                 <span>Approve</span>
-                            </button>
+                            </button>}
                             <button
                                 onClick={handleReject}
                                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-sm transition-colors cursor-pointer"

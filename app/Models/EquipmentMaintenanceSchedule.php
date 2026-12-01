@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
@@ -14,15 +15,13 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $interval_hours
  * @property int|null $interval_days
  * @property string|null $description
- * @property array|null $checklist_tasks
+ * @property list<string>|null $checklist_tasks
  * @property bool $is_active
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  */
 class EquipmentMaintenanceSchedule extends Model
 {
-    use HasFactory;
-
     protected $fillable = [
         'name',
         'equipment_type',
@@ -40,8 +39,11 @@ class EquipmentMaintenanceSchedule extends Model
         'is_active' => 'boolean',
     ];
 
-    public function scopeActive($query)
+    /**
+     * @param  Builder<self>  $query
+     */
+    public function scopeActive(Builder $query): void
     {
-        return $query->where('is_active', true);
+        $query->where('is_active', true);
     }
 }

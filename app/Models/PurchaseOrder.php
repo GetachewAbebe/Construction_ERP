@@ -4,16 +4,21 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\PurchaseOrderStatus;
+use App\Services\DocumentNumbers;
 use App\Traits\LogsActivity;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property int|null $project_cost_code_id
+ * @property PurchaseOrderStatus $status
+ */
 class PurchaseOrder extends Model
 {
-    use HasFactory, LogsActivity, SoftDeletes;
+    use LogsActivity, SoftDeletes;
 
     protected $fillable = [
         'po_no',
@@ -33,9 +38,12 @@ class PurchaseOrder extends Model
         'notes',
         'approved_by',
         'approved_at',
+        'rejection_reason',
+        'project_cost_code_id',
     ];
 
     protected $casts = [
+        'status' => PurchaseOrderStatus::class,
         'order_date' => 'date',
         'delivery_due_date' => 'date',
         'approved_at' => 'datetime',
@@ -47,52 +55,66 @@ class PurchaseOrder extends Model
 
     public static function generatePoNo(): string
     {
-        $year = date('Y');
-        $prefix = "PO-{$year}-";
-        $last = static::withTrashed()
-            ->where('po_no', 'like', "{$prefix}%")
-            ->orderByDesc('id')
-            ->value('po_no');
-
-        if ($last && preg_match('/PO-\d{4}-(\d+)/', $last, $matches)) {
-            $next = ((int) $matches[1]) + 1;
-        } else {
-            $next = 1;
-        }
-
-        return $prefix . str_pad((string) $next, 4, '0', STR_PAD_LEFT);
+        return DocumentNumbers::next('purchase_orders', 'po_no', 'PO-'.date('Y').'-');
     }
 
+    /** Number shown on the create form; not reserved. */
+    public static function previewPoNo(): string
+    {
+        return DocumentNumbers::peek('purchase_orders', 'po_no', 'PO-'.date('Y').'-');
+    }
+
+    /**
+     * @return BelongsTo<PurchaseRequisition, $this>
+     */
     public function requisition(): BelongsTo
     {
         return $this->belongsTo(PurchaseRequisition::class, 'purchase_requisition_id');
     }
 
+    /**
+     * @return BelongsTo<Project, $this>
+     */
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);
     }
 
+    /**
+     * @return BelongsTo<Vendor, $this>
+     */
     public function vendor(): BelongsTo
     {
         return $this->belongsTo(Vendor::class);
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function approver(): BelongsTo
     {
         return $this->belongsTo(User::class, 'approved_by');
     }
 
+    /**
+     * @return HasMany<PurchaseOrderItem, $this>
+     */
     public function items(): HasMany
     {
         return $this->hasMany(PurchaseOrderItem::class);
     }
 
+    /**
+     * @return HasMany<GoodsReceivingNote, $this>
+     */
     public function goodsReceivingNotes(): HasMany
     {
         return $this->hasMany(GoodsReceivingNote::class);

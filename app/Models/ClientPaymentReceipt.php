@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Services\DocumentNumbers;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ClientPaymentReceipt extends Model
 {
-    use HasFactory;
-
     protected $fillable = [
         'client_payment_certificate_id',
         'receipt_no',
@@ -31,26 +29,20 @@ class ClientPaymentReceipt extends Model
 
     public static function generateReceiptNo(): string
     {
-        $year = date('Y');
-        $prefix = "CRCP-{$year}-";
-        $last = static::where('receipt_no', 'like', "{$prefix}%")
-            ->orderByDesc('id')
-            ->value('receipt_no');
-
-        if ($last && preg_match('/CRCP-\d{4}-(\d+)/', $last, $matches)) {
-            $next = ((int) $matches[1]) + 1;
-        } else {
-            $next = 1;
-        }
-
-        return $prefix . str_pad((string) $next, 4, '0', STR_PAD_LEFT);
+        return DocumentNumbers::next('client_payment_receipts', 'receipt_no', 'CRCP-'.date('Y').'-');
     }
 
+    /**
+     * @return BelongsTo<ClientPaymentCertificate, $this>
+     */
     public function certificate(): BelongsTo
     {
         return $this->belongsTo(ClientPaymentCertificate::class, 'client_payment_certificate_id');
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function receiver(): BelongsTo
     {
         return $this->belongsTo(User::class, 'received_by');

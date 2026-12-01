@@ -1,8 +1,8 @@
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Link, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Briefcase, ArrowLeft, MapPin, Calendar, DollarSign, PlusCircle } from 'lucide-react';
+import { ArrowLeft, MapPin, Calendar, DollarSign, PlusCircle } from 'lucide-react';
 
-export default function Create() {
+export default function Create({ statuses = [] }) {
     const { data, setData, post, processing, errors } = useForm({
         name: '',
         location: '',
@@ -10,7 +10,8 @@ export default function Create() {
         start_date: new Date().toISOString().split('T')[0],
         end_date: '',
         budget: '',
-        status: 'In Progress',
+        contract_value: '',
+        status: 'in_progress',
     });
 
     const handleSubmit = (e) => {
@@ -88,11 +89,7 @@ export default function Create() {
                                     onChange={(e) => setData('status', e.target.value)}
                                     className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-900/20"
                                 >
-                                    <option value="Planned">Planned</option>
-                                    <option value="In Progress">In Progress</option>
-                                    <option value="Completed">Completed</option>
-                                    <option value="On Hold">On Hold</option>
-                                    <option value="Cancelled">Cancelled</option>
+                                    {statuses.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
                                 </select>
                                 {errors.status && (
                                     <p className="mt-1 text-[11px] text-rose-500">{errors.status}</p>
@@ -153,6 +150,25 @@ export default function Create() {
                                 {errors.budget && (
                                     <p className="mt-1 text-[11px] text-rose-500">{errors.budget}</p>
                                 )}
+                            </div>
+
+                            <div className="sm:col-span-2">
+                                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                                    Contract Value with Client (ETB)
+                                </label>
+                                <div className="relative">
+                                    <DollarSign className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                    <input
+                                        type="number"
+                                        step="0.01"
+                                        min="0"
+                                        value={data.contract_value}
+                                        onChange={(e) => setData('contract_value', e.target.value)}
+                                        placeholder="Original contract sum"
+                                        className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-900/20 font-mono"
+                                    />
+                                </div>
+                                {errors.contract_value && <p className="mt-1 text-[11px] text-rose-500">{errors.contract_value}</p>}
                             </div>
 
                             <div className="sm:col-span-2">

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import CalendarDate from '@/Components/CalendarDate';
 import {
@@ -7,14 +7,9 @@ import {
     Plus,
     Search,
     Filter,
-    CheckCircle2,
-    Clock,
     Eye,
     Printer,
-    ShoppingCart,
-    Building2,
     Calendar,
-    Truck,
     PackageCheck,
 } from 'lucide-react';
 

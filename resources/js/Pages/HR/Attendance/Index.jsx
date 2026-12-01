@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Head, Link, router, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import CalendarDate from '@/Components/CalendarDate';
 import AttendanceSubNav from '@/Components/HR/AttendanceSubNav';
@@ -10,17 +10,9 @@ import {
     UserCheck,
     UserX,
     AlertCircle,
-    Calendar,
-    Search,
     LogIn,
     LogOut,
-    FileSpreadsheet,
-    DollarSign,
-    BarChart3,
-    CheckCircle2,
-    Download,
     Users,
-    Sparkles,
     Filter,
 } from 'lucide-react';
 
@@ -32,7 +24,6 @@ export default function Index({
     chartLabels = [],
     onTimeData = [],
     lateData = [],
-    attendanceDailyTotals = [],
     departmentStats = [],
     filters = {},
 }) {
@@ -236,7 +227,6 @@ export default function Index({
                                 labels={chartLabels}
                                 onTimeData={onTimeData}
                                 lateData={lateData}
-                                dailyTotals={attendanceDailyTotals}
                             />
                         </div>
                         <div className="lg:col-span-5 flex flex-col">

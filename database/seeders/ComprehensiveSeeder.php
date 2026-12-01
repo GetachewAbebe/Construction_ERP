@@ -100,9 +100,9 @@ class ComprehensiveSeeder extends Seeder
 
         // 3. Create sample Projects
         $projects = [
-            ['name' => 'Bole Road Rejuvenation', 'description' => 'Upgrading of Bole road intersection.', 'location' => 'Addis Ababa', 'budget' => 50000000.00, 'status' => 'active'],
-            ['name' => 'Derba Site Expansion', 'description' => 'Construction of new storage facilities.', 'location' => 'Derba', 'budget' => 15000000.00, 'status' => 'active'],
-            ['name' => 'Waserbi Warehouse', 'description' => 'Steel structure assembly.', 'location' => 'Waserbi', 'budget' => 25000000.00, 'status' => 'active'],
+            ['name' => 'Bole Road Rejuvenation', 'description' => 'Upgrading of Bole road intersection.', 'location' => 'Addis Ababa', 'budget' => 50000000.00, 'status' => 'in_progress'],
+            ['name' => 'Derba Site Expansion', 'description' => 'Construction of new storage facilities.', 'location' => 'Derba', 'budget' => 15000000.00, 'status' => 'in_progress'],
+            ['name' => 'Waserbi Warehouse', 'description' => 'Steel structure assembly.', 'location' => 'Waserbi', 'budget' => 25000000.00, 'status' => 'in_progress'],
         ];
 
         foreach ($projects as $projData) {

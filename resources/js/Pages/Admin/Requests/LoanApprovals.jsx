@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Head, router } from '@inertiajs/react';
+import { router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import CalendarDate from '@/Components/CalendarDate';
 import {
@@ -7,11 +7,7 @@ import {
     Clock,
     CheckCircle2,
     XCircle,
-    Building2,
     Shield,
-    Users,
-    HardHat,
-    Calendar,
     RotateCcw,
 } from 'lucide-react';
 

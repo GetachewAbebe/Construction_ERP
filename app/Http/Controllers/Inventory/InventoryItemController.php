@@ -9,11 +9,15 @@ use App\Http\Requests\Inventory\StoreInventoryItemRequest;
 use App\Http\Requests\Inventory\UpdateInventoryItemRequest;
 use App\Models\AssetClassification;
 use App\Models\InventoryItem;
+use App\Models\Vendor;
+use App\Models\Warehouse;
 use App\Services\InventoryService;
+use App\Services\Ledger\Postings\StockPostings;
+use App\Services\StockException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -21,7 +25,7 @@ class InventoryItemController extends Controller
 {
     protected InventoryService $inventoryService;
 
-    public function __construct(InventoryService $inventoryService)
+    public function __construct(InventoryService $inventoryService, private readonly StockPostings $stockPostings)
     {
         $this->inventoryService = $inventoryService;
     }
@@ -87,111 +91,97 @@ class InventoryItemController extends Controller
     public function create(): Response
     {
         $classifications = AssetClassification::orderBy('name')->get();
-        try {
-            $vendors = \App\Models\Vendor::active()->orderBy('name')->get();
-        } catch (\Throwable $e) {
-            $vendors = \App\Models\Vendor::orderBy('name')->get();
-        }
+        $vendors = Vendor::active()->orderBy('name')->get();
 
-        return Inertia::render('Inventory/Items/Create', compact('classifications', 'vendors'));
+        $warehouses = Warehouse::where('is_active', true)->orderBy('name')->get(['id', 'code', 'name']);
+
+        return Inertia::render('Inventory/Items/Create', compact('classifications', 'vendors', 'warehouses'));
     }
 
     public function store(StoreInventoryItemRequest $request): RedirectResponse
     {
         $data = $request->validated();
 
-        if (isset($data['vendor_id']) && ! \Illuminate\Support\Facades\Schema::hasColumn('inventory_items', 'vendor_id')) {
+        if (isset($data['vendor_id']) && ! Schema::hasColumn('inventory_items', 'vendor_id')) {
             unset($data['vendor_id']);
         }
 
-        try {
-            // Check for existing item with same item_no and store_location
-            $exists = InventoryItem::where('item_no', $data['item_no'])
-                ->where('store_location', $data['store_location'])
-                ->exists();
+        $warehouse = Warehouse::findOrFail((int) $data['warehouse_id']);
+        $quantity = (float) $data['quantity'];
+        $unitCost = (float) ($data['unit_cost'] ?? 0);
+        unset($data['quantity'], $data['unit_cost']);
 
-            if ($exists) {
-                return back()->withInput()->with('error', 'An item with this ID already exists in this location.');
-            }
-
-            DB::transaction(function () use ($data) {
-                $item = InventoryItem::create($data);
-
-                // Log initial stock via Service if needed or manual
-                \App\Models\InventoryLog::create([
-                    'inventory_item_id' => $item->id,
-                    'user_id' => auth()->id(),
-                    'change_amount' => $item->quantity,
-                    'previous_quantity' => 0,
-                    'new_quantity' => $item->quantity,
-                    'reason' => 'Initial Entry',
-                    'remarks' => 'New inventory item created',
-                ]);
-            });
-
-            return redirect()->route('inventory.items.index')
-                ->with('success', 'Inventory item added successfully.');
-
-        } catch (\Exception $e) {
-            Log::error('Inventory creation failed: '.$e->getMessage());
-
-            return back()->withInput()->with('error', 'Failed to save inventory item.');
+        if (InventoryItem::where('item_no', $data['item_no'])->where('warehouse_id', $warehouse->id)->exists()) {
+            return back()->withInput()->with('error', "Item {$data['item_no']} already exists in {$warehouse->name}. Receive or transfer stock into it instead.");
         }
+
+        DB::transaction(function () use ($data, $warehouse, $quantity, $unitCost) {
+            $item = InventoryItem::create($data + [
+                'store_location' => $warehouse->name,
+                'quantity' => 0,
+                'unit_cost' => 0,
+            ]);
+
+            if ($quantity > 0) {
+                // Opening stock: valued at the given cost and posted against opening balance equity.
+                $log = $this->inventoryService->receive($item, $quantity, $unitCost, 'Initial Entry', 'New inventory item created');
+                $this->stockPostings->inventoryRevalued($log, 'opening_balance_equity', "Opening stock: {$item->name} ({$warehouse->name})");
+            }
+        });
+
+        return redirect()->route('inventory.items.index')
+            ->with('success', 'Inventory item added successfully.');
     }
 
     public function edit(InventoryItem $item): Response
     {
         $classifications = AssetClassification::orderBy('name')->get();
-        try {
-            $vendors = \App\Models\Vendor::active()->orderBy('name')->get();
-        } catch (\Throwable $e) {
-            $vendors = \App\Models\Vendor::orderBy('name')->get();
-        }
+        $vendors = Vendor::active()->orderBy('name')->get();
 
-        return Inertia::render('Inventory/Items/Edit', compact('item', 'classifications', 'vendors'));
+        $warehouses = Warehouse::orderBy('name')->get(['id', 'code', 'name']);
+
+        return Inertia::render('Inventory/Items/Edit', compact('item', 'classifications', 'vendors', 'warehouses'));
     }
 
     public function update(UpdateInventoryItemRequest $request, InventoryItem $item): RedirectResponse
     {
         $data = $request->validated();
+        $newQuantity = (float) $data['quantity'];
+        $openingCost = isset($data['opening_unit_cost']) ? (float) $data['opening_unit_cost'] : null;
+        unset($data['quantity'], $data['opening_unit_cost']);
 
-        try {
-            $newQuantity = $data['quantity'];
-            unset($data['quantity']); // Quantity usually handled via adjustments Service
-
-            DB::transaction(function () use ($item, $data, $newQuantity) {
-                $item->update($data);
-
-                // If quantity changed, log it via Service
-                if ($item->quantity != $newQuantity) {
-                    $this->inventoryService->adjustQuantity($item, $newQuantity, 'Manual Adjustment', 'Updated via item edit form');
-                }
-            });
-
-            return redirect()->route('inventory.items.index')
-                ->with('success', 'Inventory record updated.');
-
-        } catch (\Exception $e) {
-            Log::error('Inventory update failed: '.$e->getMessage());
-
-            return back()->withInput()->with('error', 'Failed to update record.');
+        if ((int) $data['warehouse_id'] !== (int) $item->warehouse_id && $item->ownedQuantity() > 0) {
+            return back()->withInput()->with('error', 'This item holds stock. Use a stock transfer to move it to another warehouse.');
         }
+
+        DB::transaction(function () use ($item, $data, $newQuantity, $openingCost) {
+            $warehouse = Warehouse::findOrFail((int) $data['warehouse_id']);
+            $item->update($data + ['store_location' => $warehouse->name]);
+
+            if ($openingCost !== null) {
+                $this->inventoryService->setOpeningCost($item, $openingCost);
+            }
+
+            // Count corrections are valued and posted to inventory adjustments.
+            if (abs((float) $item->fresh()?->quantity - $newQuantity) > 0.0005) {
+                $this->inventoryService->adjustQuantity($item, $newQuantity, 'Manual Adjustment', 'Updated via item edit form');
+            }
+        });
+
+        return redirect()->route('inventory.items.index')
+            ->with('success', 'Inventory record updated.');
     }
 
     public function destroy(InventoryItem $item): RedirectResponse
     {
-        try {
-            DB::transaction(function () use ($item) {
-                $item->delete();
-            });
-
-            return redirect()
-                ->route('inventory.items.index')
-                ->with('success', 'Item deleted.');
-        } catch (\Throwable $e) {
-            Log::error('InventoryItem delete failed', ['message' => $e->getMessage(), 'id' => $item->id]);
-
-            return back()->with('error', 'Could not delete the item.');
+        if ($item->ownedQuantity() > 0) {
+            throw new StockException("{$item->name} still holds stock. Issue, transfer or adjust it to zero before deleting it.");
         }
+
+        $item->delete();
+
+        return redirect()
+            ->route('inventory.items.index')
+            ->with('success', 'Item deleted.');
     }
 }

@@ -66,11 +66,11 @@
             </div>
             <div class="info-row">
                 <span class="info-label">Date Issued</span>
-                <span class="info-val">{{ $loan->loan_date ? \Carbon\Carbon::parse($loan->loan_date)->format('M d, Y') : '—' }}</span>
+                <span class="info-val">{{ $loan->requested_at ? \Carbon\Carbon::parse($loan->requested_at)->format('M d, Y') : '—' }}</span>
             </div>
             <div class="info-row">
                 <span class="info-label">Expected Return</span>
-                <span class="info-val">{{ $loan->return_date ? \Carbon\Carbon::parse($loan->return_date)->format('M d, Y') : 'Consumable / Not specified' }}</span>
+                <span class="info-val">{{ $loan->due_date ? \Carbon\Carbon::parse($loan->due_date)->format('M d, Y') : 'Consumable / Not specified' }}</span>
             </div>
             <div class="info-row">
                 <span class="info-label">Authorized By</span>
@@ -79,7 +79,7 @@
         </div>
 
         @if($loan->status === 'approved')
-            <form action="{{ route('verify.gate-pass.confirm', $loan->id) }}" method="POST">
+            <form action="{{ \App\Services\QrCodeService::verificationUrl('verify.gate-pass.confirm', $loan->id) }}" method="POST">
                 @csrf
                 <button type="submit" class="action-btn">
                     📦 Confirm Delivery Received on Site

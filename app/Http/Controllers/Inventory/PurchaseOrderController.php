@@ -4,22 +4,33 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Inventory;
 
+use App\Enums\PurchaseOrderStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Inventory\StorePurchaseOrderRequest;
+use App\Http\Requests\RejectRequest;
 use App\Models\InventoryItem;
 use App\Models\Project;
+use App\Models\ProjectCostCode;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
 use App\Models\PurchaseRequisition;
 use App\Models\Vendor;
+use App\Services\Approvals\ApprovalException;
+use App\Services\Approvals\ApprovalRules;
 use App\Services\QrCodeService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class PurchaseOrderController extends Controller
 {
+    public function __construct(private readonly ApprovalRules $approvalRules) {}
+
     /**
      * Display a listing of purchase orders.
      */
@@ -49,9 +60,10 @@ class PurchaseOrderController extends Controller
         $stats = [
             'total' => PurchaseOrder::count(),
             'issued' => PurchaseOrder::where('status', 'issued')->count(),
+            'pending_approval' => PurchaseOrder::where('status', PurchaseOrderStatus::PendingApproval)->count(),
             'partially_received' => PurchaseOrder::where('status', 'partially_received')->count(),
             'received' => PurchaseOrder::where('status', 'received')->count(),
-            'total_value' => (float) PurchaseOrder::whereNotIn('status', ['cancelled'])->sum('total_amount'),
+            'total_value' => (float) PurchaseOrder::whereNotIn('status', ['cancelled', PurchaseOrderStatus::Rejected])->sum('total_amount'),
         ];
 
         $vendors = Vendor::select('id', 'name', 'code')->orderBy('name')->get();
@@ -74,7 +86,7 @@ class PurchaseOrderController extends Controller
     /**
      * Show the form for creating a new purchase order.
      */
-    public function create(Request $request)
+    public function create(Request $request): Response
     {
         $prId = $request->input('pr_id');
         $sourceRequisition = null;
@@ -102,32 +114,17 @@ class PurchaseOrderController extends Controller
             'inventoryItems' => $inventoryItems,
             'approvedRequisitions' => $approvedRequisitions,
             'sourceRequisition' => $sourceRequisition,
-            'suggestedPoNo' => PurchaseOrder::generatePoNo(),
+            'suggestedPoNo' => PurchaseOrder::previewPoNo(),
+            'costCodes' => ProjectCostCode::options(),
         ]);
     }
 
     /**
      * Store a newly created purchase order.
      */
-    public function store(Request $request)
+    public function store(StorePurchaseOrderRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'purchase_requisition_id' => 'nullable|exists:purchase_requisitions,id',
-            'project_id' => 'nullable|exists:projects,id',
-            'vendor_id' => 'required|exists:vendors,id',
-            'order_date' => 'required|date',
-            'delivery_due_date' => 'nullable|date|after_or_equal:order_date',
-            'delivery_site' => 'nullable|string|max:255',
-            'payment_terms' => 'nullable|string|max:255',
-            'tax_rate' => 'nullable|numeric|min:0|max:100',
-            'notes' => 'nullable|string',
-            'items' => 'required|array|min:1',
-            'items.*.inventory_item_id' => 'nullable|exists:inventory_items,id',
-            'items.*.item_name' => 'required|string|max:255',
-            'items.*.unit_of_measurement' => 'required|string|max:50',
-            'items.*.quantity' => 'required|numeric|min:0.01',
-            'items.*.unit_price' => 'required|numeric|min:0',
-        ]);
+        $validated = $request->validated();
 
         $po = DB::transaction(function () use ($validated) {
             $taxRate = isset($validated['tax_rate']) ? (float) $validated['tax_rate'] : 15.00;
@@ -158,13 +155,16 @@ class PurchaseOrderController extends Controller
                 'po_no' => PurchaseOrder::generatePoNo(),
                 'purchase_requisition_id' => $validated['purchase_requisition_id'] ?? null,
                 'project_id' => $validated['project_id'] ?? null,
+                'project_cost_code_id' => $validated['project_cost_code_id'] ?? null,
                 'vendor_id' => $validated['vendor_id'],
                 'created_by' => Auth::id(),
                 'order_date' => $validated['order_date'],
                 'delivery_due_date' => $validated['delivery_due_date'] ?? null,
                 'delivery_site' => $validated['delivery_site'] ?? null,
                 'payment_terms' => $validated['payment_terms'] ?? null,
-                'status' => 'issued',
+                'status' => $this->approvalRules->purchaseOrderNeedsApproval($totalAmount)
+                    ? PurchaseOrderStatus::PendingApproval
+                    : PurchaseOrderStatus::Issued,
                 'subtotal' => $subtotal,
                 'tax_rate' => $taxRate,
                 'tax_amount' => $taxAmount,
@@ -178,7 +178,7 @@ class PurchaseOrderController extends Controller
             }
 
             // If created from a requisition, update requisition status to ordered
-            if (!empty($validated['purchase_requisition_id'])) {
+            if (! empty($validated['purchase_requisition_id'])) {
                 PurchaseRequisition::where('id', $validated['purchase_requisition_id'])
                     ->update(['status' => 'ordered']);
             }
@@ -186,8 +186,11 @@ class PurchaseOrderController extends Controller
             return $purchaseOrder;
         });
 
-        return redirect()->route('inventory.purchase-orders.show', $po->id)
-            ->with('success', "Purchase order {$po->po_no} issued successfully.");
+        $message = $po->status === PurchaseOrderStatus::PendingApproval
+            ? "Purchase order {$po->po_no} created and sent for approval (total ".number_format((float) $po->total_amount, 2).' ETB is above the approval threshold).'
+            : "Purchase order {$po->po_no} issued successfully.";
+
+        return redirect()->route('inventory.purchase-orders.show', $po->id)->with('success', $message);
     }
 
     /**
@@ -206,17 +209,19 @@ class PurchaseOrderController extends Controller
 
         return Inertia::render('Inventory/PurchaseOrders/Show', [
             'order' => $purchaseOrder,
+            'canApprove' => $purchaseOrder->status === PurchaseOrderStatus::PendingApproval
+                && Gate::allows('approve', $purchaseOrder),
         ]);
     }
 
     /**
      * Render printable corporate purchase order document with QR code.
      */
-    public function print(PurchaseOrder $purchaseOrder, QrCodeService $qr)
+    public function print(PurchaseOrder $purchaseOrder, QrCodeService $qr): View
     {
         $purchaseOrder->load(['vendor', 'project', 'creator', 'items', 'requisition']);
-        $verificationUrl = route('verify.purchase-order', $purchaseOrder->id);
-        $qrCodeSvg = $qr->svg($verificationUrl, 100, '#0f172a');
+        $verificationUrl = QrCodeService::verificationUrl('verify.purchase-order', $purchaseOrder->id);
+        $qrCodeSvg = $qr->svg($verificationUrl, 120, '#0f172a');
 
         return view('prints.purchase-order', [
             'order' => $purchaseOrder,
@@ -228,14 +233,69 @@ class PurchaseOrderController extends Controller
     /**
      * Cancel the purchase order.
      */
-    public function cancel(PurchaseOrder $purchaseOrder)
+    public function cancel(PurchaseOrder $purchaseOrder): RedirectResponse
     {
-        if ($purchaseOrder->status === 'received') {
-            return back()->with('error', 'Cannot cancel a purchase order that has already been fully received.');
+        if (in_array($purchaseOrder->status, [PurchaseOrderStatus::Received, PurchaseOrderStatus::Cancelled, PurchaseOrderStatus::Rejected], true)) {
+            return back()->with('error', "Purchase order {$purchaseOrder->po_no} is {$purchaseOrder->status->label()} and cannot be cancelled.");
         }
 
         $purchaseOrder->update(['status' => 'cancelled']);
 
         return back()->with('success', "Purchase order {$purchaseOrder->po_no} has been cancelled.");
+    }
+
+    /**
+     * Approve a purchase order that was held for approval; it becomes issued and can receive goods.
+     */
+    public function approve(PurchaseOrder $purchaseOrder): RedirectResponse
+    {
+        DB::transaction(function () use ($purchaseOrder) {
+            /** @var PurchaseOrder $locked */
+            $locked = PurchaseOrder::whereKey($purchaseOrder->id)->lockForUpdate()->firstOrFail();
+            if ($locked->status !== PurchaseOrderStatus::PendingApproval) {
+                throw new ApprovalException("Purchase order {$locked->po_no} is {$locked->status->label()} and is not awaiting approval.");
+            }
+
+            Gate::authorize('approve', $locked);
+
+            $locked->update([
+                'status' => PurchaseOrderStatus::Issued,
+                'approved_by' => Auth::id(),
+                'approved_at' => now(),
+            ]);
+        });
+
+        return back()->with('success', "Purchase order {$purchaseOrder->po_no} approved and issued to the supplier.");
+    }
+
+    /**
+     * Reject a purchase order held for approval. Its requisition is released so a new PO can be raised.
+     */
+    public function reject(RejectRequest $request, PurchaseOrder $purchaseOrder): RedirectResponse
+    {
+        $validated = $request->validated();
+
+        DB::transaction(function () use ($purchaseOrder, $validated) {
+            /** @var PurchaseOrder $locked */
+            $locked = PurchaseOrder::whereKey($purchaseOrder->id)->lockForUpdate()->firstOrFail();
+            if ($locked->status !== PurchaseOrderStatus::PendingApproval) {
+                throw new ApprovalException("Purchase order {$locked->po_no} is {$locked->status->label()} and is not awaiting approval.");
+            }
+
+            Gate::authorize('reject', $locked);
+
+            $locked->update([
+                'status' => PurchaseOrderStatus::Rejected,
+                'rejection_reason' => $validated['rejection_reason'],
+            ]);
+
+            if ($locked->purchase_requisition_id) {
+                PurchaseRequisition::whereKey($locked->purchase_requisition_id)
+                    ->where('status', 'ordered')
+                    ->update(['status' => 'approved']);
+            }
+        });
+
+        return back()->with('success', "Purchase order {$purchaseOrder->po_no} rejected.");
     }
 }

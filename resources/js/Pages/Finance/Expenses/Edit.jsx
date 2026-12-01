@@ -1,10 +1,12 @@
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Link, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Receipt, ArrowLeft, Building2, Calendar, DollarSign, Save } from 'lucide-react';
+import { ArrowLeft, Calendar, DollarSign, Save } from 'lucide-react';
+import CostCodeSelect from '@/Components/Projects/CostCodeSelect';
 
-export default function Edit({ expense, projects = [] }) {
+export default function Edit({ costCodes = [], expense, projects = [] }) {
     const { data, setData, put, processing, errors } = useForm({
         project_id: expense.project_id || '',
+        project_cost_code_id: expense.project_cost_code_id || '',
         category: expense.category || 'Materials',
         amount: expense.amount || '',
         description: expense.description || '',
@@ -61,6 +63,10 @@ export default function Edit({ expense, projects = [] }) {
                                 {errors.project_id && (
                                     <p className="mt-1 text-[11px] text-rose-500">{errors.project_id}</p>
                                 )}
+                            </div>
+
+                            <div className="sm:col-span-2">
+                                <CostCodeSelect costCodes={costCodes} projectId={data.project_id} value={data.project_cost_code_id} onChange={(v) => setData('project_cost_code_id', v)} error={errors.project_cost_code_id} />
                             </div>
 
                             <div>

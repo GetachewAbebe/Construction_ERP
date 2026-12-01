@@ -4,13 +4,9 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import AttendanceSubNav from '@/Components/HR/AttendanceSubNav';
 import CalendarDate from '@/Components/CalendarDate';
 import {
-    Calendar,
     Clock,
     UserCheck,
     Search,
-    FileSpreadsheet,
-    DollarSign,
-    BarChart3,
     ArrowLeft,
     CheckCircle2,
     AlertCircle,
@@ -93,7 +89,7 @@ export default function DailySheet({
                         [employeeId]: updated,
                     };
                 });
-                showToast(`Session updated: ${session} marked as ${data.status.toUpperCase()}`);
+                showToast(data.note || `Session updated: ${session} marked as ${data.status.toUpperCase()}`);
             } else {
                 showToast(data.message || 'Action rejected by server', 'error');
             }

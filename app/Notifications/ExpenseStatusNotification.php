@@ -35,7 +35,7 @@ class ExpenseStatusNotification extends Notification
      */
     public function toArray(object $notifiable): array
     {
-        $projectName = $this->expense->project?->name ?? 'General Project';
+        $projectName = $this->expense->project->name;
 
         if ($this->type === 'request') {
             return [
@@ -51,7 +51,7 @@ class ExpenseStatusNotification extends Notification
         }
 
         if ($this->type === 'status_update') {
-            $name = $this->expense->user?->name ?? 'A user';
+            $name = $this->expense->user->name ?? 'A user';
             $statusText = strtoupper((string) $this->expense->status);
 
             return [

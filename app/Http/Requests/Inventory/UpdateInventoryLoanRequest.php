@@ -4,21 +4,20 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Inventory;
 
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateInventoryLoanRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        /** @var \App\Models\User|null $user */
+        /** @var User|null $user */
         $user = $this->user();
 
         // Support both production (with spaces) and local (camelCase) role names
         return $user !== null && $user->hasAnyRole([
             'InventoryManager',
-            'Inventory Manager',
             'Administrator',
-            'Admin',
         ]);
     }
 

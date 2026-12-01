@@ -4,16 +4,20 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\PurchaseRequisitionStatus;
+use App\Services\DocumentNumbers;
 use App\Traits\LogsActivity;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property PurchaseRequisitionStatus $status
+ */
 class PurchaseRequisition extends Model
 {
-    use HasFactory, LogsActivity, SoftDeletes;
+    use LogsActivity, SoftDeletes;
 
     protected $fillable = [
         'requisition_no',
@@ -30,48 +34,57 @@ class PurchaseRequisition extends Model
     ];
 
     protected $casts = [
+        'status' => PurchaseRequisitionStatus::class,
         'required_date' => 'date',
         'approved_at' => 'datetime',
     ];
 
     public static function generateRequisitionNo(): string
     {
-        $year = date('Y');
-        $prefix = "PR-{$year}-";
-        $last = static::withTrashed()
-            ->where('requisition_no', 'like', "{$prefix}%")
-            ->orderByDesc('id')
-            ->value('requisition_no');
-
-        if ($last && preg_match('/PR-\d{4}-(\d+)/', $last, $matches)) {
-            $next = ((int) $matches[1]) + 1;
-        } else {
-            $next = 1;
-        }
-
-        return $prefix . str_pad((string) $next, 4, '0', STR_PAD_LEFT);
+        return DocumentNumbers::next('purchase_requisitions', 'requisition_no', 'PR-'.date('Y').'-');
     }
 
+    /** Number shown on the create form; not reserved. */
+    public static function previewRequisitionNo(): string
+    {
+        return DocumentNumbers::peek('purchase_requisitions', 'requisition_no', 'PR-'.date('Y').'-');
+    }
+
+    /**
+     * @return BelongsTo<Project, $this>
+     */
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function requester(): BelongsTo
     {
         return $this->belongsTo(User::class, 'requested_by');
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function approver(): BelongsTo
     {
         return $this->belongsTo(User::class, 'approved_by');
     }
 
+    /**
+     * @return HasMany<PurchaseRequisitionItem, $this>
+     */
     public function items(): HasMany
     {
         return $this->hasMany(PurchaseRequisitionItem::class);
     }
 
+    /**
+     * @return HasMany<PurchaseOrder, $this>
+     */
     public function purchaseOrders(): HasMany
     {
         return $this->hasMany(PurchaseOrder::class);

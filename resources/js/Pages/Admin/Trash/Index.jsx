@@ -7,11 +7,7 @@ import {
     RotateCcw,
     Search,
     Filter,
-    Clock,
-    AlertCircle,
-    CheckCircle2,
     ArrowLeft,
-    ShieldAlert,
 } from 'lucide-react';
 
 const TYPE_COLORS = {
@@ -48,22 +44,6 @@ export default function Index({ trashedItems = [] }) {
     });
 
     const uniqueTypes = Array.from(new Set(trashedItems.map(i => i.type)));
-
-    const formatDate = (dateStr) => {
-        if (!dateStr) return '—';
-        try {
-            const d = new Date(dateStr);
-            return d.toLocaleDateString('en-US', {
-                month: 'short',
-                day: 'numeric',
-                year: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit',
-            });
-        } catch (e) {
-            return String(dateStr);
-        }
-    };
 
     return (
         <AuthenticatedLayout title="Recycle Bin" header="System Administration">

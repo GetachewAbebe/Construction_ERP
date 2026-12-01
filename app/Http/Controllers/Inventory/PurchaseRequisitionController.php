@@ -4,14 +4,20 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Inventory;
 
+use App\Enums\PurchaseRequisitionStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Inventory\ApprovePurchaseRequisitionRequest;
+use App\Http\Requests\Inventory\StorePurchaseRequisitionRequest;
+use App\Http\Requests\RejectRequest;
 use App\Models\InventoryItem;
 use App\Models\Project;
 use App\Models\PurchaseRequisition;
 use App\Models\PurchaseRequisitionItem;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -68,7 +74,7 @@ class PurchaseRequisitionController extends Controller
     /**
      * Show form for creating a new purchase requisition.
      */
-    public function create()
+    public function create(): Response
     {
         $projects = Project::select('id', 'name', 'location')->orderBy('name')->get();
         $inventoryItems = InventoryItem::select('id', 'name', 'item_no', 'unit_of_measurement', 'quantity')
@@ -78,29 +84,16 @@ class PurchaseRequisitionController extends Controller
         return Inertia::render('Inventory/Requisitions/Create', [
             'projects' => $projects,
             'inventoryItems' => $inventoryItems,
-            'suggestedRequisitionNo' => PurchaseRequisition::generateRequisitionNo(),
+            'suggestedRequisitionNo' => PurchaseRequisition::previewRequisitionNo(),
         ]);
     }
 
     /**
      * Store a newly created purchase requisition.
      */
-    public function store(Request $request)
+    public function store(StorePurchaseRequisitionRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'project_id' => 'nullable|exists:projects,id',
-            'required_date' => 'required|date',
-            'priority' => 'required|in:low,medium,high,urgent',
-            'purpose' => 'nullable|string|max:255',
-            'remarks' => 'nullable|string',
-            'items' => 'required|array|min:1',
-            'items.*.inventory_item_id' => 'nullable|exists:inventory_items,id',
-            'items.*.item_name' => 'required|string|max:255',
-            'items.*.unit_of_measurement' => 'required|string|max:50',
-            'items.*.quantity_requested' => 'required|numeric|min:0.01',
-            'items.*.estimated_unit_price' => 'nullable|numeric|min:0',
-            'items.*.specifications' => 'nullable|string|max:500',
-        ]);
+        $validated = $request->validated();
 
         DB::transaction(function () use ($validated) {
             $requisition = PurchaseRequisition::create([
@@ -140,26 +133,26 @@ class PurchaseRequisitionController extends Controller
 
         return Inertia::render('Inventory/Requisitions/Show', [
             'requisition' => $requisition,
+            'canApprove' => $requisition->status === PurchaseRequisitionStatus::Pending && Gate::allows('approve', $requisition),
+            'canReject' => $requisition->status === PurchaseRequisitionStatus::Pending && Gate::allows('reject', $requisition),
         ]);
     }
 
     /**
      * Approve the requisition.
      */
-    public function approve(Request $request, PurchaseRequisition $requisition)
+    public function approve(ApprovePurchaseRequisitionRequest $request, PurchaseRequisition $requisition): RedirectResponse
     {
-        if ($requisition->status !== 'pending') {
+        if ($requisition->status !== PurchaseRequisitionStatus::Pending) {
             return back()->with('error', 'Only pending requisitions can be approved.');
         }
 
-        $validated = $request->validate([
-            'items' => 'nullable|array',
-            'items.*.id' => 'required|exists:purchase_requisition_items,id',
-            'items.*.quantity_approved' => 'required|numeric|min:0',
-        ]);
+        $validated = $request->validated();
+
+        Gate::authorize('approve', $requisition);
 
         DB::transaction(function () use ($requisition, $validated) {
-            if (!empty($validated['items'])) {
+            if (! empty($validated['items'])) {
                 foreach ($validated['items'] as $itemData) {
                     PurchaseRequisitionItem::where('id', $itemData['id'])
                         ->where('purchase_requisition_id', $requisition->id)
@@ -180,15 +173,15 @@ class PurchaseRequisitionController extends Controller
     /**
      * Reject the requisition.
      */
-    public function reject(Request $request, PurchaseRequisition $requisition)
+    public function reject(RejectRequest $request, PurchaseRequisition $requisition): RedirectResponse
     {
-        if ($requisition->status !== 'pending') {
+        if ($requisition->status !== PurchaseRequisitionStatus::Pending) {
             return back()->with('error', 'Only pending requisitions can be rejected.');
         }
 
-        $validated = $request->validate([
-            'rejection_reason' => 'required|string|max:1000',
-        ]);
+        Gate::authorize('reject', $requisition);
+
+        $validated = $request->validated();
 
         $requisition->update([
             'status' => 'rejected',
@@ -203,9 +196,9 @@ class PurchaseRequisitionController extends Controller
     /**
      * Remove the specified requisition.
      */
-    public function destroy(PurchaseRequisition $requisition)
+    public function destroy(PurchaseRequisition $requisition): RedirectResponse
     {
-        if (in_array($requisition->status, ['ordered', 'completed'])) {
+        if (in_array($requisition->status, [PurchaseRequisitionStatus::Ordered, PurchaseRequisitionStatus::Completed], true)) {
             return back()->with('error', 'Cannot delete requisitions that have already been ordered.');
         }
 

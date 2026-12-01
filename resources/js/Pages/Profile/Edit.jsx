@@ -1,23 +1,17 @@
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Link, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import {
-    User,
-    Mail,
-    Phone,
     Lock,
     ArrowLeft,
     Save,
-    Camera,
     AlertCircle,
     CheckCircle2
 } from 'lucide-react';
+import useRole from '@/hooks/useRole';
 
 export default function Edit({ user = {}, status }) {
-    const roleString = (user?.role || (Array.isArray(user?.roles) ? user.roles[0] : '') || '').toLowerCase();
-    const isAdmin = roleString.includes('admin');
-    const isHr = !isAdmin && (roleString.includes('hr') || roleString.includes('human'));
-    const isInventory = !isAdmin && roleString.includes('inventory');
-    const isFinance = !isAdmin && roleString.includes('financ');
+    // Profile pages show the signed-in user's own profile.
+    const { isHr, isInventory, isFinance } = useRole();
 
     const profileUrl = (() => {
         if (isHr) return '/hr/profile';

@@ -1,21 +1,13 @@
 import { useState } from 'react';
-import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Link, router, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import CalendarDate from '@/Components/CalendarDate';
 import {
-    FileSpreadsheet,
     PlusCircle,
     Search,
-    Calendar,
-    Users,
-    CloudSun,
-    MapPin,
     Eye,
     X,
-    ShieldAlert,
-    CheckCircle2,
     Printer,
-    Camera,
 } from 'lucide-react';
 
 export default function Index({ reports, projects = [], filters = {} }) {
@@ -26,7 +18,7 @@ export default function Index({ reports, projects = [], filters = {} }) {
     const [showCreateModal, setShowCreateModal] = useState(false);
     const [selectedReport, setSelectedReport] = useState(null);
 
-    const { data, setData, post, reset, processing, errors } = useForm({
+    const { data, setData, post, reset, processing } = useForm({
         project_id: projects.length > 0 ? projects[0].id : '',
         report_date: new Date().toISOString().split('T')[0],
         weather: 'Clear / Sunny',

@@ -4,14 +4,11 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PurchaseRequisitionItem extends Model
 {
-    use HasFactory;
-
     protected $fillable = [
         'purchase_requisition_id',
         'inventory_item_id',
@@ -29,11 +26,17 @@ class PurchaseRequisitionItem extends Model
         'estimated_unit_price' => 'decimal:2',
     ];
 
+    /**
+     * @return BelongsTo<PurchaseRequisition, $this>
+     */
     public function requisition(): BelongsTo
     {
         return $this->belongsTo(PurchaseRequisition::class, 'purchase_requisition_id');
     }
 
+    /**
+     * @return BelongsTo<InventoryItem, $this>
+     */
     public function inventoryItem(): BelongsTo
     {
         return $this->belongsTo(InventoryItem::class, 'inventory_item_id');

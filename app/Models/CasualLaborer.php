@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Services\DocumentNumbers;
 use App\Traits\LogsActivity;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
@@ -30,16 +32,16 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $notes
  * @property int|null $created_by
  * @property int|null $updated_by
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property Carbon|null $deleted_at
  * @property-read string $full_name
  * @property-read Project|null $project
  * @property-read User|null $creator
  */
 class CasualLaborer extends Model
 {
-    use HasFactory, LogsActivity, SoftDeletes;
+    use LogsActivity, SoftDeletes;
 
     public const TRADES = [
         'Daily Laborer (Unskilled)',
@@ -107,37 +109,38 @@ class CasualLaborer extends Model
      */
     public static function generateWorkerCode(): string
     {
-        $lastWorker = self::withTrashed()->orderByDesc('id')->first();
-        $nextId = $lastWorker ? ($lastWorker->id + 1) : 1;
-
-        return 'LAB-'.str_pad((string) $nextId, 4, '0', STR_PAD_LEFT);
+        return DocumentNumbers::next('casual_laborers', 'worker_code', 'LAB-');
     }
 
+    /**
+     * @return BelongsTo<Project, $this>
+     */
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    /**
+     * @return HasMany<MusterRollItem, $this>
+     */
     public function musterRollItems(): HasMany
     {
         return $this->hasMany(MusterRollItem::class);
     }
 
-    public function scopeActive($query)
+    /**
+     * @param  Builder<self>  $query
+     */
+    public function scopeActive(Builder $query): void
     {
-        return $query->where('is_active', true);
-    }
-
-    public function scopeForProject($query, int $projectId)
-    {
-        return $query->where(function ($q) use ($projectId) {
-            $q->where('project_id', $projectId)
-              ->orWhereNull('project_id');
-        });
+        $query->where('is_active', true);
     }
 }

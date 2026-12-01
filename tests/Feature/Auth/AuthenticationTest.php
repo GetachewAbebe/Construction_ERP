@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature\Auth;
 
 use App\Models\User;
@@ -16,8 +18,8 @@ class AuthenticationTest extends TestCase
         parent::setUp();
 
         // Create roles needed for login redirects
-        Role::create(['name' => 'Administrator', 'guard_name' => 'web']);
-        Role::create(['name' => 'Human Resource Manager', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'Administrator', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'HumanResourceManager', 'guard_name' => 'web']);
     }
 
     public function test_login_screen_can_be_rendered(): void
@@ -44,7 +46,7 @@ class AuthenticationTest extends TestCase
     public function test_users_with_hr_role_redirect_to_hr_dashboard(): void
     {
         $user = User::factory()->create();
-        $user->assignRole('Human Resource Manager');
+        $user->assignRole('HumanResourceManager');
 
         $response = $this->post('/', [
             'email' => $user->email,

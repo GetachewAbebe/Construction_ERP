@@ -4,44 +4,38 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Enums\UserRole;
+use App\Http\Requests\Admin\StoreUserRequest;
+use App\Http\Requests\Admin\UpdateUserRequest;
+use App\Models\Employee;
 use App\Models\User;
+use App\Services\Users\UserAccountService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
-use Spatie\Permission\Models\Role;
 
 class AdminUserController extends Controller
 {
-    /**
-     * Core system roles allowed for management.
-     *
-     * @var list<string>
-     */
-    private array $allowedRoles = [
-        'Administrator',
-        'HumanResourceManager',
-        'InventoryManager',
-        'FinancialManager',
-    ];
+    public function __construct(private readonly UserAccountService $accounts) {}
 
     /**
      * List users with optional search + pagination.
      */
     public function index(Request $request): Response
     {
-        $q = trim((string) $request->get('q', ''));
+        $q = trim((string) $request->input('q', ''));
 
         $users = User::with(['employee', 'roles'])
             ->when($q !== '', function ($query) use ($q) {
                 $query->where(function ($sub) use ($q) {
                     $lowerQ = mb_strtolower($q);
-                    $sub->where(\Illuminate\Support\Facades\DB::raw('LOWER(first_name)'), 'like', "%{$lowerQ}%")
-                        ->orWhere(\Illuminate\Support\Facades\DB::raw('LOWER(middle_name)'), 'like', "%{$lowerQ}%")
-                        ->orWhere(\Illuminate\Support\Facades\DB::raw('LOWER(last_name)'), 'like', "%{$lowerQ}%")
-                        ->orWhere(\Illuminate\Support\Facades\DB::raw('LOWER(email)'), 'like', "%{$lowerQ}%");
+                    $sub->where(DB::raw('LOWER(first_name)'), 'like', "%{$lowerQ}%")
+                        ->orWhere(DB::raw('LOWER(middle_name)'), 'like', "%{$lowerQ}%")
+                        ->orWhere(DB::raw('LOWER(last_name)'), 'like', "%{$lowerQ}%")
+                        ->orWhere(DB::raw('LOWER(email)'), 'like', "%{$lowerQ}%");
                 });
             })
             ->orderBy('first_name')
@@ -49,9 +43,7 @@ class AdminUserController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        $roles = $this->allowedRoles;
-
-        return \Inertia\Inertia::render('Admin/Users/Index', compact('users', 'q', 'roles'));
+        return Inertia::render('Admin/Users/Index', compact('users', 'q'));
     }
 
     /**
@@ -59,10 +51,10 @@ class AdminUserController extends Controller
      */
     public function create(Request $request): Response
     {
-        $roles = $this->allowedRoles;
+        $roles = UserRole::options();
         $employee = null;
         if ($request->filled('employee_id')) {
-            $employee = \App\Models\Employee::find($request->employee_id);
+            $employee = Employee::find($request->employee_id);
         }
 
         return Inertia::render('Admin/Users/Create', compact('roles', 'employee'));
@@ -71,75 +63,9 @@ class AdminUserController extends Controller
     /**
      * Store new user.
      */
-    public function store(\App\Http\Requests\Admin\StoreUserRequest $request): RedirectResponse
+    public function store(StoreUserRequest $request): RedirectResponse
     {
-        $validated = $request->validated();
-
-        $parts = explode(' ', $validated['name']);
-        $firstName = array_shift($parts);
-        $lastName = array_pop($parts);
-        $middleName = implode(' ', $parts);
-
-        $userData = [
-            'name' => $validated['name'],
-            'first_name' => $firstName,
-            'middle_name' => $middleName,
-            'last_name' => $lastName ?: 'User',
-            'email' => $validated['email'],
-            'password' => Hash::make($validated['password']),
-            'role' => $validated['role'],
-            'phone_number' => $request->phone_number,
-            'position' => $request->position,
-            'department' => $request->department,
-            'status' => $request->status ?? 'Active',
-            'email_verified_at' => now(),
-        ];
-
-        if ($request->has('bio') && \Illuminate\Support\Facades\Schema::hasColumn('users', 'bio')) {
-            $userData['bio'] = $request->bio;
-        }
-
-        $user = User::create($userData);
-
-        // Sync role via Spatie
-        Role::firstOrCreate(['name' => $validated['role'], 'guard_name' => 'web']);
-        $user->assignRole($validated['role']);
-
-        // Handle Profile Picture
-        $profilePath = null;
-        if ($request->hasFile('profile_picture')) {
-            $profilePath = $request->file('profile_picture')->store('employees', 'public');
-        }
-
-        // High-Integrity Employee Linking (Intelligent Sync)
-        $email = strtolower(trim($user->email));
-
-        // Database-agnostic case-insensitive match
-        $employee = \App\Models\Employee::where(\Illuminate\Support\Facades\DB::raw('LOWER(email)'), '=', mb_strtolower($email))->first();
-
-        $employeeData = [
-            'user_id' => $user->id,
-            'email' => $email,
-            'first_name' => $firstName,
-            'last_name' => $lastName ?: 'User',
-            'status' => $request->status ?? 'Active',
-            'phone' => $request->phone_number,
-            'position' => $request->position,
-            'department' => $request->department,
-            'hire_date' => $request->hire_date ?: now(),
-            'salary' => $request->salary ?? 0,
-        ];
-
-        // Only update profile picture if a new file was actually provided
-        if ($profilePath) {
-            $employeeData['profile_picture'] = $profilePath;
-        }
-
-        if ($employee) {
-            $employee->update($employeeData);
-        } else {
-            \App\Models\Employee::create($employeeData);
-        }
+        $user = $this->accounts->create($request->payload(), $request->file('profile_picture'));
 
         return redirect()
             ->route('admin.users.index')
@@ -161,7 +87,7 @@ class AdminUserController extends Controller
      */
     public function edit(User $user): Response
     {
-        $roles = $this->allowedRoles;
+        $roles = UserRole::options();
         $user->load('roles');
 
         return Inertia::render('Admin/Users/Edit', compact('user', 'roles'));
@@ -170,76 +96,9 @@ class AdminUserController extends Controller
     /**
      * Update user.
      */
-    public function update(\App\Http\Requests\Admin\UpdateUserRequest $request, User $user): RedirectResponse
+    public function update(UpdateUserRequest $request, User $user): RedirectResponse
     {
-        $validated = $request->validated();
-
-        $parts = explode(' ', $validated['name']);
-        $user->name = $validated['name'];
-        $user->first_name = array_shift($parts);
-        $user->last_name = array_pop($parts);
-        $user->middle_name = implode(' ', $parts);
-
-        $user->email = $validated['email'];
-        $user->role = $validated['role'];
-        $user->phone_number = $request->phone_number;
-        $user->position = $request->position;
-        $user->department = $request->department;
-        $user->status = $request->status ?? 'Active';
-
-        if ($request->has('bio') && \Illuminate\Support\Facades\Schema::hasColumn('users', 'bio')) {
-            $user->bio = $request->bio;
-        }
-
-        if (! empty($validated['password'])) {
-            $user->password = Hash::make($validated['password']);
-        }
-
-        $user->save();
-
-        // Sync role via Spatie
-        Role::firstOrCreate(['name' => $validated['role'], 'guard_name' => 'web']);
-        $user->syncRoles([$validated['role']]);
-
-        // Handle Profile Picture
-        $profilePath = optional($user->employee)->profile_picture;
-        if ($request->hasFile('profile_picture')) {
-            if ($profilePath) {
-                \Illuminate\Support\Facades\Storage::disk('public')->delete($profilePath);
-            }
-            $profilePath = $request->file('profile_picture')->store('employees', 'public');
-        }
-
-        // Sync to Employee (Robust & Soft-Delete Aware)
-        $employee = \App\Models\Employee::withTrashed()->where('user_id', $user->id)->first();
-
-        if (! $employee) {
-            // Fallback: Check if an employee exists with this email (database-agnostic case-insensitive)
-            $employee = \App\Models\Employee::withTrashed()->where(\Illuminate\Support\Facades\DB::raw('LOWER(email)'), '=', mb_strtolower($user->email))->first();
-        }
-
-        $employeeData = [
-            'user_id' => $user->id, // Ensure linked
-            'first_name' => $user->first_name,
-            'last_name' => $user->last_name ?: 'User',
-            'email' => $user->email,
-            'status' => $user->status,
-            'phone' => $user->phone_number,
-            'position' => $user->position,
-            'department' => $user->department,
-            'profile_picture' => $profilePath,
-        ];
-
-        if ($employee) {
-            if ($employee->trashed()) {
-                $employee->restore();
-            }
-            $employee->update($employeeData);
-        } else {
-            // Create new if absolutely no match found
-            $employeeData['hire_date'] = now();
-            \App\Models\Employee::create($employeeData);
-        }
+        $this->accounts->update($user, $request->payload(), $request->file('profile_picture'));
 
         return redirect()
             ->route('admin.users.index')
@@ -251,12 +110,10 @@ class AdminUserController extends Controller
      */
     public function destroy(User $user): RedirectResponse
     {
-        if (Auth::id() === $user->id) {
-            return back()->with('error', 'Critical Error: Self-termination of administrative session is prohibited.');
-        }
-
+        /** @var User $actor */
+        $actor = Auth::user();
         $name = $user->name;
-        $user->delete();
+        $this->accounts->delete($user, $actor);
 
         return redirect()
             ->route('admin.users.index')

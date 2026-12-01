@@ -61,7 +61,7 @@
                     <div class="badge">INTERIM PAYMENT CERTIFICATE</div>
                     <p><strong>Certificate #:</strong> {{ $certificate->certificate_no }} (IPC #{{ $certificate->ipc_sequence }})</p>
                     <p><strong>Submission Date:</strong> {{ $certificate->submission_date ? $certificate->submission_date->format('F d, Y') : now()->format('F d, Y') }}</p>
-                    <p><strong>Status:</strong> <span style="text-transform: uppercase; color: #1e3a8a; font-weight: bold;">{{ str_replace('_', ' ', $certificate->status) }}</span></p>
+                    <p><strong>Status:</strong> <span style="text-transform: uppercase; color: #1e3a8a; font-weight: bold;">{{ $certificate->status->label() }}</span></p>
                 </div>
             </div>
         </div>

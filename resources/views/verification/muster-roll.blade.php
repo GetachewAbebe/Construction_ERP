@@ -26,12 +26,12 @@
 <body>
     <div class="card">
         <div class="header">
-            @if($musterRoll->status === 'paid')
+            @if($musterRoll->status->value === 'paid')
                 <div class="badge-valid">✓ Wage Payout Disbursed & Verified</div>
-            @elseif($musterRoll->status === 'approved')
+            @elseif($musterRoll->status->value === 'approved')
                 <div class="badge-valid">✓ Approved For Payment</div>
             @else
-                <div class="badge-pending">⏳ Status: {{ ucfirst($musterRoll->status) }}</div>
+                <div class="badge-pending">⏳ Status: {{ $musterRoll->status->label() }}</div>
             @endif
             <h1>Natanem Engineering PLC</h1>
             <p>Site Casual Labor Muster Roll Digital Verification</p>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import {
     Wrench,
@@ -13,17 +13,12 @@ import {
     CheckCircle2,
     Eye,
     Printer,
-    Building2,
-    Calendar,
     Gauge,
-    Flame,
-    FileText,
 } from 'lucide-react';
 
 export default function Index({
     workOrders,
     equipmentList = [],
-    projects = [],
     stats = {
         active_breakdowns: 0,
         pending_orders: 0,

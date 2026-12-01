@@ -6,7 +6,6 @@ export default function AttendanceTrendChart({
     labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
     onTimeData = [0, 0, 0, 0, 0, 0, 0],
     lateData = [0, 0, 0, 0, 0, 0, 0],
-    dailyTotals = [],
 }) {
     const [hoverIdx, setHoverIdx] = useState(null);
 

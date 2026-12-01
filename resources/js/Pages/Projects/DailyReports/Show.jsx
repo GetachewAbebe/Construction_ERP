@@ -15,20 +15,12 @@ import {
     Clock,
     Printer,
     Camera,
-    ExternalLink,
 } from 'lucide-react';
 
 export default function Show({ report }) {
     if (!report) {
         return null;
     }
-
-    const reportDate = report.report_date ? new Date(report.report_date).toLocaleDateString('en-US', {
-        weekday: 'long',
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-    }) : '—';
 
     return (
         <AuthenticatedLayout title={`Daily Report • ${report.project?.name || 'Site Progress'}`} header="Operations & Plant">
@@ -166,17 +158,17 @@ export default function Show({ report }) {
                     </div>
 
                     {/* Visual Progress & Site Photos */}
-                    {Array.isArray(report.photos) && report.photos.length > 0 && (
+                    {Array.isArray(report.photo_urls) && report.photo_urls.length > 0 && (
                         <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4">
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-2 text-xs font-bold text-slate-500 uppercase tracking-wider">
                                     <Camera className="w-4 h-4 text-teal-500" />
-                                    <span>Field Evidence & Site Photos ({report.photos.length})</span>
+                                    <span>Field Evidence & Site Photos ({report.photo_urls.length})</span>
                                 </div>
                                 <span className="text-[11px] text-slate-400">Click photo to view full size</span>
                             </div>
                             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-                                {report.photos.map((photo, idx) => (
+                                {report.photo_urls.map((photo, idx) => (
                                     <a
                                         key={idx}
                                         href={photo}

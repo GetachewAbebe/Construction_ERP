@@ -1,17 +1,12 @@
-import React, { useState, useMemo, useRef } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import CalendarDate from '@/Components/CalendarDate';
 import {
     Calendar,
     Clock,
-    CheckCircle2,
     AlertTriangle,
     Sliders,
     Edit,
     PlusCircle,
-    ChevronLeft,
-    ChevronRight,
-    Flag,
-    Activity,
     Info,
 } from 'lucide-react';
 

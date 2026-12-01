@@ -36,7 +36,7 @@ class InventoryLoanStatusNotification extends Notification
     public function toArray(object $notifiable): array
     {
         $emp = $this->loan->employee;
-        $itemName = $this->loan->item?->name ?? 'Item';
+        $itemName = $this->loan->item->name ?? 'Item';
         $empName = $emp ? $emp->name : 'An employee';
 
         if ($this->type === 'request') {

@@ -63,7 +63,7 @@ return new class extends Migration
             Schema::table('expenses', function (Blueprint $table) {
                 try {
                     $table->index(['project_id', 'status', 'expense_date'], 'expenses_project_status_date_idx');
-                } catch (\Throwable $e) {
+                } catch (Throwable $e) {
                 }
             });
         }
@@ -72,7 +72,7 @@ return new class extends Migration
             Schema::table('inventory_loans', function (Blueprint $table) {
                 try {
                     $table->index(['employee_id', 'status'], 'loans_emp_status_idx');
-                } catch (\Throwable $e) {
+                } catch (Throwable $e) {
                 }
             });
         }
@@ -81,7 +81,7 @@ return new class extends Migration
             Schema::table('equipment_logs', function (Blueprint $table) {
                 try {
                     $table->index(['equipment_id', 'logged_at'], 'eq_logs_eq_logged_idx');
-                } catch (\Throwable $e) {
+                } catch (Throwable $e) {
                 }
             });
         }
@@ -96,7 +96,7 @@ return new class extends Migration
             Schema::table('equipment_logs', function (Blueprint $table) {
                 try {
                     $table->dropIndex('eq_logs_eq_logged_idx');
-                } catch (\Throwable $e) {
+                } catch (Throwable $e) {
                 }
             });
         }
@@ -105,7 +105,7 @@ return new class extends Migration
             Schema::table('inventory_loans', function (Blueprint $table) {
                 try {
                     $table->dropIndex('loans_emp_status_idx');
-                } catch (\Throwable $e) {
+                } catch (Throwable $e) {
                 }
             });
         }
@@ -114,7 +114,7 @@ return new class extends Migration
             Schema::table('expenses', function (Blueprint $table) {
                 try {
                     $table->dropIndex('expenses_project_status_date_idx');
-                } catch (\Throwable $e) {
+                } catch (Throwable $e) {
                 }
             });
         }

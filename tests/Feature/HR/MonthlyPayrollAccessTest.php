@@ -15,13 +15,13 @@ class MonthlyPayrollAccessTest extends TestCase
 
     public function test_financial_manager_can_access_staff_monthly_payroll_summary(): void
     {
-        Role::findOrCreate('Financial Manager', 'web');
+        Role::findOrCreate('FinancialManager', 'web');
         Role::findOrCreate('FinancialManager', 'web');
 
         $financeUser = User::factory()->create([
-            'role' => 'Financial Manager',
+            'role' => 'FinancialManager',
         ]);
-        $financeUser->assignRole('Financial Manager');
+        $financeUser->assignRole('FinancialManager');
 
         $response = $this->actingAs($financeUser)->get(route('hr.attendance.monthly-summary'));
 
@@ -30,12 +30,12 @@ class MonthlyPayrollAccessTest extends TestCase
 
     public function test_financial_manager_can_access_weekly_salary(): void
     {
-        Role::findOrCreate('Financial Manager', 'web');
+        Role::findOrCreate('FinancialManager', 'web');
 
         $financeUser = User::factory()->create([
-            'role' => 'Financial Manager',
+            'role' => 'FinancialManager',
         ]);
-        $financeUser->assignRole('Financial Manager');
+        $financeUser->assignRole('FinancialManager');
 
         $response = $this->actingAs($financeUser)->get(route('hr.attendance.weekly-salary'));
 
@@ -44,12 +44,12 @@ class MonthlyPayrollAccessTest extends TestCase
 
     public function test_financial_manager_can_export_monthly_payroll_summary(): void
     {
-        Role::findOrCreate('Financial Manager', 'web');
+        Role::findOrCreate('FinancialManager', 'web');
 
         $financeUser = User::factory()->create([
-            'role' => 'Financial Manager',
+            'role' => 'FinancialManager',
         ]);
-        $financeUser->assignRole('Financial Manager');
+        $financeUser->assignRole('FinancialManager');
 
         $response = $this->actingAs($financeUser)->get(route('hr.attendance.monthly-summary.export'));
 
@@ -59,12 +59,12 @@ class MonthlyPayrollAccessTest extends TestCase
 
     public function test_hr_manager_can_access_staff_monthly_payroll_summary(): void
     {
-        Role::findOrCreate('Human Resource Manager', 'web');
+        Role::findOrCreate('HumanResourceManager', 'web');
 
         $hrUser = User::factory()->create([
-            'role' => 'Human Resource Manager',
+            'role' => 'HumanResourceManager',
         ]);
-        $hrUser->assignRole('Human Resource Manager');
+        $hrUser->assignRole('HumanResourceManager');
 
         $response = $this->actingAs($hrUser)->get(route('hr.attendance.monthly-summary'));
 
@@ -73,12 +73,12 @@ class MonthlyPayrollAccessTest extends TestCase
 
     public function test_financial_manager_cannot_access_operational_daily_attendance_sheet(): void
     {
-        Role::findOrCreate('Financial Manager', 'web');
+        Role::findOrCreate('FinancialManager', 'web');
 
         $financeUser = User::factory()->create([
-            'role' => 'Financial Manager',
+            'role' => 'FinancialManager',
         ]);
-        $financeUser->assignRole('Financial Manager');
+        $financeUser->assignRole('FinancialManager');
 
         $response = $this->actingAs($financeUser)->get(route('hr.attendance.daily-sheet'));
 

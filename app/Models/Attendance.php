@@ -6,7 +6,6 @@ namespace App\Models;
 
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -37,9 +36,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class Attendance extends Model
 {
-    /** @use HasFactory<\Database\Factories\AttendanceFactory> */
-    use HasFactory;
-
     // ---- SESSION STATUS CONSTANTS ----
     public const SESSION_PRESENT = 'present';
 
@@ -98,7 +94,6 @@ class Attendance extends Model
 
     /**
      * @param  Builder<static>  $query
-     * @param  mixed  $date
      * @return Builder<static>
      */
     public function scopeForDate(Builder $query, mixed $date): Builder
@@ -108,7 +103,6 @@ class Attendance extends Model
 
     /**
      * @param  Builder<static>  $query
-     * @param  int  $employeeId
      * @return Builder<static>
      */
     public function scopeForEmployee(Builder $query, int $employeeId): Builder

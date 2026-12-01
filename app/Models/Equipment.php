@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Traits\LogsActivity;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
@@ -21,16 +22,16 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property float $operating_hours
  * @property float|null $next_service_hours
  * @property string $fuel_type
- * @property \Illuminate\Support\Carbon|null $purchase_date
+ * @property Carbon|null $purchase_date
  * @property float|null $purchase_cost
  * @property string|null $notes
  * @property-read Project|null $project
- * @property-read \Illuminate\Database\Eloquent\Collection<int, EquipmentLog> $logs
+ * @property-read Collection<int, EquipmentLog> $logs
+ * @property-read float|string|null $logs_sum_fuel_liters  set by withSum('logs', 'fuel_liters')
  */
 class Equipment extends Model
 {
-    /** @use HasFactory<\Illuminate\Database\Eloquent\Factories\Factory<self>> */
-    use HasFactory, LogsActivity, SoftDeletes;
+    use LogsActivity, SoftDeletes;
 
     protected $table = 'equipment';
 
@@ -84,12 +85,6 @@ class Equipment extends Model
         return (float) $this->workOrders()->where('status', 'completed')->sum('total_cost');
     }
 
-    protected $appends = [
-        'status_badge',
-        'fuel_efficiency',
-        'service_status',
-    ];
-
     /**
      * Check if machine is overdue for preventive maintenance.
      */
@@ -103,7 +98,7 @@ class Equipment extends Model
      */
     public function getFuelEfficiencyAttribute(): ?float
     {
-        $totalFuel = (float) $this->logs()->whereNotNull('fuel_liters')->sum('fuel_liters');
+        $totalFuel = (float) ($this->logs_sum_fuel_liters ?? $this->logs()->sum('fuel_liters'));
         $hours = (float) $this->operating_hours;
 
         if ($totalFuel > 0 && $hours > 0) {
@@ -139,14 +134,4 @@ class Equipment extends Model
     /**
      * Get badge color class for status.
      */
-    public function getStatusBadgeAttribute(): string
-    {
-        return match ($this->status) {
-            'operational' => 'badge-success',
-            'maintenance' => 'badge-warning',
-            'breakdown' => 'badge-error',
-            'idle' => 'badge-ghost',
-            default => 'badge-info',
-        };
-    }
 }

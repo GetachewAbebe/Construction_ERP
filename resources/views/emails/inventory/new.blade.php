@@ -20,7 +20,7 @@
         </tr>
         <tr>
             <td>Expected Return</td>
-            <td>{{ $loan->expected_return_date ?? 'N/A' }}</td>
+            <td>{{ $loan->due_date?->format('M d, Y') ?? 'N/A' }}</td>
         </tr>
         <tr>
             <td>Purpose</td>

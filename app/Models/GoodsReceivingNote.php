@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Services\DocumentNumbers;
 use App\Traits\LogsActivity;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class GoodsReceivingNote extends Model
 {
-    use HasFactory, LogsActivity, SoftDeletes;
+    use LogsActivity, SoftDeletes;
 
     protected $fillable = [
         'grn_no',
@@ -33,42 +33,50 @@ class GoodsReceivingNote extends Model
 
     public static function generateGrnNo(): string
     {
-        $year = date('Y');
-        $prefix = "GRN-{$year}-";
-        $last = static::withTrashed()
-            ->where('grn_no', 'like', "{$prefix}%")
-            ->orderByDesc('id')
-            ->value('grn_no');
-
-        if ($last && preg_match('/GRN-\d{4}-(\d+)/', $last, $matches)) {
-            $next = ((int) $matches[1]) + 1;
-        } else {
-            $next = 1;
-        }
-
-        return $prefix . str_pad((string) $next, 4, '0', STR_PAD_LEFT);
+        return DocumentNumbers::next('goods_receiving_notes', 'grn_no', 'GRN-'.date('Y').'-');
     }
 
+    /** Number shown on the create form; not reserved. */
+    public static function previewGrnNo(): string
+    {
+        return DocumentNumbers::peek('goods_receiving_notes', 'grn_no', 'GRN-'.date('Y').'-');
+    }
+
+    /**
+     * @return BelongsTo<PurchaseOrder, $this>
+     */
     public function purchaseOrder(): BelongsTo
     {
         return $this->belongsTo(PurchaseOrder::class);
     }
 
+    /**
+     * @return BelongsTo<Project, $this>
+     */
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);
     }
 
+    /**
+     * @return BelongsTo<Vendor, $this>
+     */
     public function vendor(): BelongsTo
     {
         return $this->belongsTo(Vendor::class);
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function receiver(): BelongsTo
     {
         return $this->belongsTo(User::class, 'received_by');
     }
 
+    /**
+     * @return HasMany<GoodsReceivingNoteItem, $this>
+     */
     public function items(): HasMany
     {
         return $this->hasMany(GoodsReceivingNoteItem::class);

@@ -1,6 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { ArrowLeft, Edit3, Mail, MessageSquare, Bell, Code } from 'lucide-react';
+import { ArrowLeft, Edit3, Code } from 'lucide-react';
 
 export default function Preview({ notificationTemplate, renderedBody, sampleData = {} }) {
     return (

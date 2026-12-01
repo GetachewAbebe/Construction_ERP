@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Operations;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Operations\StoreProjectDocumentRequest;
+use App\Http\Requests\Operations\UpdateDocumentStatusRequest;
 use App\Models\Project;
 use App\Models\ProjectDocument;
 use App\Services\EthiopianCalendarService;
+use App\Services\PrivateFiles;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -17,6 +20,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ProjectDocumentController extends Controller
 {
+    public function __construct(private readonly PrivateFiles $files) {}
+
     /**
      * Display a listing of engineering blueprints and project documents.
      */
@@ -30,7 +35,7 @@ class ProjectDocumentController extends Controller
         $query = ProjectDocument::query()
             ->with([
                 'project:id,name',
-                'milestone:id,title,wbs_code',
+                'milestone:id,title,wbs_code,status,progress,due_date',
                 'uploader:id,first_name,middle_name,last_name',
                 'approver:id,first_name,middle_name,last_name',
             ])
@@ -83,27 +88,17 @@ class ProjectDocumentController extends Controller
     /**
      * Store a newly uploaded engineering document or blueprint.
      */
-    public function store(Request $request, Project $project)
+    public function store(StoreProjectDocumentRequest $request, Project $project): RedirectResponse
     {
-        $request->validate([
-            'title' => 'required|string|max:255',
-            'document_code' => 'nullable|string|max:100',
-            'document_type' => 'required|string|in:architectural,structural,mep,soil_geotechnical,boq_spec,contract_agreement,as_built,shop_drawing,site_submittal,other',
-            'revision_number' => 'nullable|string|max:50',
-            'milestone_id' => 'nullable|exists:project_milestones,id',
-            'file' => 'required|file|max:51200', // max 50MB
-            'description' => 'nullable|string|max:1000',
-        ]);
-
         $file = $request->file('file');
         $fileName = $file->getClientOriginalName();
-        $mimeType = $file->getClientMimeType() ?: 'application/octet-stream';
+        $mimeType = $file->getMimeType() ?: 'application/octet-stream';
         $fileSize = $file->getSize();
 
         // Generate clean storage path
-        $extension = $file->getClientOriginalExtension();
-        $safeName = Str::slug(pathinfo($fileName, PATHINFO_FILENAME)) . '-' . uniqid() . '.' . $extension;
-        $path = $file->storeAs("projects/{$project->id}/documents", $safeName, 'public');
+        $extension = strtolower($file->getClientOriginalExtension());
+        $safeName = Str::slug(pathinfo($fileName, PATHINFO_FILENAME)).'-'.uniqid().'.'.$extension;
+        $path = $file->storeAs("projects/{$project->id}/documents", $safeName, PrivateFiles::DISK);
 
         // Document Code Generation if not provided
         $code = $request->input('document_code');
@@ -145,23 +140,22 @@ class ProjectDocumentController extends Controller
     /**
      * Download the specified engineering document safely.
      */
-    public function download(ProjectDocument $document): StreamedResponse|\Illuminate\Http\RedirectResponse
+    public function download(ProjectDocument $document): StreamedResponse|RedirectResponse
     {
-        if (!Storage::disk('public')->exists($document->file_path)) {
+        $disk = $this->files->diskFor($document->file_path);
+        if ($disk === null) {
             return back()->with('error', 'File not found in storage repository.');
         }
 
-        return Storage::disk('public')->download($document->file_path, $document->file_name);
+        return $disk->download($document->file_path, $document->file_name);
     }
 
     /**
      * Approve, reject, or mark document as superseded.
      */
-    public function updateStatus(Request $request, ProjectDocument $document)
+    public function updateStatus(UpdateDocumentStatusRequest $request, ProjectDocument $document): RedirectResponse
     {
-        $validated = $request->validate([
-            'status' => 'required|in:under_review,approved,superseded,rejected',
-        ]);
+        $validated = $request->validated();
 
         $newStatus = $validated['status'];
 
@@ -199,12 +193,9 @@ class ProjectDocumentController extends Controller
     /**
      * Remove the specified document from the system.
      */
-    public function destroy(ProjectDocument $document)
+    public function destroy(ProjectDocument $document): RedirectResponse
     {
-        // Delete physical file if exists
-        if (Storage::disk('public')->exists($document->file_path)) {
-            Storage::disk('public')->delete($document->file_path);
-        }
+        $this->files->delete($document->file_path);
 
         $title = $document->title;
         $document->delete();

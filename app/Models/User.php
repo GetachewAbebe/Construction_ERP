@@ -4,16 +4,20 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\UserRole;
+use App\Enums\UserStatus;
 use App\Traits\LogsActivity;
 use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Carbon;
 use Laravel\Sanctum\HasApiTokens;
+use Spatie\Permission\Models\Role;
 use Spatie\Permission\Traits\HasRoles;
 
 /**
@@ -30,9 +34,9 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string|null $department
  * @property string|null $status
  * @property string|null $bio
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property Carbon|null $deleted_at
  * @property-read Employee|null $employee
  * @property-read int|null $employee_id
  */
@@ -55,6 +59,15 @@ class User extends Authenticatable implements MustVerifyEmail
         'status',
         'bio',
     ];
+
+    protected $attributes = [
+        'status' => UserStatus::Active->value,
+    ];
+
+    public function isActive(): bool
+    {
+        return $this->status === UserStatus::Active->value;
+    }
 
     /**
      * Get the user's full name.
@@ -122,55 +135,35 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * Industry Standard: Centralized Routing Logic
-     * Returns the appropriate dashboard route name for the user.
+     * The user's main role (Spatie roles are the source of truth), by priority.
+     */
+    public function primaryRole(): ?UserRole
+    {
+        foreach (UserRole::byPriority() as $role) {
+            if ($this->hasRole($role->value)) {
+                return $role;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Application area of the user's main role: admin, hr, inventory or finance.
+     */
+    public function area(): ?string
+    {
+        return $this->primaryRole()?->area();
+    }
+
+    /**
+     * Dashboard route for the user's role, or 'home' when the user has no known role.
      */
     public function getDashboardRouteName(): string
     {
-        // 1. Spatie Roles (Primary - matching production DB)
-        if ($this->hasRole('Administrator') || $this->hasRole('Admin')) {
-            return 'admin.dashboard';
-        }
-        if ($this->hasRole('Human Resource Manager')) {
-            return 'hr.dashboard';
-        }
-        if ($this->hasRole('Inventory Manager')) {
-            return 'inventory.dashboard';
-        }
-        if ($this->hasRole('Financial Manager')) {
-            return 'finance.dashboard';
-        }
+        $area = $this->area();
 
-        // 2. Exact Model Trait names (Secondary fallback)
-        if ($this->hasRole('HumanResourceManager')) {
-            return 'hr.dashboard';
-        }
-        if ($this->hasRole('InventoryManager')) {
-            return 'inventory.dashboard';
-        }
-        if ($this->hasRole('FinancialManager')) {
-            return 'finance.dashboard';
-        }
-
-        // 3. Database Column Fallback (Insurance for mismatching production keys)
-        $columnRole = strtolower(trim((string) $this->role));
-        if (str_contains($columnRole, 'admin')) {
-            return 'admin.dashboard';
-        }
-        if (str_contains($columnRole, 'hr') || str_contains($columnRole, 'human')) {
-            return 'hr.dashboard';
-        }
-        if (str_contains($columnRole, 'inventory')) {
-            return 'inventory.dashboard';
-        }
-        if (str_contains($columnRole, 'finance')) {
-            return 'finance.dashboard';
-        }
-
-        // 4. Force Logout to break redirect loop
-        Auth::logout();
-
-        return 'home';
+        return $area !== null ? "{$area}.dashboard" : 'home';
     }
 
     /**
@@ -182,25 +175,11 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * Determines the correct profile route name based on the user's role.
+     * Profile route name for the user's area (show / edit / update).
      */
     public function getProfileRouteName(string $action = 'show'): string
     {
-        $role = strtolower(trim((string) $this->role));
-
-        $prefix = 'admin'; // Fallback
-        if (str_contains($role, 'admin')) {
-            $prefix = 'admin';
-        } elseif (str_contains($role, 'human') || str_contains($role, 'hr')) {
-            $prefix = 'hr';
-        } elseif (str_contains($role, 'inventory')) {
-            $prefix = 'inventory';
-        } elseif (str_contains($role, 'finance') || str_contains($role, 'financial')) {
-            $prefix = 'finance';
-        }
-
-        // Match the route names defined in web.php
-        return "{$prefix}.profile.{$action}";
+        return ($this->area() ?? 'admin').".profile.{$action}";
     }
 
     /**
@@ -257,5 +236,19 @@ class User extends Authenticatable implements MustVerifyEmail
         $namePart = str_replace(' ', '-', strtolower($this->name));
 
         return "{$rolePart}-{$namePart}";
+    }
+
+    /**
+     * Users holding any of the given roles (UserRole values). Unknown role names are ignored
+     * instead of throwing, so a missing role never breaks a notification.
+     *
+     * @param  list<string>  $roles
+     * @return Collection<int, User>
+     */
+    public static function withAnyRole(array $roles): Collection
+    {
+        $existing = Role::whereIn('name', $roles)->pluck('name')->all();
+
+        return $existing === [] ? new Collection : self::role($existing)->get();
     }
 }

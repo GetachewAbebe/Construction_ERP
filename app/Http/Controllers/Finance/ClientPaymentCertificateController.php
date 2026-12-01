@@ -4,19 +4,29 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Finance;
 
+use App\Enums\ClientCertificateStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Finance\RecordClientPaymentRequest;
+use App\Http\Requests\Finance\StoreClientCertificateRequest;
 use App\Models\ClientPaymentCertificate;
 use App\Models\ClientPaymentReceipt;
 use App\Models\Project;
+use App\Services\Ledger\Postings\ReceivablePostings;
 use App\Services\QrCodeService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class ClientPaymentCertificateController extends Controller
 {
+    public function __construct(private readonly ReceivablePostings $receivablePostings) {}
+
     /**
      * Display a listing of client payment certificates.
      */
@@ -68,7 +78,7 @@ class ClientPaymentCertificateController extends Controller
     /**
      * Show form for creating a new client payment certificate (IPC).
      */
-    public function create(Request $request)
+    public function create(Request $request): Response
     {
         $projectId = $request->input('project_id');
         $selectedProject = null;
@@ -78,7 +88,7 @@ class ClientPaymentCertificateController extends Controller
         $previousCumulativeGross = 0.0;
 
         if ($projectId) {
-            $selectedProject = Project::find($projectId);
+            $selectedProject = Project::find((int) $projectId);
             if ($selectedProject) {
                 $previousIpc = ClientPaymentCertificate::where('project_id', $projectId)
                     ->orderByDesc('ipc_sequence')
@@ -108,27 +118,11 @@ class ClientPaymentCertificateController extends Controller
     /**
      * Store a newly created client payment certificate.
      */
-    public function store(Request $request)
+    public function store(StoreClientCertificateRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'project_id' => 'required|exists:projects,id',
-            'period_start' => 'required|date',
-            'period_end' => 'required|date|after_or_equal:period_start',
-            'submission_date' => 'required|date',
-            'client_name' => 'nullable|string|max:255',
-            'consultant_name' => 'nullable|string|max:255',
-            'work_description' => 'required|string|max:1000',
-            'cumulative_gross_amount' => 'required|numeric|min:0',
-            'previous_gross_amount' => 'required|numeric|min:0',
-            'materials_on_site' => 'nullable|numeric|min:0',
-            'retention_rate' => 'nullable|numeric|min:0|max:100',
-            'advance_recoupment_rate' => 'nullable|numeric|min:0|max:100',
-            'other_deductions' => 'nullable|numeric|min:0',
-            'tax_rate' => 'nullable|numeric|min:0|max:100',
-            'notes' => 'nullable|string',
-        ]);
+        $validated = $request->validated();
 
-        $project = Project::findOrFail($validated['project_id']);
+        $project = Project::findOrFail((int) $validated['project_id']);
 
         $cumulative = (float) $validated['cumulative_gross_amount'];
         $previous = (float) $validated['previous_gross_amount'];
@@ -158,7 +152,7 @@ class ClientPaymentCertificateController extends Controller
             'period_end' => $validated['period_end'],
             'submission_date' => $validated['submission_date'],
             'payment_due_date' => now()->addDays(30)->toDateString(),
-            'client_name' => $validated['client_name'] ?? ($project->name . ' Employer/Client'),
+            'client_name' => $validated['client_name'] ?? ($project->name.' Employer/Client'),
             'consultant_name' => $validated['consultant_name'] ?? 'Supervising Consultant Engineer',
             'work_description' => $validated['work_description'],
             'cumulative_gross_amount' => $cumulative,
@@ -199,19 +193,39 @@ class ClientPaymentCertificateController extends Controller
 
         return Inertia::render('Finance/ClientCertificates/Show', [
             'certificate' => $clientCertificate,
+            'canCertify' => in_array($clientCertificate->status, ClientCertificateStatus::certifiable(), true) && Gate::allows('approve', $clientCertificate),
         ]);
     }
 
     /**
      * Certify / approve the certificate by supervising consultant or executive.
      */
-    public function certify(Request $request, ClientPaymentCertificate $clientCertificate)
+    public function certify(ClientPaymentCertificate $clientCertificate): RedirectResponse
     {
-        $clientCertificate->update([
-            'status' => 'certified',
-            'certification_date' => now()->toDateString(),
-            'approved_by' => Auth::id(),
-        ]);
+        $certified = DB::transaction(function () use ($clientCertificate) {
+            /** @var ClientPaymentCertificate $locked */
+            $locked = ClientPaymentCertificate::whereKey($clientCertificate->id)->lockForUpdate()->firstOrFail();
+
+            if (! in_array($locked->status, ClientCertificateStatus::certifiable(), true)) {
+                return false;
+            }
+
+            Gate::authorize('approve', $locked);
+
+            $locked->update([
+                'status' => 'certified',
+                'certification_date' => now()->toDateString(),
+                'approved_by' => Auth::id(),
+            ]);
+
+            $this->receivablePostings->clientCertificateCertified($locked);
+
+            return true;
+        });
+
+        if (! $certified) {
+            return back()->with('error', "Certificate {$clientCertificate->certificate_no} is already {$clientCertificate->status->label()} and cannot be certified again.");
+        }
 
         return back()->with('success', "Certificate {$clientCertificate->certificate_no} has been marked as officially Certified.");
     }
@@ -219,19 +233,22 @@ class ClientPaymentCertificateController extends Controller
     /**
      * Record a client cash collection / payment deposit against the certificate.
      */
-    public function recordPayment(Request $request, ClientPaymentCertificate $clientCertificate)
+    public function recordPayment(RecordClientPaymentRequest $request, ClientPaymentCertificate $clientCertificate): RedirectResponse
     {
-        $validated = $request->validate([
-            'amount' => 'required|numeric|min:0.01|max:' . ($clientCertificate->balance_due > 0 ? $clientCertificate->balance_due : 999999999),
-            'payment_date' => 'required|date',
-            'payment_method' => 'required|string|max:100',
-            'bank_name' => 'nullable|string|max:100',
-            'transaction_reference' => 'nullable|string|max:100',
-            'notes' => 'nullable|string',
-        ]);
+        if (! in_array($clientCertificate->status, ClientCertificateStatus::payable(), true)) {
+            return back()->with('error', "Certificate {$clientCertificate->certificate_no} must be certified before payments can be recorded.");
+        }
+
+        $validated = $request->validated();
 
         DB::transaction(function () use ($clientCertificate, $validated) {
-            ClientPaymentReceipt::create([
+            /** @var ClientPaymentCertificate $clientCertificate */
+            $clientCertificate = ClientPaymentCertificate::whereKey($clientCertificate->id)->lockForUpdate()->firstOrFail();
+            if ((float) $validated['amount'] > (float) $clientCertificate->balance_due + 0.001) {
+                throw ValidationException::withMessages(['amount' => 'Amount exceeds the balance due of '.number_format((float) $clientCertificate->balance_due, 2).'.']);
+            }
+
+            $receipt = ClientPaymentReceipt::create([
                 'client_payment_certificate_id' => $clientCertificate->id,
                 'receipt_no' => ClientPaymentReceipt::generateReceiptNo(),
                 'payment_date' => $validated['payment_date'],
@@ -244,6 +261,7 @@ class ClientPaymentCertificateController extends Controller
             ]);
 
             $clientCertificate->refreshPaymentStatus();
+            $this->receivablePostings->clientPaymentReceived($receipt);
         });
 
         return back()->with('success', 'Client payment receipt recorded successfully! Revenue balance updated.');
@@ -252,11 +270,11 @@ class ClientPaymentCertificateController extends Controller
     /**
      * Render printable corporate Interim Payment Certificate with QR code.
      */
-    public function print(ClientPaymentCertificate $clientCertificate, QrCodeService $qr)
+    public function print(ClientPaymentCertificate $clientCertificate, QrCodeService $qr): View
     {
         $clientCertificate->load(['project', 'preparer', 'approver', 'receipts']);
-        $verificationUrl = route('verify.client-ipc', $clientCertificate->id);
-        $qrCodeSvg = $qr->svg($verificationUrl, 100, '#0f172a');
+        $verificationUrl = QrCodeService::verificationUrl('verify.client-ipc', $clientCertificate->id);
+        $qrCodeSvg = $qr->svg($verificationUrl, 120, '#0f172a');
 
         return view('prints.client-ipc', [
             'certificate' => $clientCertificate,

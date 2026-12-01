@@ -16,7 +16,7 @@ class DeploymentWebhookController extends Controller
      */
     public function __invoke(Request $request): JsonResponse
     {
-        $secret = config('services.deploy.secret', env('DEPLOY_WEBHOOK_SECRET'));
+        $secret = config('services.deploy.secret');
 
         if (empty($secret)) {
             Log::error('Deployment webhook called but DEPLOY_WEBHOOK_SECRET is not configured.');
@@ -71,4 +71,3 @@ class DeploymentWebhookController extends Controller
         ]);
     }
 }
-

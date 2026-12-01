@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { Head, Link, router, usePage } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import AttendanceSubNav from '@/Components/HR/AttendanceSubNav';
 import CalendarDate from '@/Components/CalendarDate';
@@ -14,11 +14,8 @@ import {
     RefreshCw,
     Building2,
     CheckCircle2,
-    Briefcase,
-    Clock,
-    UserCheck,
-    ArrowUpRight,
 } from 'lucide-react';
+import useRole from '@/hooks/useRole';
 
 const MONTH_NAMES = [
     'January', 'February', 'March', 'April', 'May', 'June',
@@ -116,14 +113,7 @@ export default function MonthlySummary({
         return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase() || 'ST';
     };
 
-    const { auth } = usePage().props;
-    const user = auth?.user;
-    const directRole = (user?.role || '').toLowerCase();
-    const rolesString = Array.isArray(user?.roles)
-        ? user.roles.map(r => (typeof r === 'string' ? r : r?.name || '')).join(' ').toLowerCase()
-        : (typeof user?.roles === 'string' ? user.roles.toLowerCase() : '');
-    const roleString = directRole || rolesString;
-    const isFinance = roleString.includes('financ') || roleString.includes('account');
+    const { isFinance } = useRole();
 
     return (
         <AuthenticatedLayout title={`Staff Monthly Payroll • ${monthLabel} ${selectedYear}`} header={isFinance ? "Finance & Payroll Operations" : "Human Resources"}>

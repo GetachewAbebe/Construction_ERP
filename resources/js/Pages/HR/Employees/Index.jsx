@@ -1,20 +1,15 @@
 import { useState } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import CalendarDate from '@/Components/CalendarDate';
 import {
-    Users,
     UserPlus,
     Search,
     Edit,
     Trash2,
-    Mail,
-    Phone,
-    Briefcase,
-    Calendar,
 } from 'lucide-react';
 
-export default function Index({ employees, q = '', status = '' }) {
+export default function Index({ employees, q = '', status = '', canManage = false }) {
     const [search, setSearch] = useState(q);
     const [empStatus, setEmpStatus] = useState(status);
 
@@ -50,13 +45,13 @@ export default function Index({ employees, q = '', status = '' }) {
                         </p>
                     </div>
 
-                    <Link
+                    {canManage && <Link
                         href="/hr/employees/create"
                         className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-900 hover:bg-blue-950 text-white font-bold text-xs shadow-sm transition-colors cursor-pointer self-start sm:self-auto"
                     >
                         <UserPlus className="w-4 h-4" />
                         <span>Add Employee</span>
-                    </Link>
+                    </Link>}
                 </div>
 
                 {/* Filter Form */}
@@ -160,20 +155,20 @@ export default function Index({ employees, q = '', status = '' }) {
                                             </td>
                                             <td className="py-3 px-4 text-right">
                                                 <div className="flex items-center justify-end gap-1.5">
-                                                    <Link
+                                                    {canManage && <Link
                                                         href={`/hr/employees/${emp.id}/edit`}
                                                         className="p-1.5 rounded-lg text-slate-500 hover:text-blue-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                                                         title="Edit"
                                                     >
                                                         <Edit className="w-3.5 h-3.5" />
-                                                    </Link>
-                                                    <button
+                                                    </Link>}
+                                                    {canManage && <button
                                                         onClick={() => handleDelete(emp.id, `${emp.first_name} ${emp.last_name}`)}
                                                         className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
                                                         title="Delete"
                                                     >
                                                         <Trash2 className="w-3.5 h-3.5" />
-                                                    </button>
+                                                    </button>}
                                                 </div>
                                             </td>
                                         </tr>

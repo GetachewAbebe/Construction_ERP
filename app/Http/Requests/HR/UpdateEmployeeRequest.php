@@ -13,16 +13,7 @@ class UpdateEmployeeRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        /** @var \App\Models\User|null $user */
-        $user = $this->user();
-
-        // Support both production (with spaces) and local (camelCase) role names
-        return $user !== null && $user->hasAnyRole([
-            'HumanResourceManager',
-            'Human Resource Manager',
-            'Administrator',
-            'Admin',
-        ]);
+        return $this->user()?->can('update', $this->route('employee')) ?? false;
     }
 
     /**
@@ -41,7 +32,11 @@ class UpdateEmployeeRequest extends FormRequest
             'phone' => ['nullable', 'string', 'max:20'],
             'profile_picture' => ['nullable', 'image', 'max:2048'],
             'hire_date' => ['nullable', 'date'],
-            'salary' => ['nullable', 'numeric'],
+            'salary' => ['nullable', 'numeric', 'min:0'],
+            'tin_number' => ['nullable', 'string', 'max:30'],
+            'pension_number' => ['nullable', 'string', 'max:50'],
+            'bank_name' => ['nullable', 'string', 'max:100'],
+            'bank_account' => ['nullable', 'string', 'max:50'],
             'status' => ['required', 'in:Active,On Leave,Terminated,Resigned'],
             'department_name' => ['nullable', 'string', 'max:255'],
             'position_title' => ['nullable', 'string', 'max:255'],

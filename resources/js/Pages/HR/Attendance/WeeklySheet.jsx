@@ -4,10 +4,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import AttendanceSubNav from '@/Components/HR/AttendanceSubNav';
 import CalendarDate from '@/Components/CalendarDate';
 import {
-    Calendar,
     FileSpreadsheet,
-    DollarSign,
-    BarChart3,
     ArrowLeft,
     Search,
     ChevronLeft,
@@ -16,7 +13,6 @@ import {
     AlertCircle,
     Loader2,
     ShieldAlert,
-    Building2,
 } from 'lucide-react';
 
 const DAYS_OF_WEEK = [
@@ -124,7 +120,7 @@ export default function WeeklySheet({
                         [employeeId]: empMap,
                     };
                 });
-                showToast(`Session updated for ${dayDateStr}`);
+                showToast(data.note || `Session updated for ${dayDateStr}`);
             } else {
                 showToast(data.message || 'Action rejected', 'error');
             }

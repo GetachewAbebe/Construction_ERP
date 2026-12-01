@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
@@ -16,15 +16,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property float|null $hours_at_log
  * @property float|null $cost
  * @property string|null $description
- * @property \Illuminate\Support\Carbon|null $logged_at
+ * @property Carbon|null $logged_at
  * @property-read Equipment|null $equipment
  * @property-read User|null $user
  */
 class EquipmentLog extends Model
 {
-    /** @use HasFactory<\Illuminate\Database\Eloquent\Factories\Factory<self>> */
-    use HasFactory;
-
     protected $table = 'equipment_logs';
 
     protected $fillable = [

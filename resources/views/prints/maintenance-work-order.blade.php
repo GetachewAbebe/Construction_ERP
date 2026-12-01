@@ -62,7 +62,7 @@
                     <p><strong>Order #:</strong> {{ $workOrder->work_order_no }}</p>
                     <p><strong>Service Type:</strong> <span style="text-transform: uppercase; font-weight: bold; color: #1e3a8a;">{{ str_replace('_', ' ', $workOrder->order_type) }}</span></p>
                     <p><strong>Priority:</strong> <span style="text-transform: uppercase; font-weight: bold; color: #b45309;">{{ str_replace('_', ' ', $workOrder->priority) }}</span></p>
-                    <p><strong>Status:</strong> <span style="text-transform: uppercase; font-weight: bold;">{{ $workOrder->status }}</span></p>
+                    <p><strong>Status:</strong> <span style="text-transform: uppercase; font-weight: bold;">{{ $workOrder->status->label() }}</span></p>
                 </div>
             </div>
         </div>

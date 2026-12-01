@@ -1,6 +1,6 @@
-import { Head, Link } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { ArrowLeft, Shield, Mail, Phone, Building2, Calendar, Edit, User } from 'lucide-react';
+import { ArrowLeft, Shield, Edit } from 'lucide-react';
 
 export default function Show({ user }) {
     const roleName = user.roles?.[0]?.name || user.role || 'Staff';

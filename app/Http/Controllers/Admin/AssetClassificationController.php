@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreAssetClassificationRequest;
+use App\Http\Requests\Admin\UpdateAssetClassificationRequest;
 use App\Models\AssetClassification;
 use App\Services\AssetClassificationService;
 use Illuminate\Http\RedirectResponse;
@@ -46,15 +48,9 @@ class AssetClassificationController extends Controller
     /**
      * Register the new classification in the system.
      */
-    public function store(Request $request): RedirectResponse
+    public function store(StoreAssetClassificationRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255|unique:asset_classifications,name',
-            'code' => 'nullable|string|max:10|unique:asset_classifications,code',
-            'description' => 'nullable|string',
-            'icon_identifier' => 'nullable|string|max:50',
-            'parent_id' => 'nullable|exists:asset_classifications,id',
-        ]);
+        $validated = $request->validated();
 
         $this->service->create($validated);
 
@@ -81,15 +77,9 @@ class AssetClassificationController extends Controller
     /**
      * Persist the reconfigured metadata.
      */
-    public function update(Request $request, AssetClassification $assetClassification): RedirectResponse
+    public function update(UpdateAssetClassificationRequest $request, AssetClassification $assetClassification): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255|unique:asset_classifications,name,'.$assetClassification->id,
-            'code' => 'required|string|max:10|unique:asset_classifications,code,'.$assetClassification->id,
-            'description' => 'nullable|string',
-            'icon_identifier' => 'nullable|string|max:50',
-            'parent_id' => 'nullable|exists:asset_classifications,id',
-        ]);
+        $validated = $request->validated();
 
         $this->service->update($assetClassification, $validated);
 

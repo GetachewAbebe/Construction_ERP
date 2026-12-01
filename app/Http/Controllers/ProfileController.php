@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ProfileUpdateRequest;
 use App\Models\Employee;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -27,7 +27,7 @@ class ProfileController extends Controller
         if (! $user instanceof User) {
             abort(401);
         }
-        $user->loadMissing(['employee', 'roles', 'permissions']);
+        $user->loadMissing(['employee', 'roles']);
 
         $userData = [
             'id' => $user->id,
@@ -39,18 +39,18 @@ class ProfileController extends Controller
             'phone_number' => $user->phone_number,
             'role' => $user->role ?? ($user->getRoleNames()->first() ?? 'Administrator'),
             'roles' => $user->getRoleNames(),
-            'position' => $user->position ?? ($user->employee?->position ?? 'Authorized Personnel'),
-            'department' => $user->department ?? ($user->employee?->department ?? 'Operations'),
+            'position' => $user->position ?? ($user->employee->position ?? 'Authorized Personnel'),
+            'department' => $user->department ?? ($user->employee->department ?? 'Operations'),
             'status' => $user->status ?? 'Active',
             'created_at' => $user->created_at ? $user->created_at->format('M d, Y') : null,
-            'permissions' => method_exists($user, 'getAllPermissions') ? $user->getAllPermissions()->pluck('name')->values()->all() : [],
+            'responsibilities' => $user->primaryRole()?->responsibilities() ?? [],
             'employee' => $user->employee ? [
                 'id' => $user->employee->id,
                 'first_name' => $user->employee->first_name,
                 'last_name' => $user->employee->last_name,
                 'department' => $user->employee->department,
                 'position' => $user->employee->position,
-                'hire_date' => $user->employee->hire_date ? \Carbon\Carbon::parse($user->employee->hire_date)->format('M d, Y') : null,
+                'hire_date' => $user->employee->hire_date ? Carbon::parse($user->employee->hire_date)->format('M d, Y') : null,
                 'profile_picture' => $user->employee->profile_picture,
                 'profile_picture_url' => $user->employee->profile_picture_url,
             ] : null,
@@ -103,20 +103,12 @@ class ProfileController extends Controller
     /**
      * Update the authenticated user's profile.
      */
-    public function update(Request $request): RedirectResponse
+    public function update(ProfileUpdateRequest $request): RedirectResponse
     {
         $user = Auth::user();
         if (! $user instanceof User) {
             abort(401);
         }
-
-        $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
-            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
-            'profile_picture' => ['nullable', 'image', 'max:2048'],
-            'phone_number' => ['nullable', 'string', 'max:20'],
-        ]);
 
         // Handle Name Parts
         $parts = explode(' ', trim((string) $request->name));
@@ -172,4 +164,3 @@ class ProfileController extends Controller
         return redirect()->route($targetRoute)->with('success', 'Profile updated successfully.');
     }
 }
-

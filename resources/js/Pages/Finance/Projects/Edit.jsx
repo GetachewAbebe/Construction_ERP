@@ -1,8 +1,8 @@
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Link, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Briefcase, ArrowLeft, MapPin, Calendar, DollarSign, Save } from 'lucide-react';
+import { ArrowLeft, MapPin, Calendar, DollarSign, Save } from 'lucide-react';
 
-export default function Edit({ project }) {
+export default function Edit({ project, statuses = [] }) {
     const { data, setData, put, processing, errors } = useForm({
         name: project.name || '',
         location: project.location || '',
@@ -10,7 +10,8 @@ export default function Edit({ project }) {
         start_date: project.start_date ? project.start_date.substring(0, 10) : '',
         end_date: project.end_date ? project.end_date.substring(0, 10) : '',
         budget: project.budget || '',
-        status: project.status || 'In Progress',
+        contract_value: project.contract_value || '',
+        status: project.status || 'in_progress',
     });
 
     const handleSubmit = (e) => {
@@ -86,11 +87,7 @@ export default function Edit({ project }) {
                                     onChange={(e) => setData('status', e.target.value)}
                                     className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-900/20"
                                 >
-                                    <option value="Planned">Planned</option>
-                                    <option value="In Progress">In Progress</option>
-                                    <option value="Completed">Completed</option>
-                                    <option value="On Hold">On Hold</option>
-                                    <option value="Cancelled">Cancelled</option>
+                                    {statuses.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
                                 </select>
                                 {errors.status && (
                                     <p className="mt-1 text-[11px] text-rose-500">{errors.status}</p>
@@ -150,6 +147,25 @@ export default function Edit({ project }) {
                                 {errors.budget && (
                                     <p className="mt-1 text-[11px] text-rose-500">{errors.budget}</p>
                                 )}
+                            </div>
+
+                            <div className="sm:col-span-2">
+                                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                                    Contract Value with Client (ETB)
+                                </label>
+                                <div className="relative">
+                                    <DollarSign className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                    <input
+                                        type="number"
+                                        step="0.01"
+                                        min="0"
+                                        value={data.contract_value}
+                                        onChange={(e) => setData('contract_value', e.target.value)}
+                                        placeholder="Original contract sum"
+                                        className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-900/20 font-mono"
+                                    />
+                                </div>
+                                {errors.contract_value && <p className="mt-1 text-[11px] text-rose-500">{errors.contract_value}</p>}
                             </div>
 
                             <div className="sm:col-span-2">

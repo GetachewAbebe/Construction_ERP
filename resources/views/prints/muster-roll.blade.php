@@ -60,7 +60,7 @@
                     <div class="badge">DAILY MUSTER ROLL</div>
                     <p><strong>Sheet #:</strong> {{ $musterRoll->muster_roll_no }}</p>
                     <p><strong>Work Date:</strong> {{ $musterRoll->date ? $musterRoll->date->format('l, F d, Y') : '-' }}</p>
-                    <p><strong>Status:</strong> <span style="text-transform: uppercase; color: #1e3a8a; font-weight: bold;">{{ $musterRoll->status }}</span></p>
+                    <p><strong>Status:</strong> <span style="text-transform: uppercase; color: #1e3a8a; font-weight: bold;">{{ $musterRoll->status->label() }}</span></p>
                 </div>
             </div>
         </div>
@@ -145,7 +145,7 @@
             </div>
         @endif
 
-        @if($musterRoll->status === 'paid')
+        @if($musterRoll->status->value === 'paid')
             <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 6px; padding: 10px 14px; margin-bottom: 20px; font-size: 11px; color: #065f46;">
                 <strong>✓ Wage Disbursement Confirmed:</strong> Disbursed via <strong>{{ strtoupper((string)$musterRoll->payment_method) }}</strong>
                 @if($musterRoll->payout_reference) (Ref: {{ $musterRoll->payout_reference }}) @endif

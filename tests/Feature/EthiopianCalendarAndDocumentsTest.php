@@ -9,11 +9,9 @@ use App\Models\ProjectDocument;
 use App\Models\ProjectMilestone;
 use App\Models\User;
 use App\Services\EthiopianCalendarService;
-use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
-use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class EthiopianCalendarAndDocumentsTest extends TestCase
@@ -21,26 +19,25 @@ class EthiopianCalendarAndDocumentsTest extends TestCase
     use RefreshDatabase;
 
     protected User $user;
+
     protected Project $project;
+
     protected ProjectMilestone $milestone;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        Role::firstOrCreate(['name' => 'super-admin']);
-        Role::firstOrCreate(['name' => 'admin']);
-
         $this->user = User::factory()->create([
-            'role' => 'admin',
+            'role' => 'Administrator',
         ]);
-        $this->user->assignRole('admin');
+        $this->user->assignRole('Administrator');
 
         $this->project = Project::create([
             'name' => 'Bole Commercial Tower Phase 1',
             'location' => 'Bole Subcity, Addis Ababa',
             'budget' => 45000000.00,
-            'status' => 'In Progress',
+            'status' => 'in_progress',
             'start_date' => '2026-01-01',
             'end_date' => '2027-12-31',
         ]);
@@ -98,7 +95,7 @@ class EthiopianCalendarAndDocumentsTest extends TestCase
 
     public function test_can_upload_engineering_document_with_dual_calendar_stamp(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
 
         $file = UploadedFile::fake()->create('foundation_reinforcement.pdf', 2048, 'application/pdf');
 
@@ -124,19 +121,18 @@ class EthiopianCalendarAndDocumentsTest extends TestCase
             'uploaded_by' => $this->user->id,
         ]);
 
-        $document = ProjectDocument::first();
-        $this->assertNotNull($document);
-        $this->assertStringStartsWith('DWG-STR-', $document->document_code);
+        $document = ProjectDocument::firstOrFail();
+        $this->assertStringStartsWith('DWG-STR-', (string) $document->document_code);
         $this->assertNotNull($document->ethiopian_date_text);
         $this->assertStringContainsString('ዓ.ም', $document->ethiopian_date_text);
 
         // Assert file was physically stored
-        Storage::disk('public')->assertExists($document->file_path);
+        Storage::disk('local')->assertExists($document->file_path);
     }
 
     public function test_can_download_stored_engineering_document(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
 
         $file = UploadedFile::fake()->create('hvac_layout.dwg', 512, 'application/octet-stream');
 
@@ -147,8 +143,7 @@ class EthiopianCalendarAndDocumentsTest extends TestCase
             'file' => $file,
         ]);
 
-        $document = ProjectDocument::first();
-        $this->assertNotNull($document);
+        $document = ProjectDocument::firstOrFail();
 
         $downloadResponse = $this->actingAs($this->user)->get("/documents/{$document->id}/download");
         $downloadResponse->assertOk();
@@ -156,7 +151,7 @@ class EthiopianCalendarAndDocumentsTest extends TestCase
 
     public function test_can_approve_and_supersede_document_revision(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
 
         $file = UploadedFile::fake()->create('architectural_section.pdf', 1024, 'application/pdf');
 
@@ -167,7 +162,7 @@ class EthiopianCalendarAndDocumentsTest extends TestCase
             'file' => $file,
         ]);
 
-        $document = ProjectDocument::first();
+        $document = ProjectDocument::firstOrFail();
         $this->assertSame('under_review', $document->status);
         $this->assertNull($document->approved_by);
 
@@ -194,7 +189,7 @@ class EthiopianCalendarAndDocumentsTest extends TestCase
 
     public function test_can_delete_document_and_remove_file_from_storage(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
 
         $file = UploadedFile::fake()->create('test_spec.pdf', 100, 'application/pdf');
 
@@ -204,9 +199,9 @@ class EthiopianCalendarAndDocumentsTest extends TestCase
             'file' => $file,
         ]);
 
-        $document = ProjectDocument::first();
+        $document = ProjectDocument::firstOrFail();
         $filePath = $document->file_path;
-        Storage::disk('public')->assertExists($filePath);
+        Storage::disk('local')->assertExists($filePath);
 
         $deleteResponse = $this->actingAs($this->user)->delete("/documents/{$document->id}");
         $deleteResponse->assertSessionHasNoErrors();
@@ -215,12 +210,12 @@ class EthiopianCalendarAndDocumentsTest extends TestCase
         $this->assertSoftDeleted('project_documents', ['id' => $document->id]);
 
         // File deleted from storage
-        Storage::disk('public')->assertMissing($filePath);
+        Storage::disk('local')->assertMissing($filePath);
     }
 
     public function test_edms_index_page_renders_with_filters(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
 
         $doc = ProjectDocument::create([
             'project_id' => $this->project->id,

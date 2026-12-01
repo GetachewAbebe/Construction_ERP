@@ -19,7 +19,7 @@ class ExpenseApprovalTest extends TestCase
     {
         Role::findOrCreate('Administrator', 'web');
         Role::findOrCreate('FinancialManager', 'web');
-        Role::findOrCreate('Financial Manager', 'web');
+        Role::findOrCreate('FinancialManager', 'web');
         $user = User::factory()->create();
         $user->assignRole('Administrator');
 
@@ -29,10 +29,11 @@ class ExpenseApprovalTest extends TestCase
     public function test_expense_can_be_approved(): void
     {
         $admin = $this->actingAdmin();
-        $project = Project::create(['name' => 'Site C', 'budget' => 5000, 'status' => 'In Progress']);
+        $requester = User::factory()->create();
+        $project = Project::create(['name' => 'Site C', 'budget' => 5000, 'status' => 'in_progress']);
         $expense = Expense::create([
             'project_id' => $project->id,
-            'user_id' => $admin->id,
+            'user_id' => $requester->id,
             'category' => 'materials',
             'amount' => 1000,
             'expense_date' => now()->toDateString(),
@@ -52,7 +53,7 @@ class ExpenseApprovalTest extends TestCase
     public function test_expense_can_be_rejected_with_reason(): void
     {
         $admin = $this->actingAdmin();
-        $project = Project::create(['name' => 'Site D', 'budget' => 5000, 'status' => 'In Progress']);
+        $project = Project::create(['name' => 'Site D', 'budget' => 5000, 'status' => 'in_progress']);
         $expense = Expense::create([
             'project_id' => $project->id,
             'user_id' => $admin->id,

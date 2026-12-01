@@ -6,15 +6,17 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\LoanStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\RejectRequest;
 use App\Mail\InventoryLoanStatusMail;
+use App\Models\InventoryItem;
 use App\Models\InventoryLoan;
 use App\Models\User;
 use App\Notifications\InventoryLoanStatusNotification;
+use App\Services\ApprovalNotices;
 use App\Services\InventoryService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Inertia;
@@ -22,36 +24,13 @@ use Inertia\Response;
 
 class InventoryLoanApprovalController extends Controller
 {
-    public function __construct(
-        private readonly InventoryService $inventoryService,
-    ) {}
+    public function __construct(private readonly InventoryService $inventoryService, private readonly ApprovalNotices $notices) {}
 
     public function index(): Response
     {
-        // Auto-clear any dangling unread loan request notifications for requests already processed
-        try {
-            $decidedLoanIds = InventoryLoan::where('status', '!=', LoanStatus::Pending->value)->pluck('id');
-            if ($decidedLoanIds->isNotEmpty()) {
-                \Illuminate\Notifications\DatabaseNotification::whereNull('read_at')
-                    ->where(function ($q) {
-                        $q->where('data', 'like', '%"type":"inventory_request"%')
-                          ->orWhere('data', 'like', '%"type": "inventory_request"%');
-                    })
-                    ->where(function ($q) use ($decidedLoanIds) {
-                        foreach ($decidedLoanIds as $id) {
-                            $q->orWhere('data', 'like', '%"loan_id":'.$id.'%')
-                              ->orWhere('data', 'like', '%"loan_id":"'.$id.'"%');
-                        }
-                    })
-                    ->update(['read_at' => now()]);
-            }
-            $currentUser = auth()->user();
-            if ($currentUser) {
-                $currentUser->unsetRelation('unreadNotifications');
-            }
-        } catch (\Exception $e) {
-            Log::warning('Failed to auto-clear processed loan notifications: '.$e->getMessage());
-        }
+        Gate::authorize('approveAny', InventoryLoan::class);
+
+        $this->notices->markAllDecided(ApprovalNotices::LOAN, InventoryLoan::where('status', '!=', LoanStatus::Pending->value));
 
         $pendingLoans = InventoryLoan::with(['item', 'employee'])
             ->where('status', LoanStatus::Pending->value)
@@ -80,9 +59,9 @@ class InventoryLoanApprovalController extends Controller
         ]);
     }
 
-    public function approve(InventoryLoan $loan, Request $request): RedirectResponse
+    public function approve(InventoryLoan $loan): RedirectResponse
     {
-        $this->markLoanNotificationAsRead($loan);
+        $this->notices->markDecided(ApprovalNotices::LOAN, $loan);
 
         if ($loan->status !== LoanStatus::Pending->value) {
             return back()->with('status', 'This request has already been processed.');
@@ -99,11 +78,13 @@ class InventoryLoanApprovalController extends Controller
 
             // Lock the item row so two loans on the same item can't both pass the
             // stock check against a stale quantity.
-            $item = \App\Models\InventoryItem::whereKey($loan->inventory_item_id)->lockForUpdate()->first();
+            $item = InventoryItem::whereKey($loan->inventory_item_id)->lockForUpdate()->first();
 
             if (! $item) {
                 return back()->with('error', 'Linked item not found for this request.');
             }
+
+            Gate::authorize('approve', $loan);
 
             if ($item->quantity < $loan->quantity) {
                 return back()->with('error', 'Not enough stock to approve this request.');
@@ -123,15 +104,15 @@ class InventoryLoanApprovalController extends Controller
             $loan->approved_at = now();
             $loan->save();
 
-            $this->notifyParties($loan);
+            DB::afterCommit(fn () => $this->notifyParties($loan));
 
             return back()->with('status', 'Loan approved and item quantity updated.');
         });
     }
 
-    public function reject(InventoryLoan $loan, Request $request): RedirectResponse
+    public function reject(RejectRequest $request, InventoryLoan $loan): RedirectResponse
     {
-        $this->markLoanNotificationAsRead($loan);
+        $this->notices->markDecided(ApprovalNotices::LOAN, $loan);
 
         if ($loan->status !== LoanStatus::Pending->value) {
             return back()->with('status', 'This request has already been processed.');
@@ -146,13 +127,15 @@ class InventoryLoanApprovalController extends Controller
                 return back()->with('status', 'This request has already been processed.');
             }
 
+            Gate::authorize('reject', $loan);
+
             $loan->status = LoanStatus::Rejected->value;
             $loan->rejected_by = (int) auth()->id();
             $loan->rejected_at = now();
-            $loan->rejection_reason = $request->input('rejection_reason');
+            $loan->rejection_reason = $request->validated('rejection_reason');
             $loan->save();
 
-            $this->notifyParties($loan);
+            DB::afterCommit(fn () => $this->notifyParties($loan));
 
             return back()->with('status', 'Loan request rejected.');
         });
@@ -161,53 +144,23 @@ class InventoryLoanApprovalController extends Controller
     private function notifyParties(InventoryLoan $loan): void
     {
         if ($loan->employee && $loan->employee->user) {
-            try {
+            rescue(function () use ($loan): void {
                 $loan->employee->user->notify(new InventoryLoanStatusNotification($loan, 'status_change'));
-            } catch (\Exception $e) {
-                Log::warning('Employee loan status notification failed: '.$e->getMessage());
-            }
+            });
 
-            try {
+            rescue(function () use ($loan): void {
                 Mail::to($loan->employee->user->email)
                     ->send(new InventoryLoanStatusMail($loan, $loan->employee->user));
-            } catch (\Exception $e) {
-                Log::error('Loan status mail failed: '.$e->getMessage());
-            }
+            });
         }
 
-        try {
-            $inventoryManagers = User::role('InventoryManager')->get();
+        rescue(function () use ($loan): void {
+            $inventoryManagers = User::withAnyRole(['InventoryManager']);
             if ($inventoryManagers->isNotEmpty()) {
                 Notification::send($inventoryManagers, new InventoryLoanStatusNotification($loan, 'status_update'));
             }
-        } catch (\Exception $e) {
-            Log::warning('Inventory manager notification failed: '.$e->getMessage());
-        }
+        });
 
-        $this->markLoanNotificationAsRead($loan);
-    }
-
-    private function markLoanNotificationAsRead(InventoryLoan $loan): void
-    {
-        try {
-            \Illuminate\Notifications\DatabaseNotification::whereNull('read_at')
-                ->where(function ($q) {
-                    $q->where('data', 'like', '%"type":"inventory_request"%')
-                      ->orWhere('data', 'like', '%"type": "inventory_request"%');
-                })
-                ->where(function ($q) use ($loan) {
-                    $q->where('data', 'like', '%"loan_id":'.$loan->id.'%')
-                      ->orWhere('data', 'like', '%"loan_id":"'.$loan->id.'"%')
-                      ->orWhere('data', 'like', '%"loan_id": "'.$loan->id.'"%');
-                })
-                ->update(['read_at' => now()]);
-
-            $currentUser = auth()->user();
-            if ($currentUser) {
-                $currentUser->unsetRelation('unreadNotifications');
-            }
-        } catch (\Exception $e) {
-            Log::warning('Failed to mark loan notification as read: '.$e->getMessage());
-        }
+        $this->notices->markDecided(ApprovalNotices::LOAN, $loan);
     }
 }

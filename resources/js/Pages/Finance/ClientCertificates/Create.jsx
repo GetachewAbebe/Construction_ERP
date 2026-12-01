@@ -1,15 +1,10 @@
-import { useState } from 'react';
-import { Head, Link, useForm, router } from '@inertiajs/react';
+import { Link, useForm, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import {
     FileText,
     ArrowLeft,
     Save,
     AlertTriangle,
-    Building2,
-    Calendar,
-    DollarSign,
-    Percent,
 } from 'lucide-react';
 
 export default function Create({
@@ -17,7 +12,6 @@ export default function Create({
     selectedProject = null,
     previousIpc = null,
     suggestedCertificateNo = '',
-    suggestedSequence = 1,
     previousCumulativeGross = 0,
 }) {
     const { data, setData, post, processing, errors } = useForm({

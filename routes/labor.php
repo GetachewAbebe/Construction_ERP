@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Route;
  */
 Route::middleware([
     'auth',
-    'role:Administrator,Admin,Human Resource Manager,HumanResourceManager,Financial Manager,FinancialManager',
+    'role:Administrator,HumanResourceManager,FinancialManager',
     'prevent-back-history',
 ])->prefix('labor')->name('labor.')->group(function () {
     // Casual Laborers (Site Workers) Directory

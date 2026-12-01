@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Building2, Plus, Search, Edit, Trash2, Phone, Mail } from 'lucide-react';
+import { Plus, Search, Edit, Trash2 } from 'lucide-react';
 
 export default function Index({ vendors, q = '' }) {
     const [search, setSearch] = useState(q);

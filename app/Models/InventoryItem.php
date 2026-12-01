@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Traits\LogsActivity;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -13,8 +12,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class InventoryItem extends Model
 {
-    /** @use HasFactory<\Database\Factories\InventoryItemFactory> */
-    use HasFactory, LogsActivity, SoftDeletes;
+    use LogsActivity, SoftDeletes;
 
     protected $table = 'inventory_items';
 
@@ -29,7 +27,9 @@ class InventoryItem extends Model
         'category', // Legacy
         'unit_of_measurement',
         'quantity',
+        'unit_cost',
         'store_location',
+        'warehouse_id',
         'in_date',
         'status',
         'vendor_id', // Added by instruction
@@ -40,7 +40,8 @@ class InventoryItem extends Model
      */
     protected $casts = [
         'in_date' => 'date',
-        'quantity' => 'integer',
+        'quantity' => 'float',
+        'unit_cost' => 'float',
         'classification_id' => 'integer',
     ];
 
@@ -62,6 +63,22 @@ class InventoryItem extends Model
     public function vendor(): BelongsTo
     {
         return $this->belongsTo(Vendor::class);
+    }
+
+    /**
+     * @return BelongsTo<Warehouse, $this>
+     */
+    public function warehouse(): BelongsTo
+    {
+        return $this->belongsTo(Warehouse::class);
+    }
+
+    /**
+     * Quantity the company owns at this location: on hand plus tools out on approved loans.
+     */
+    public function ownedQuantity(): float
+    {
+        return round((float) $this->quantity + (float) $this->on_loan_quantity, 3);
     }
 
     /**
@@ -99,13 +116,14 @@ class InventoryItem extends Model
     }
 
     /**
-     * Available quantity (stock minus approved loans).
-     * If you don't want this yet, you can remove this accessor.
+     * Quantity available to issue or lend.
+     *
+     * Approving a loan already deducts it from `quantity` (and returning credits it
+     * back), so on-hand stock is the available figure. Subtracting approved loans
+     * again here would double-count them.
      */
-    public function getAvailableQuantityAttribute(): int
+    public function getAvailableQuantityAttribute(): float
     {
-        $available = (int) $this->quantity - $this->on_loan_quantity;
-
-        return $available > 0 ? $available : 0;
+        return max(0.0, (float) $this->quantity);
     }
 }

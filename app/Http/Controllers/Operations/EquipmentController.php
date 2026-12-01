@@ -5,16 +5,21 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Operations;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Operations\SaveEquipmentRequest;
+use App\Http\Requests\Operations\StoreEquipmentLogRequest;
 use App\Models\Equipment;
 use App\Models\EquipmentLog;
 use App\Models\Project;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
+use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class EquipmentController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): Response
     {
         $query = Equipment::with('project');
 
@@ -40,7 +45,8 @@ class EquipmentController extends Controller
             $query->where('project_id', $request->project_id);
         }
 
-        $equipmentList = $query->orderBy('name')->paginate(12)->withQueryString();
+        $equipmentList = $query->withSum('logs', 'fuel_liters')->orderBy('name')->paginate(12)->withQueryString();
+        $equipmentList->getCollection()->each->append(['fuel_efficiency', 'service_status']);
         $projects = Project::orderBy('name')->get(['id', 'name']);
 
         $serviceDueCount = Equipment::whereNotNull('next_service_hours')
@@ -56,7 +62,7 @@ class EquipmentController extends Controller
         ];
 
         $user = Auth::user();
-        $isInventoryUser = $user && ($user->hasRole(['InventoryManager', 'Inventory Manager']) || str_contains(strtolower((string) $user->role), 'inventory'));
+        $isInventoryUser = $user?->area() === 'inventory';
         $isInventoryContext = $request->routeIs('inventory.*') || $request->is('inventory/*') || $isInventoryUser;
         $canRegister = $isInventoryContext;
 
@@ -70,21 +76,9 @@ class EquipmentController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(SaveEquipmentRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'plate_number' => ['nullable', 'string', 'max:100'],
-            'type' => ['required', 'string', 'max:100'],
-            'project_id' => ['nullable', 'exists:projects,id'],
-            'status' => ['required', 'in:operational,maintenance,breakdown,idle'],
-            'operating_hours' => ['required', 'numeric', 'min:0'],
-            'next_service_hours' => ['nullable', 'numeric', 'min:0'],
-            'fuel_type' => ['required', 'string', 'max:50'],
-            'purchase_date' => ['nullable', 'date'],
-            'purchase_cost' => ['nullable', 'numeric', 'min:0'],
-            'notes' => ['nullable', 'string', 'max:1000'],
-        ]);
+        $validated = $request->validated();
 
         Equipment::create($validated);
 
@@ -96,21 +90,9 @@ class EquipmentController extends Controller
             ->with('success', 'Heavy machinery successfully registered into company fleet.');
     }
 
-    public function update(Request $request, Equipment $equipment)
+    public function update(SaveEquipmentRequest $request, Equipment $equipment): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'plate_number' => ['nullable', 'string', 'max:100'],
-            'type' => ['required', 'string', 'max:100'],
-            'project_id' => ['nullable', 'exists:projects,id'],
-            'status' => ['required', 'in:operational,maintenance,breakdown,idle'],
-            'operating_hours' => ['required', 'numeric', 'min:0'],
-            'next_service_hours' => ['nullable', 'numeric', 'min:0'],
-            'fuel_type' => ['required', 'string', 'max:50'],
-            'purchase_date' => ['nullable', 'date'],
-            'purchase_cost' => ['nullable', 'numeric', 'min:0'],
-            'notes' => ['nullable', 'string', 'max:1000'],
-        ]);
+        $validated = $request->validated();
 
         $equipment->update($validated);
 
@@ -122,7 +104,7 @@ class EquipmentController extends Controller
             ->with('success', 'Machinery fleet specifications updated successfully.');
     }
 
-    public function destroy(Request $request, Equipment $equipment)
+    public function destroy(Request $request, Equipment $equipment): RedirectResponse
     {
         $equipment->delete();
 
@@ -134,16 +116,9 @@ class EquipmentController extends Controller
             ->with('success', 'Machinery unit decommissioned from active telemetry.');
     }
 
-    public function storeLog(Request $request, Equipment $equipment)
+    public function storeLog(StoreEquipmentLogRequest $request, Equipment $equipment): RedirectResponse
     {
-        $validated = $request->validate([
-            'log_type' => ['required', 'in:service,repair,fuel,hours_update,breakdown'],
-            'hours_at_log' => ['nullable', 'numeric', 'min:0'],
-            'fuel_liters' => ['nullable', 'numeric', 'min:0'],
-            'cost' => ['required', 'numeric', 'min:0'],
-            'description' => ['required', 'string', 'max:1000'],
-            'logged_at' => ['required', 'date'],
-        ]);
+        $validated = $request->validated();
 
         EquipmentLog::create([
             'equipment_id' => $equipment->id,
@@ -156,7 +131,7 @@ class EquipmentController extends Controller
             'logged_at' => $validated['logged_at'],
         ]);
 
-        if (!empty($validated['hours_at_log']) && (float) $validated['hours_at_log'] > (float) $equipment->operating_hours) {
+        if (! empty($validated['hours_at_log']) && (float) $validated['hours_at_log'] > (float) $equipment->operating_hours) {
             $equipment->operating_hours = $validated['hours_at_log'];
         }
 
@@ -176,7 +151,7 @@ class EquipmentController extends Controller
     /**
      * Export fleet telemetry and heavy machinery registry as CSV.
      */
-    public function exportCsv(Request $request)
+    public function exportCsv(Request $request): StreamedResponse
     {
         $query = Equipment::with('project');
 
@@ -214,7 +189,10 @@ class EquipmentController extends Controller
 
         $callback = function () use ($query) {
             $file = fopen('php://output', 'w');
-            fputs($file, "\xEF\xBB\xBF");
+            if ($file === false) {
+                return;
+            }
+            fwrite($file, "\xEF\xBB\xBF");
 
             fputcsv($file, [
                 'ID',
@@ -239,7 +217,7 @@ class EquipmentController extends Controller
                         $eq->name,
                         $eq->plate_number ?? 'N/A',
                         $eq->type,
-                        $eq->project?->name ?? 'Unassigned / Yard',
+                        $eq->project->name ?? 'Unassigned / Yard',
                         strtoupper((string) $eq->status),
                         number_format((float) $eq->operating_hours, 2, '.', ''),
                         $eq->next_service_hours ?? 'N/A',

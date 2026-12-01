@@ -6,14 +6,16 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\LeaveStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\RejectRequest;
 use App\Mail\LeaveRequestStatusMail;
 use App\Models\EmployeeOnLeave;
 use App\Models\LeaveRequest;
 use App\Models\User;
 use App\Notifications\LeaveRequestStatusNotification;
+use App\Services\ApprovalNotices;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Inertia;
@@ -21,32 +23,13 @@ use Inertia\Response;
 
 class LeaveApprovalController extends Controller
 {
+    public function __construct(private readonly ApprovalNotices $notices) {}
+
     public function index(): Response
     {
-        // Auto-clear any dangling unread leave request notifications for requests already processed
-        try {
-            $decidedLeaveIds = LeaveRequest::where('status', '!=', LeaveStatus::Pending->value)->pluck('id');
-            if ($decidedLeaveIds->isNotEmpty()) {
-                \Illuminate\Notifications\DatabaseNotification::whereNull('read_at')
-                    ->where(function ($q) {
-                        $q->where('data', 'like', '%"type":"leave_request"%')
-                          ->orWhere('data', 'like', '%"type": "leave_request"%');
-                    })
-                    ->where(function ($q) use ($decidedLeaveIds) {
-                        foreach ($decidedLeaveIds as $id) {
-                            $q->orWhere('data', 'like', '%"leave_id":'.$id.'%')
-                              ->orWhere('data', 'like', '%"leave_id":"'.$id.'"%');
-                        }
-                    })
-                    ->update(['read_at' => now()]);
-            }
-            $currentUser = auth()->user();
-            if ($currentUser) {
-                $currentUser->unsetRelation('unreadNotifications');
-            }
-        } catch (\Exception $e) {
-            Log::warning('Failed to auto-clear processed leave notifications: '.$e->getMessage());
-        }
+        Gate::authorize('approveAny', LeaveRequest::class);
+
+        $this->notices->markAllDecided(ApprovalNotices::LEAVE, LeaveRequest::where('status', '!=', LeaveStatus::Pending->value));
 
         $pending = LeaveRequest::with('employee')
             ->where('status', LeaveStatus::Pending->value)
@@ -76,11 +59,13 @@ class LeaveApprovalController extends Controller
 
     public function approve(LeaveRequest $leave): RedirectResponse
     {
-        $this->markLeaveNotificationAsRead($leave);
+        $this->notices->markDecided(ApprovalNotices::LEAVE, $leave);
 
         if ($leave->status !== LeaveStatus::Pending->value) {
             return back()->with('error', 'This request is already processed.');
         }
+
+        Gate::authorize('approve', $leave);
 
         DB::transaction(function () use ($leave) {
             $leave->update([
@@ -104,16 +89,19 @@ class LeaveApprovalController extends Controller
         return back()->with('success', 'Leave approved and recorded.');
     }
 
-    public function reject(LeaveRequest $leave): RedirectResponse
+    public function reject(RejectRequest $request, LeaveRequest $leave): RedirectResponse
     {
-        $this->markLeaveNotificationAsRead($leave);
+        $this->notices->markDecided(ApprovalNotices::LEAVE, $leave);
 
         if ($leave->status !== LeaveStatus::Pending->value) {
             return back()->with('error', 'This request is already processed.');
         }
 
+        Gate::authorize('reject', $leave);
+
         $leave->update([
             'status' => LeaveStatus::Rejected->value,
+            'rejection_reason' => $request->validated('rejection_reason'),
             'approved_by' => auth()->id(),
             'approved_at' => now(),
         ]);
@@ -126,53 +114,23 @@ class LeaveApprovalController extends Controller
     private function notifyParties(LeaveRequest $leave): void
     {
         if ($leave->employee && $leave->employee->user) {
-            try {
+            rescue(function () use ($leave): void {
                 $leave->employee->user->notify(new LeaveRequestStatusNotification($leave, 'status_change'));
-            } catch (\Exception $e) {
-                Log::warning('Employee leave status notification failed: '.$e->getMessage());
-            }
+            });
 
-            try {
+            rescue(function () use ($leave): void {
                 Mail::to($leave->employee->user->email)
                     ->send(new LeaveRequestStatusMail($leave, $leave->employee->user));
-            } catch (\Exception $e) {
-                Log::error('Leave status mail failed: '.$e->getMessage());
-            }
+            });
         }
 
-        try {
-            $hrManagers = User::role('HumanResourceManager')->get();
+        rescue(function () use ($leave): void {
+            $hrManagers = User::withAnyRole(['HumanResourceManager']);
             if ($hrManagers->isNotEmpty()) {
                 Notification::send($hrManagers, new LeaveRequestStatusNotification($leave, 'status_update'));
             }
-        } catch (\Exception $e) {
-            Log::warning('HR Manager leave notification failed: '.$e->getMessage());
-        }
+        });
 
-        $this->markLeaveNotificationAsRead($leave);
-    }
-
-    private function markLeaveNotificationAsRead(LeaveRequest $leave): void
-    {
-        try {
-            \Illuminate\Notifications\DatabaseNotification::whereNull('read_at')
-                ->where(function ($q) {
-                    $q->where('data', 'like', '%"type":"leave_request"%')
-                      ->orWhere('data', 'like', '%"type": "leave_request"%');
-                })
-                ->where(function ($q) use ($leave) {
-                    $q->where('data', 'like', '%"leave_id":'.$leave->id.'%')
-                      ->orWhere('data', 'like', '%"leave_id":"'.$leave->id.'"%')
-                      ->orWhere('data', 'like', '%"leave_id": "'.$leave->id.'"%');
-                })
-                ->update(['read_at' => now()]);
-
-            $currentUser = auth()->user();
-            if ($currentUser) {
-                $currentUser->unsetRelation('unreadNotifications');
-            }
-        } catch (\Exception $e) {
-            Log::warning('Failed to mark leave notification as read: '.$e->getMessage());
-        }
+        $this->notices->markDecided(ApprovalNotices::LEAVE, $leave);
     }
 }

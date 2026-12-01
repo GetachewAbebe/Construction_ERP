@@ -7,19 +7,37 @@ namespace App\Services;
 use App\Models\Attendance;
 use App\Models\AttendanceSetting;
 use App\Models\Employee;
-use Carbon\Carbon;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class AttendanceService
 {
     /**
      * Retrieve an attendance setting value by key, with optional default fallback.
      */
-    public function getSetting(string $key, ?string $default = null): ?string
+    public function getSetting(string $key): string
     {
         /** @var string|null $value */
         $value = AttendanceSetting::where('key', $key)->value('value');
 
-        return $value ?? $default;
+        return $value ?? (string) config("attendance.defaults.{$key}");
+    }
+
+    /** Present until the shift starts plus the grace period, late after that. */
+    public function arrivalStatus(Carbon $at): string
+    {
+        $limit = $at->copy()->setTimeFromTimeString($this->getSetting('shift_start_time'))->addMinutes((int) $this->getSetting('grace_period_minutes'));
+
+        // To the minute: 08:30:40 is still 08:30.
+        return $at->copy()->startOfMinute()->lte($limit) ? Attendance::SESSION_PRESENT : Attendance::SESSION_LATE;
+    }
+
+    /** The afternoon counts when someone stays until the shift ends, less the grace period. */
+    public function departureStatus(Carbon $at): string
+    {
+        $limit = $at->copy()->setTimeFromTimeString($this->getSetting('shift_end_time'))->subMinutes((int) $this->getSetting('grace_period_minutes'));
+
+        return $at->gte($limit) ? Attendance::SESSION_PRESENT : Attendance::SESSION_ABSENT;
     }
 
     /**
@@ -44,6 +62,36 @@ class AttendanceService
             'afternoon_present' => $presentPM,
             'capacity' => $totalEmployees,
         ];
+    }
+
+    /**
+     * Employees who attended each of the last seven days, oldest first; late if they were
+     * late in the morning.
+     *
+     * @return non-empty-list<array{day: string, date: string, onTime: int, late: int, total: int}>
+     */
+    public function lastSevenDays(): array
+    {
+        $from = Carbon::today()->subDays(6);
+        $attended = [Attendance::SESSION_PRESENT, Attendance::SESSION_LATE];
+        $rows = Attendance::whereDate('date', '>=', $from)
+            ->where(fn ($query) => $query->whereIn('morning_status', $attended)->orWhereIn('afternoon_status', $attended))
+            ->get(['date', 'morning_status'])
+            ->groupBy(fn (Attendance $row): string => $row->date->toDateString());
+
+        return array_map(function (int $offset) use ($from, $rows): array {
+            $day = $from->copy()->addDays($offset);
+            $records = $rows->get($day->toDateString(), collect());
+            $late = $records->where('morning_status', Attendance::SESSION_LATE)->count();
+
+            return [
+                'day' => $day->format('D'),
+                'date' => $day->format('M j'),
+                'onTime' => $records->count() - $late,
+                'late' => $late,
+                'total' => $records->count(),
+            ];
+        }, range(0, 6));
     }
 
     /**
@@ -78,7 +126,7 @@ class AttendanceService
     }
 
     /**
-     * Automatic check-in logic based on 8:30 AM threshold.
+     * Check an employee in at the actual time.
      */
     public function autoCheckIn(Employee $employee, ?Carbon $date = null): Attendance
     {
@@ -94,15 +142,7 @@ class AttendanceService
 
         $attendance->clock_in = $now;
 
-        // Threshold: 08:30 AM
-        $threshold = (clone $now)->setTime(8, 30, 0);
-
-        if ($now->lte($threshold)) {
-            $attendance->morning_status = Attendance::SESSION_PRESENT;
-        } else {
-            $attendance->morning_status = Attendance::SESSION_LATE;
-        }
-
+        $attendance->morning_status = $this->arrivalStatus($now);
         $attendance->afternoon_status = Attendance::SESSION_ABSENT;
         $attendance->total_credit = $attendance->calculateCredits();
         $attendance->save();
@@ -111,26 +151,51 @@ class AttendanceService
     }
 
     /**
-     * Automatic check-out logic based on 5:30 PM threshold.
+     * Check an employee out at the actual time.
      */
     public function autoCheckOut(Attendance $attendance, ?Carbon $date = null): Attendance
     {
         $now = $date ?? Carbon::now();
         $attendance->clock_out = $now;
 
-        // Threshold: 05:30 PM (17:30)
-        $threshold = (clone $now)->setTime(17, 30, 0);
-
-        if ($now->gte($threshold)) {
-            $attendance->afternoon_status = Attendance::SESSION_PRESENT;
-        } else {
-            $attendance->afternoon_status = Attendance::SESSION_ABSENT;
-        }
+        $attendance->afternoon_status = $this->departureStatus($now);
 
         $attendance->total_credit = $attendance->calculateCredits();
         $attendance->save();
 
         return $attendance;
+    }
+
+    /**
+     * A button on today's attendance sheet. The actual time decides the status; pressing the
+     * button of an attended session again takes the mark back.
+     */
+    public function press(int $employeeId, string $session, string $action): Attendance
+    {
+        return DB::transaction(function () use ($employeeId, $session, $action) {
+            $now = Carbon::now();
+            /** @var Attendance|null $record */
+            $record = Attendance::where('employee_id', $employeeId)->where('date', $now->toDateString())->lockForUpdate()->first();
+            $status = $session === 'morning' ? $record?->morning_status : $record?->afternoon_status;
+            $attended = in_array($status, [Attendance::SESSION_PRESENT, Attendance::SESSION_LATE], true);
+
+            if ($action === 'leave') {
+                return $this->toggleSessionStatus($employeeId, $now->toDateString(), $session, Attendance::SESSION_LEAVE);
+            }
+            if ($action === 'reset' || $attended) {
+                return $this->toggleSessionStatus($employeeId, $now->toDateString(), $session, Attendance::SESSION_ABSENT);
+            }
+            if ($session === 'morning') {
+                return $this->toggleSessionStatus($employeeId, $now->toDateString(), $session, $this->arrivalStatus($now));
+            }
+
+            // Leaving early does not count for the afternoon, but the time is kept.
+            return $this->autoCheckOut($record ?? new Attendance([
+                'employee_id' => $employeeId,
+                'date' => $now->toDateString(),
+                'morning_status' => Attendance::SESSION_ABSENT,
+            ]), $now);
+        });
     }
 
     /**
@@ -193,7 +258,7 @@ class AttendanceService
         $startOfMonth = Carbon::createFromDate($year, $month, 1)->startOfDay();
         $endOfMonth = (clone $startOfMonth)->endOfMonth();
 
-        $attendancesQuery = Attendance::with('employee')
+        $attendancesQuery = Attendance::with('employee.department_rel')
             ->whereBetween('date', [
                 $startOfMonth->toDateString(),
                 $endOfMonth->toDateString(),
@@ -209,7 +274,7 @@ class AttendanceService
 
         $attendances = $attendancesQuery->get();
 
-        $employeesQuery = Employee::query();
+        $employeesQuery = Employee::with(['department_rel', 'position_rel']);
         if ($departmentFilter) {
             $employeesQuery->whereHas('department_rel', function ($dq) use ($departmentFilter) {
                 $dq->where('name', $departmentFilter);
@@ -233,6 +298,8 @@ class AttendanceService
                 'employee' => $employee,
                 'total_credits' => $totalCredits,
                 'records' => $records,
+                'present_days' => $rows->where('morning_status', Attendance::SESSION_PRESENT)->count(),
+                'late_days' => $rows->where('morning_status', Attendance::SESSION_LATE)->count(),
                 'payable_amount' => $payableAmount,
             ];
         })

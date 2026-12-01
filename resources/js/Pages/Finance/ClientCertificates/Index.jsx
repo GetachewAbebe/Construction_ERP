@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import {
     FileText,
@@ -10,9 +10,7 @@ import {
     Clock,
     Eye,
     Printer,
-    Building2,
     DollarSign,
-    ShieldAlert,
     PiggyBank,
     TrendingUp,
 } from 'lucide-react';

@@ -2,11 +2,140 @@
  | Natanem Engineering ERP Design System
  | Tailwind CSS v4 + daisyUI
  */
+@import "@fontsource-variable/plus-jakarta-sans";
 @import "tailwindcss";
 
 /* Tell Tailwind where to scan for class names */
 @source "../views/**/*.blade.php";
 @source "../js/**/*.{jsx,tsx,js,ts}";
+
+/*
+ | House style, set once for every page: one accent (blue), status colours only for
+ | status, moderate corners, light shadows and a single typeface.
+ */
+@theme {
+    --font-sans: 'Plus Jakarta Sans Variable', 'Noto Sans Ethiopic', ui-sans-serif, system-ui, sans-serif;
+    /* Figures use the same typeface with equal-width digits, not a code font. */
+    --font-mono: 'Plus Jakarta Sans Variable', 'Noto Sans Ethiopic', ui-sans-serif, system-ui, sans-serif;
+    --font-weight-extrabold: 700;
+    --font-weight-black: 700;
+    --radius-xl: 0.625rem;
+    --radius-2xl: 0.75rem;
+    --radius-3xl: 0.75rem;
+    --shadow-lg: 0 4px 12px -2px rgb(15 23 42 / 0.1);
+    --shadow-xl: 0 6px 16px -4px rgb(15 23 42 / 0.12);
+    --shadow-2xl: 0 12px 28px -6px rgb(15 23 42 / 0.2);
+    --color-indigo-50: var(--color-blue-50);
+    --color-indigo-100: var(--color-blue-100);
+    --color-indigo-200: var(--color-blue-200);
+    --color-indigo-300: var(--color-blue-300);
+    --color-indigo-400: var(--color-blue-400);
+    --color-indigo-500: var(--color-blue-500);
+    --color-indigo-600: var(--color-blue-600);
+    --color-indigo-700: var(--color-blue-700);
+    --color-indigo-800: var(--color-blue-800);
+    --color-indigo-900: var(--color-blue-900);
+    --color-indigo-950: var(--color-blue-950);
+    --color-violet-50: var(--color-blue-50);
+    --color-violet-100: var(--color-blue-100);
+    --color-violet-200: var(--color-blue-200);
+    --color-violet-300: var(--color-blue-300);
+    --color-violet-400: var(--color-blue-400);
+    --color-violet-500: var(--color-blue-500);
+    --color-violet-600: var(--color-blue-600);
+    --color-violet-700: var(--color-blue-700);
+    --color-violet-800: var(--color-blue-800);
+    --color-violet-900: var(--color-blue-900);
+    --color-violet-950: var(--color-blue-950);
+    --color-purple-50: var(--color-blue-50);
+    --color-purple-100: var(--color-blue-100);
+    --color-purple-200: var(--color-blue-200);
+    --color-purple-300: var(--color-blue-300);
+    --color-purple-400: var(--color-blue-400);
+    --color-purple-500: var(--color-blue-500);
+    --color-purple-600: var(--color-blue-600);
+    --color-purple-700: var(--color-blue-700);
+    --color-purple-800: var(--color-blue-800);
+    --color-purple-900: var(--color-blue-900);
+    --color-purple-950: var(--color-blue-950);
+    --color-fuchsia-50: var(--color-blue-50);
+    --color-fuchsia-100: var(--color-blue-100);
+    --color-fuchsia-200: var(--color-blue-200);
+    --color-fuchsia-300: var(--color-blue-300);
+    --color-fuchsia-400: var(--color-blue-400);
+    --color-fuchsia-500: var(--color-blue-500);
+    --color-fuchsia-600: var(--color-blue-600);
+    --color-fuchsia-700: var(--color-blue-700);
+    --color-fuchsia-800: var(--color-blue-800);
+    --color-fuchsia-900: var(--color-blue-900);
+    --color-fuchsia-950: var(--color-blue-950);
+    --color-sky-50: var(--color-blue-50);
+    --color-sky-100: var(--color-blue-100);
+    --color-sky-200: var(--color-blue-200);
+    --color-sky-300: var(--color-blue-300);
+    --color-sky-400: var(--color-blue-400);
+    --color-sky-500: var(--color-blue-500);
+    --color-sky-600: var(--color-blue-600);
+    --color-sky-700: var(--color-blue-700);
+    --color-sky-800: var(--color-blue-800);
+    --color-sky-900: var(--color-blue-900);
+    --color-sky-950: var(--color-blue-950);
+    --color-cyan-50: var(--color-blue-50);
+    --color-cyan-100: var(--color-blue-100);
+    --color-cyan-200: var(--color-blue-200);
+    --color-cyan-300: var(--color-blue-300);
+    --color-cyan-400: var(--color-blue-400);
+    --color-cyan-500: var(--color-blue-500);
+    --color-cyan-600: var(--color-blue-600);
+    --color-cyan-700: var(--color-blue-700);
+    --color-cyan-800: var(--color-blue-800);
+    --color-cyan-900: var(--color-blue-900);
+    --color-cyan-950: var(--color-blue-950);
+    --color-teal-50: var(--color-blue-50);
+    --color-teal-100: var(--color-blue-100);
+    --color-teal-200: var(--color-blue-200);
+    --color-teal-300: var(--color-blue-300);
+    --color-teal-400: var(--color-blue-400);
+    --color-teal-500: var(--color-blue-500);
+    --color-teal-600: var(--color-blue-600);
+    --color-teal-700: var(--color-blue-700);
+    --color-teal-800: var(--color-blue-800);
+    --color-teal-900: var(--color-blue-900);
+    --color-teal-950: var(--color-blue-950);
+    --color-pink-50: var(--color-rose-50);
+    --color-pink-100: var(--color-rose-100);
+    --color-pink-200: var(--color-rose-200);
+    --color-pink-300: var(--color-rose-300);
+    --color-pink-400: var(--color-rose-400);
+    --color-pink-500: var(--color-rose-500);
+    --color-pink-600: var(--color-rose-600);
+    --color-pink-700: var(--color-rose-700);
+    --color-pink-800: var(--color-rose-800);
+    --color-pink-900: var(--color-rose-900);
+    --color-pink-950: var(--color-rose-950);
+    --color-orange-50: var(--color-amber-50);
+    --color-orange-100: var(--color-amber-100);
+    --color-orange-200: var(--color-amber-200);
+    --color-orange-300: var(--color-amber-300);
+    --color-orange-400: var(--color-amber-400);
+    --color-orange-500: var(--color-amber-500);
+    --color-orange-600: var(--color-amber-600);
+    --color-orange-700: var(--color-amber-700);
+    --color-orange-800: var(--color-amber-800);
+    --color-orange-900: var(--color-amber-900);
+    --color-orange-950: var(--color-amber-950);
+}
+
+:root { --chart-1: #2a78d6; --chart-2: #eb6834; }
+:root.dark { --chart-1: #3987e5; --chart-2: #d95926; }
+
+.font-mono { font-variant-numeric: tabular-nums; }
+
+/* Older pages set labels in tiny capitals; until they use the shared components, read them as text. */
+.uppercase { text-transform: none; }
+.tracking-wider, .tracking-widest, .tracking-wide { letter-spacing: normal; }
+.text-\[9px\], .text-\[10px\] { font-size: 0.6875rem; }
+.text-\[11px\] { font-size: 0.75rem; }
 
 /* daisyUI configuration */
 @plugin "daisyui" {

@@ -1,33 +1,60 @@
 import { useState } from 'react';
-import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Head, router, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import {
-    Briefcase,
     PlusCircle,
     Search,
-    Building2,
-    FileCheck2,
-    Shield,
-    DollarSign,
-    Users,
-    Phone,
-    Mail,
-    X,
-    CheckCircle2,
-    Clock,
-    FileText,
-    ChevronRight,
 } from 'lucide-react';
+import CreateSubcontractorModal from '@/Components/Contracts/CreateSubcontractorModal';
+import SubcontractorCards from '@/Components/Contracts/SubcontractorCards';
+import SubcontractorDetailModal from '@/Components/Contracts/SubcontractorDetailModal';
+import SubcontractorMetrics from '@/Components/Contracts/SubcontractorMetrics';
+import SubmitCertificateModal from '@/Components/Contracts/SubmitCertificateModal';
 
 export default function Index({
     subcontractors,
     projects = [],
     totals = {},
     filters = {},
+    costCodes = [],
+    canPay = false,
 }) {
+    const today = new Date().toISOString().slice(0, 10);
+    const payForm = useForm({ amount: '', payment_date: today, payment_method: 'Bank Transfer', reference: '', withholding_rate: '' });
+    const [payingCert, setPayingCert] = useState(null);
+    const [releasing, setReleasing] = useState(false);
+    const submitPayment = (url) => (e) => {
+        e.preventDefault();
+        payForm.post(url, { preserveScroll: true, onSuccess: () => { payForm.reset(); setPayingCert(null); setReleasing(false); setSelectedSubForView(null); } });
+    };
+    const fieldCls = 'px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[11px]';
+    const paymentFields = (max) => (
+        <div className="grid grid-cols-2 gap-2 pt-2">
+            <input type="number" min="0.01" step="0.01" max={max} required value={payForm.data.amount} onChange={(e) => payForm.setData('amount', e.target.value)} placeholder={`Amount (max ${Number(max).toLocaleString()})`} className={`${fieldCls} font-mono`} aria-label="Amount" />
+            <input type="date" required max={today} value={payForm.data.payment_date} onChange={(e) => payForm.setData('payment_date', e.target.value)} className={fieldCls} aria-label="Payment date" />
+            <select value={payForm.data.payment_method} onChange={(e) => payForm.setData('payment_method', e.target.value)} className={fieldCls} aria-label="Method">
+                {['Bank Transfer', 'CPO', 'Cheque', 'Cash'].map((m) => <option key={m}>{m}</option>)}
+            </select>
+            <input type="number" min="0" max="100" step="0.01" value={payForm.data.withholding_rate} onChange={(e) => payForm.setData('withholding_rate', e.target.value)} placeholder="WHT % (auto 2%)" className={fieldCls} aria-label="Withholding rate" />
+            <input value={payForm.data.reference} onChange={(e) => payForm.setData('reference', e.target.value)} placeholder="Reference" className={`${fieldCls} col-span-2`} aria-label="Reference" />
+            {Object.values(payForm.errors).length > 0 && <p className="col-span-2 text-[11px] text-rose-600">{Object.values(payForm.errors).join(' ')}</p>}
+            <button type="submit" disabled={payForm.processing} className="col-span-2 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px]">Record payment</button>
+        </div>
+    );
+    const approveCertificate = (cert) => {
+        if (!confirm(`Approve certificate #${cert.certificate_number} for net ETB ${Number(cert.net_payable).toLocaleString()}? It will be posted to the ledger.`)) return;
+        router.post(`/contracts/certificates/${cert.id}/approve`, {}, { preserveScroll: true, onSuccess: () => setSelectedSubForView(null) });
+    };
+
+    const rejectCertificate = (cert) => {
+        const reason = window.prompt(`Reason for rejecting certificate #${cert.certificate_number}?`);
+        if (!reason) return;
+        router.post(`/contracts/certificates/${cert.id}/reject`, { rejection_reason: reason }, { preserveScroll: true, onSuccess: () => setSelectedSubForView(null) });
+    };
+
     const [search, setSearch] = useState(filters.q || '');
     const [projectFilter, setProjectFilter] = useState(filters.project_id || '');
-    const [statusFilter, setStatusFilter] = useState(filters.status || '');
+    const statusFilter = filters.status || '';
 
     const [showCreateModal, setShowCreateModal] = useState(false);
     const [selectedSubForCert, setSelectedSubForCert] = useState(null);
@@ -36,6 +63,7 @@ export default function Index({
     // Form: Create Subcontractor
     const createForm = useForm({
         project_id: projects.length > 0 ? projects[0].id : '',
+        project_cost_code_id: '',
         name: '',
         trade: 'Masonry & Concrete Works',
         contract_number: '',
@@ -122,51 +150,7 @@ export default function Index({
                 </div>
 
                 {/* Metric Strip */}
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                    <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs">
-                        <div className="flex items-center gap-2 text-slate-400 text-xs font-semibold">
-                            <Briefcase className="w-4 h-4 text-blue-500" />
-                            <span>Trade Contracts</span>
-                        </div>
-                        <div className="text-xl font-black text-slate-900 dark:text-white mt-1 font-mono">
-                            {totals.total_subcontractors || 0}
-                        </div>
-                        <div className="text-[10px] text-slate-400 mt-0.5">Specialty partners</div>
-                    </div>
-
-                    <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs">
-                        <div className="flex items-center gap-2 text-slate-400 text-xs font-semibold">
-                            <DollarSign className="w-4 h-4 text-emerald-500" />
-                            <span>Contracted Sum</span>
-                        </div>
-                        <div className="text-xl font-black text-slate-900 dark:text-white mt-1 font-mono">
-                            ETB {((totals.total_contract_sum || 0) / 1000000).toFixed(2)}M
-                        </div>
-                        <div className="text-[10px] text-slate-400 mt-0.5">Total commitment value</div>
-                    </div>
-
-                    <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs">
-                        <div className="flex items-center gap-2 text-slate-400 text-xs font-semibold">
-                            <FileCheck2 className="w-4 h-4 text-indigo-500" />
-                            <span>Certified Works</span>
-                        </div>
-                        <div className="text-xl font-black text-indigo-600 dark:text-indigo-400 mt-1 font-mono">
-                            ETB {((totals.total_certified_gross || 0) / 1000).toFixed(1)}K
-                        </div>
-                        <div className="text-[10px] text-slate-400 mt-0.5">Approved valuations</div>
-                    </div>
-
-                    <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs">
-                        <div className="flex items-center gap-2 text-slate-400 text-xs font-semibold">
-                            <Shield className="w-4 h-4 text-amber-500" />
-                            <span>Retention Held</span>
-                        </div>
-                        <div className="text-xl font-black text-amber-600 dark:text-amber-400 mt-1 font-mono">
-                            ETB {((totals.total_retention_held || 0) / 1000).toFixed(1)}K
-                        </div>
-                        <div className="text-[10px] text-slate-400 mt-0.5">Security against defects</div>
-                    </div>
-                </div>
+                <SubcontractorMetrics totals={totals} />
 
                 {/* Filters */}
                 <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs">
@@ -203,468 +187,58 @@ export default function Index({
                 </div>
 
                 {/* Subcontractors Cards Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {subList.length === 0 ? (
-                        <div className="col-span-full py-12 text-center text-slate-400 text-xs bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
-                            No trade subcontractors registered yet. Click "Register Trade Contract" to add one.
-                        </div>
-                    ) : (
-                        subList.map((sub) => {
-                            const contractSum = Number(sub.contract_sum) || 0;
-                            const certified = Number(sub.total_certified) || 0;
-                            const remaining = Number(sub.remaining_balance) || 0;
-                            const percent = contractSum > 0 ? Math.min(100, Math.round((certified / contractSum) * 100)) : 0;
-                            const certs = sub.certificates || [];
-
-                            return (
-                                <div
-                                    key={sub.id}
-                                    className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs flex flex-col justify-between space-y-4"
-                                >
-                                    <div>
-                                        <div className="flex items-start justify-between gap-2">
-                                            <div>
-                                                <h3 className="font-bold text-slate-900 dark:text-white text-sm">
-                                                    {sub.name}
-                                                </h3>
-                                                <div className="text-[11px] text-blue-600 dark:text-blue-400 font-semibold">
-                                                    {sub.trade}
-                                                </div>
-                                            </div>
-                                            <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                                                {sub.contract_number}
-                                            </span>
-                                        </div>
-
-                                        <div className="flex items-center gap-1.5 text-xs text-slate-500 mt-2">
-                                            <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                                            <span className="truncate">{sub.project?.name || 'Corporate Multi-Site'}</span>
-                                        </div>
-
-                                        {/* Financial Progress */}
-                                        <div className="mt-4 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 space-y-2">
-                                            <div className="flex justify-between items-center text-xs">
-                                                <span className="text-slate-400">Contract Value:</span>
-                                                <span className="font-mono font-bold text-slate-900 dark:text-white">
-                                                    ETB {Number(contractSum).toLocaleString()}
-                                                </span>
-                                            </div>
-                                            <div className="flex justify-between items-center text-xs">
-                                                <span className="text-slate-400">Certified to Date:</span>
-                                                <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">
-                                                    ETB {Number(certified).toLocaleString()}
-                                                </span>
-                                            </div>
-                                            <div className="flex justify-between items-center text-xs">
-                                                <span className="text-slate-400">Remaining Commitment:</span>
-                                                <span className="font-mono font-semibold text-slate-600 dark:text-slate-300">
-                                                    ETB {Number(remaining).toLocaleString()}
-                                                </span>
-                                            </div>
-
-                                            {/* Progress Bar */}
-                                            <div className="pt-1">
-                                                <div className="flex justify-between text-[10px] text-slate-400 mb-1 font-semibold">
-                                                    <span>Financial Progress</span>
-                                                    <span>{percent}%</span>
-                                                </div>
-                                                <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
-                                                    <div
-                                                        className="h-full rounded-full bg-blue-600"
-                                                        style={{ width: `${percent}%` }}
-                                                    />
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        {/* Contact Person */}
-                                        {sub.contact_person && (
-                                            <div className="flex items-center gap-3 text-[11px] text-slate-500 mt-3">
-                                                <span>👤 {sub.contact_person}</span>
-                                                {sub.phone && <span>📞 {sub.phone}</span>}
-                                            </div>
-                                        )}
-                                    </div>
-
-                                    <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-                                        <button
-                                            type="button"
-                                            onClick={() => setSelectedSubForView(sub)}
-                                            className="text-xs font-bold text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
-                                        >
-                                            View IPCs ({certs.length})
-                                        </button>
-
-                                        <button
-                                            type="button"
-                                            onClick={() => setSelectedSubForCert(sub)}
-                                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100 text-blue-700 dark:text-blue-300 text-xs font-bold transition-colors cursor-pointer"
-                                        >
-                                            <FileCheck2 className="w-3.5 h-3.5" />
-                                            <span>Issue IPC</span>
-                                        </button>
-                                    </div>
-                                </div>
-                            );
-                        })
-                    )}
-                </div>
+                <SubcontractorCards
+                    setSelectedSubForCert={setSelectedSubForCert}
+                    setSelectedSubForView={setSelectedSubForView}
+                    subList={subList}
+                />
 
                 {/* Create Subcontractor Modal */}
                 {showCreateModal && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-                        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto space-y-4">
-                            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-                                <h3 className="font-extrabold text-slate-900 dark:text-white text-base">
-                                    Register Specialty Trade Contract
-                                </h3>
-                                <button
-                                    onClick={() => setShowCreateModal(false)}
-                                    className="p-1 rounded-lg text-slate-400 hover:text-slate-600"
-                                >
-                                    <X className="w-4 h-4" />
-                                </button>
-                            </div>
-
-                            <form onSubmit={handleCreateSubmit} className="space-y-4">
-                                <div>
-                                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                                        Subcontractor / Trade Firm Name <span className="text-rose-500">*</span>
-                                    </label>
-                                    <input
-                                        type="text"
-                                        required
-                                        value={createForm.data.name}
-                                        onChange={(e) => createForm.setData('name', e.target.value)}
-                                        placeholder="e.g. Abyssinia Steel Fixing PLC"
-                                        className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white"
-                                    />
-                                </div>
-
-                                <div className="grid grid-cols-2 gap-3">
-                                    <div>
-                                        <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                                            Specialty Trade <span className="text-rose-500">*</span>
-                                        </label>
-                                        <select
-                                            value={createForm.data.trade}
-                                            onChange={(e) => createForm.setData('trade', e.target.value)}
-                                            className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white"
-                                        >
-                                            <option value="Masonry & Concrete Works">Masonry & Concrete</option>
-                                            <option value="Steel Fixing & Rebar">Steel Fixing & Rebar</option>
-                                            <option value="Formwork & Scaffolding">Formwork & Scaffolding</option>
-                                            <option value="Electrical Installation">Electrical Installation</option>
-                                            <option value="Plumbing & Sanitary">Plumbing & Sanitary</option>
-                                            <option value="Plastering & Painting">Plastering & Painting</option>
-                                            <option value="Earthworks & Excavation">Earthworks & Excavation</option>
-                                        </select>
-                                    </div>
-
-                                    <div>
-                                        <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                                            Assigned Project
-                                        </label>
-                                        <select
-                                            value={createForm.data.project_id}
-                                            onChange={(e) => createForm.setData('project_id', e.target.value)}
-                                            className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white"
-                                        >
-                                            <option value="">Company-Wide / Multiple</option>
-                                            {projects.map((p) => (
-                                                <option key={p.id} value={p.id}>{p.name}</option>
-                                            ))}
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div className="grid grid-cols-2 gap-3">
-                                    <div>
-                                        <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                                            Total Contract Sum (ETB) <span className="text-rose-500">*</span>
-                                        </label>
-                                        <input
-                                            type="number"
-                                            step="0.01"
-                                            required
-                                            value={createForm.data.contract_sum}
-                                            onChange={(e) => createForm.setData('contract_sum', e.target.value)}
-                                            placeholder="500,000.00"
-                                            className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white font-mono"
-                                        />
-                                    </div>
-
-                                    <div>
-                                        <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                                            Contract Number
-                                        </label>
-                                        <input
-                                            type="text"
-                                            value={createForm.data.contract_number}
-                                            onChange={(e) => createForm.setData('contract_number', e.target.value)}
-                                            placeholder="Auto-generated if blank"
-                                            className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white"
-                                        />
-                                    </div>
-                                </div>
-
-                                <div className="grid grid-cols-2 gap-3">
-                                    <div>
-                                        <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                                            Contact Person
-                                        </label>
-                                        <input
-                                            type="text"
-                                            value={createForm.data.contact_person}
-                                            onChange={(e) => createForm.setData('contact_person', e.target.value)}
-                                            className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white"
-                                        />
-                                    </div>
-                                    <div>
-                                        <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                                            Phone Number
-                                        </label>
-                                        <input
-                                            type="text"
-                                            value={createForm.data.phone}
-                                            onChange={(e) => createForm.setData('phone', e.target.value)}
-                                            placeholder="+251 9..."
-                                            className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white"
-                                        />
-                                    </div>
-                                </div>
-
-                                <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2">
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowCreateModal(false)}
-                                        className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-bold"
-                                    >
-                                        Cancel
-                                    </button>
-                                    <button
-                                        type="submit"
-                                        disabled={createForm.processing}
-                                        className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs cursor-pointer"
-                                    >
-                                        Register Contract
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
+                        <CreateSubcontractorModal
+                            costCodes={costCodes}
+                            createForm={createForm}
+                            handleCreateSubmit={handleCreateSubmit}
+                            projects={projects}
+                            setShowCreateModal={setShowCreateModal}
+                        />
                     </div>
                 )}
 
                 {/* Issue Interim Payment Certificate Modal */}
                 {selectedSubForCert && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-                        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 w-full max-w-lg space-y-4">
-                            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-                                <div>
-                                    <h3 className="font-extrabold text-slate-900 dark:text-white text-base">
-                                        Issue Interim Payment Certificate (IPC)
-                                    </h3>
-                                    <p className="text-xs text-slate-400">
-                                        {selectedSubForCert.name} • {selectedSubForCert.trade}
-                                    </p>
-                                </div>
-                                <button
-                                    onClick={() => setSelectedSubForCert(null)}
-                                    className="p-1 rounded-lg text-slate-400 hover:text-slate-600"
-                                >
-                                    <X className="w-4 h-4" />
-                                </button>
-                            </div>
-
-                            <form onSubmit={handleCertSubmit} className="space-y-4">
-                                <div className="grid grid-cols-2 gap-3">
-                                    <div>
-                                        <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                                            Period Start
-                                        </label>
-                                        <input
-                                            type="date"
-                                            required
-                                            value={certForm.data.period_start}
-                                            onChange={(e) => certForm.setData('period_start', e.target.value)}
-                                            className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white"
-                                        />
-                                    </div>
-                                    <div>
-                                        <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                                            Period End
-                                        </label>
-                                        <input
-                                            type="date"
-                                            required
-                                            value={certForm.data.period_end}
-                                            onChange={(e) => certForm.setData('period_end', e.target.value)}
-                                            className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white"
-                                        />
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                                        Work Measured & Items Executed <span className="text-rose-500">*</span>
-                                    </label>
-                                    <textarea
-                                        rows={3}
-                                        required
-                                        value={certForm.data.work_description}
-                                        onChange={(e) => certForm.setData('work_description', e.target.value)}
-                                        placeholder="e.g. 450 m2 Hollow Concrete Block (HCB) wall at 2nd floor, curing completed, joint inspections passed."
-                                        className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white"
-                                    />
-                                </div>
-
-                                <div className="grid grid-cols-2 gap-3">
-                                    <div>
-                                        <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                                            Gross Valuation Amount (ETB) <span className="text-rose-500">*</span>
-                                        </label>
-                                        <input
-                                            type="number"
-                                            step="0.01"
-                                            required
-                                            value={certForm.data.gross_amount}
-                                            onChange={(e) => certForm.setData('gross_amount', e.target.value)}
-                                            placeholder="100,000.00"
-                                            className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white font-mono"
-                                        />
-                                    </div>
-                                    <div>
-                                        <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                                            Retention Deducted (%)
-                                        </label>
-                                        <input
-                                            type="number"
-                                            step="0.1"
-                                            min="0"
-                                            max="100"
-                                            value={certForm.data.retention_percent}
-                                            onChange={(e) => certForm.setData('retention_percent', e.target.value)}
-                                            className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white font-mono"
-                                        />
-                                    </div>
-                                </div>
-
-                                {/* Live Breakdown Box */}
-                                <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-1.5 text-xs">
-                                    <div className="flex justify-between text-slate-500">
-                                        <span>Gross Work Valuation:</span>
-                                        <span className="font-mono font-bold text-slate-900 dark:text-white">
-                                            ETB {grossVal.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                                        </span>
-                                    </div>
-                                    <div className="flex justify-between text-amber-600 dark:text-amber-400">
-                                        <span>Less Retention ({retentionRate}%):</span>
-                                        <span className="font-mono font-bold">
-                                            - ETB {computedRetention.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                                        </span>
-                                    </div>
-                                    <div className="pt-1.5 border-t border-slate-200 dark:border-slate-700 flex justify-between font-black text-emerald-600 dark:text-emerald-400 text-sm">
-                                        <span>Net Certified Payable:</span>
-                                        <span className="font-mono">
-                                            ETB {computedNet.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                                        </span>
-                                    </div>
-                                </div>
-
-                                <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2">
-                                    <button
-                                        type="button"
-                                        onClick={() => setSelectedSubForCert(null)}
-                                        className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-bold"
-                                    >
-                                        Cancel
-                                    </button>
-                                    <button
-                                        type="submit"
-                                        disabled={certForm.processing}
-                                        className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs cursor-pointer shadow-md shadow-blue-600/20"
-                                    >
-                                        Authorize & Issue IPC
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
+                        <SubmitCertificateModal
+                            certForm={certForm}
+                            computedNet={computedNet}
+                            computedRetention={computedRetention}
+                            grossVal={grossVal}
+                            handleCertSubmit={handleCertSubmit}
+                            retentionRate={retentionRate}
+                            selectedSubForCert={selectedSubForCert}
+                            setSelectedSubForCert={setSelectedSubForCert}
+                        />
                     </div>
                 )}
 
                 {/* View Past Certificates Modal */}
                 {selectedSubForView && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-                        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto space-y-4">
-                            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-                                <div>
-                                    <h3 className="font-extrabold text-slate-900 dark:text-white text-base">
-                                        Payment Certificates Registry
-                                    </h3>
-                                    <p className="text-xs text-slate-400">
-                                        {selectedSubForView.name} • {selectedSubForView.contract_number}
-                                    </p>
-                                </div>
-                                <button
-                                    onClick={() => setSelectedSubForView(null)}
-                                    className="p-1 rounded-lg text-slate-400 hover:text-slate-600"
-                                >
-                                    <X className="w-4 h-4" />
-                                </button>
-                            </div>
-
-                            {(!selectedSubForView.certificates || selectedSubForView.certificates.length === 0) ? (
-                                <div className="py-8 text-center text-xs text-slate-400">
-                                    No payment certificates issued yet for this subcontractor contract.
-                                </div>
-                            ) : (
-                                <div className="space-y-3">
-                                    {selectedSubForView.certificates.map((cert) => (
-                                        <div
-                                            key={cert.id}
-                                            className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 space-y-2 text-xs"
-                                        >
-                                            <div className="flex items-center justify-between">
-                                                <div className="font-mono font-bold text-blue-600 dark:text-blue-400">
-                                                    #{cert.certificate_number}
-                                                </div>
-                                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
-                                                    {cert.status}
-                                                </span>
-                                            </div>
-
-                                            <p className="text-slate-700 dark:text-slate-300 text-[11px] leading-relaxed">
-                                                {cert.work_description}
-                                            </p>
-
-                                            <div className="grid grid-cols-3 gap-2 pt-1 border-t border-slate-200/60 dark:border-slate-700/60 font-mono text-[11px]">
-                                                <div>
-                                                    <span className="text-slate-400 block text-[9px]">Gross</span>
-                                                    <span className="font-bold">ETB {Number(cert.gross_amount).toLocaleString()}</span>
-                                                </div>
-                                                <div>
-                                                    <span className="text-slate-400 block text-[9px]">Retention ({cert.retention_percent}%)</span>
-                                                    <span className="font-bold text-amber-600">ETB {Number(cert.retention_amount).toLocaleString()}</span>
-                                                </div>
-                                                <div>
-                                                    <span className="text-slate-400 block text-[9px]">Net Payable</span>
-                                                    <span className="font-bold text-emerald-600">ETB {Number(cert.net_payable).toLocaleString()}</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            )}
-
-                            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 text-right">
-                                <button
-                                    onClick={() => setSelectedSubForView(null)}
-                                    className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs"
-                                >
-                                    Close
-                                </button>
-                            </div>
-                        </div>
+                        <SubcontractorDetailModal
+                            approveCertificate={approveCertificate}
+                            canPay={canPay}
+                            payForm={payForm}
+                            payingCert={payingCert}
+                            paymentFields={paymentFields}
+                            rejectCertificate={rejectCertificate}
+                            releasing={releasing}
+                            selectedSubForView={selectedSubForView}
+                            setPayingCert={setPayingCert}
+                            setReleasing={setReleasing}
+                            setSelectedSubForView={setSelectedSubForView}
+                            submitPayment={submitPayment}
+                        />
                     </div>
                 )}
             </div>

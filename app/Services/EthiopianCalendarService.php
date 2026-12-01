@@ -7,6 +7,7 @@ namespace App\Services;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use DateTimeInterface;
+use InvalidArgumentException;
 
 /**
  * High-accuracy astronomical conversion between Gregorian Calendar (GC)
@@ -73,7 +74,6 @@ class EthiopianCalendarService
     /**
      * Converts a Gregorian date into full Ethiopian Calendar (EC) metadata.
      *
-     * @param CarbonInterface|DateTimeInterface|string|null $date
      * @return array{
      *     year: int,
      *     month: int,
@@ -110,8 +110,8 @@ class EthiopianCalendarService
 
         $monthAm = self::AMHARIC_MONTHS[$ethMonth] ?? '';
         $monthEn = self::ENGLISH_MONTHS[$ethMonth] ?? '';
-        $dayAm = self::AMHARIC_DAYS[$dayOfWeek] ?? '';
-        $dayEn = self::ENGLISH_DAYS[$dayOfWeek] ?? '';
+        $dayAm = self::AMHARIC_DAYS[$dayOfWeek];
+        $dayEn = self::ENGLISH_DAYS[$dayOfWeek];
 
         return [
             'year' => $ethYear,
@@ -145,6 +145,7 @@ class EthiopianCalendarService
     public static function format(CarbonInterface|DateTimeInterface|string|null $date = null, string $locale = 'am'): string
     {
         $ec = self::toEthiopian($date);
+
         return $locale === 'am' ? $ec['formatted_am'] : $ec['formatted_en'];
     }
 
@@ -181,7 +182,7 @@ class EthiopianCalendarService
             return self::isLeapYear($ethiopianYear) ? 6 : 5;
         }
 
-        throw new \InvalidArgumentException("Invalid Ethiopian month: {$ethiopianMonth}");
+        throw new InvalidArgumentException("Invalid Ethiopian month: {$ethiopianMonth}");
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -11,7 +12,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
+use Laravel\Sanctum\Contracts\HasAbilities;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthController extends Controller
 {
@@ -38,7 +40,8 @@ class AuthController extends Controller
             ], 429);
         }
 
-        if (! Auth::attempt(['email' => $credentials['email'], 'password' => $credentials['password']])) {
+        // Validate without logging in: API clients authenticate with the token, never a web session.
+        if (! Auth::validate(['email' => $credentials['email'], 'password' => $credentials['password']])) {
             RateLimiter::hit($throttleKey, 60);
 
             return response()->json([
@@ -49,10 +52,9 @@ class AuthController extends Controller
         RateLimiter::clear($throttleKey);
 
         /** @var User $user */
-        $user = Auth::user();
+        $user = User::where('email', $credentials['email'])->firstOrFail();
 
-        // Check if user account is soft-deleted or inactive
-        if (method_exists($user, 'trashed') && $user->trashed()) {
+        if (! $user->isActive()) {
             return response()->json([
                 'message' => 'This account has been deactivated. Contact your administrator.',
             ], 403);
@@ -90,6 +92,9 @@ class AuthController extends Controller
         /** @var User $user */
         $user = $request->user();
 
+        /** @var HasAbilities|null $token */
+        $token = $user->currentAccessToken();
+
         return response()->json([
             'user' => [
                 'id' => $user->id,
@@ -102,17 +107,19 @@ class AuthController extends Controller
                 'permissions' => $user->getAllPermissions()->pluck('name'),
                 'employee' => $user->employee ? [
                     'id' => $user->employee->id,
-                    'department' => $user->employee->department?->name,
-                    'position' => $user->employee->position?->title,
+                    // department / position accessors already return the name (string).
+                    'department' => $user->employee->department,
+                    'position' => $user->employee->position,
                     'phone' => $user->employee->phone,
                     'status' => $user->employee->status,
                 ] : null,
             ],
-            'current_token' => [
-                'name' => $user->currentAccessToken()?->name,
-                'abilities' => $user->currentAccessToken()?->abilities ?? [],
-                'last_used_at' => $user->currentAccessToken()?->last_used_at,
-            ],
+            // Session-authenticated requests carry a TransientToken without these fields.
+            'current_token' => $token instanceof PersonalAccessToken ? [
+                'name' => $token->name,
+                'abilities' => $token->abilities ?? [],
+                'last_used_at' => $token->last_used_at,
+            ] : ['name' => null, 'abilities' => [], 'last_used_at' => null],
         ]);
     }
 
@@ -132,8 +139,12 @@ class AuthController extends Controller
             ]);
         }
 
-        // Revoke only the current device's token
-        $user->currentAccessToken()?->delete();
+        // Revoke only the current device's token (session logins have no stored token).
+        /** @var HasAbilities|null $token */
+        $token = $user->currentAccessToken();
+        if ($token instanceof PersonalAccessToken) {
+            $token->delete();
+        }
 
         return response()->json([
             'message' => 'Successfully logged out from this device.',
@@ -147,15 +158,13 @@ class AuthController extends Controller
      */
     private function resolveTokenAbilities(User $user): array
     {
-        $role = strtolower((string) ($user->role ?? ''));
-
-        if (str_contains($role, 'admin')) {
+        if ($user->hasRole(UserRole::Administrator->value)) {
             return ['*'];
         }
 
         $abilities = ['profile:read'];
 
-        if (str_contains($role, 'financ')) {
+        if ($user->hasRole(UserRole::FinancialManager->value)) {
             $abilities = array_merge($abilities, [
                 'finance:read',
                 'finance:write',
@@ -166,7 +175,7 @@ class AuthController extends Controller
             ]);
         }
 
-        if (str_contains($role, 'hr') || str_contains($role, 'human')) {
+        if ($user->hasRole(UserRole::HumanResourceManager->value)) {
             $abilities = array_merge($abilities, [
                 'hr:read',
                 'hr:write',
@@ -178,7 +187,7 @@ class AuthController extends Controller
             ]);
         }
 
-        if (str_contains($role, 'inventory')) {
+        if ($user->hasRole(UserRole::InventoryManager->value)) {
             $abilities = array_merge($abilities, [
                 'inventory:read',
                 'inventory:write',
@@ -194,4 +203,3 @@ class AuthController extends Controller
         return array_values(array_unique($abilities));
     }
 }
-

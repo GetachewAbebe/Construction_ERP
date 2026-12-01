@@ -1,26 +1,28 @@
-import { Head, Link } from '@inertiajs/react';
+import { Link, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import {
-    Receipt,
     ArrowLeft,
     Printer,
-    Building2,
-    Calendar,
-    DollarSign,
-    User,
     CheckCircle2,
     Clock,
-    XCircle,
     FileText,
     ExternalLink,
     Download,
 } from 'lucide-react';
 import CalendarDate from '@/Components/CalendarDate';
 
-export default function Show({ expense }) {
+export default function Show({ expense, amountOwed = 0, canPay = false, paidBy = null }) {
     const handlePrint = () => {
         window.print();
     };
+
+    const today = new Date().toISOString().slice(0, 10);
+    const payment = useForm({ paid_at: today, payment_method: 'Cash', payment_reference: '' });
+    const submitPayment = (e) => {
+        e.preventDefault();
+        payment.post(`/finance/expenses/${expense.id}/pay`, { preserveScroll: true });
+    };
+    const fieldClass = 'w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-900/20';
 
     const voucherId = `EXP-${String(expense.id).padStart(5, '0')}`;
     const amount = Number(expense.amount) || 0;
@@ -57,6 +59,51 @@ export default function Show({ expense }) {
                         </button>
                     </div>
                 </div>
+
+                {/* Payment (screen only) */}
+                {expense.status === 'approved' && (
+                    <div className="print:hidden no-print">
+                        {expense.payment_status === 'paid' ? (
+                            <div className="rounded-2xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50 dark:bg-emerald-950/30 p-4 text-xs text-emerald-800 dark:text-emerald-200 flex flex-wrap items-center gap-2">
+                                <CheckCircle2 className="w-4 h-4" />
+                                <strong>Paid</strong>
+                                {expense.paid_at && <span>on {String(expense.paid_at).slice(0, 10)}</span>}
+                                {expense.payment_method && <span>· {expense.payment_method}</span>}
+                                {expense.payment_reference && <span>· ref {expense.payment_reference}</span>}
+                                {paidBy && <span>· by {paidBy}</span>}
+                            </div>
+                        ) : canPay ? (
+                            <form onSubmit={submitPayment} className="rounded-2xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/60 dark:bg-amber-950/20 p-4 space-y-3">
+                                <div className="flex items-center gap-2 text-xs font-bold text-amber-800 dark:text-amber-200">
+                                    <Clock className="w-4 h-4" />
+                                    Approved, awaiting payment of ETB {Number(amountOwed).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                </div>
+                                <div className="grid gap-3 sm:grid-cols-4">
+                                    <label className="text-xs font-bold text-slate-600 dark:text-slate-300">
+                                        <span className="block mb-1">Paid on</span>
+                                        <input type="date" required max={today} value={payment.data.paid_at} onChange={(e) => payment.setData('paid_at', e.target.value)} className={fieldClass} />
+                                    </label>
+                                    <label className="text-xs font-bold text-slate-600 dark:text-slate-300">
+                                        <span className="block mb-1">Method</span>
+                                        <select value={payment.data.payment_method} onChange={(e) => payment.setData('payment_method', e.target.value)} className={fieldClass}>
+                                            {['Cash', 'Bank Transfer', 'CPO', 'Cheque', 'telebirr'].map((m) => <option key={m}>{m}</option>)}
+                                        </select>
+                                    </label>
+                                    <label className="text-xs font-bold text-slate-600 dark:text-slate-300">
+                                        <span className="block mb-1">Reference</span>
+                                        <input value={payment.data.payment_reference} onChange={(e) => payment.setData('payment_reference', e.target.value)} className={fieldClass} placeholder="Cheque / TT / receipt no." />
+                                    </label>
+                                    <div className="flex items-end">
+                                        <button type="submit" disabled={payment.processing} className="w-full px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold text-xs">
+                                            Record payment
+                                        </button>
+                                    </div>
+                                </div>
+                                {Object.values(payment.errors).length > 0 && <p className="text-xs text-rose-600">{Object.values(payment.errors).join(' ')}</p>}
+                            </form>
+                        ) : null}
+                    </div>
+                )}
 
                 {/* Voucher Card (Print-styled) */}
                 <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 shadow-sm space-y-8 print:border-none print:shadow-none print:p-0">
@@ -147,7 +194,7 @@ export default function Show({ expense }) {
                                     Official Receipt / Invoice Evidence
                                 </span>
                                 <a
-                                    href={expense.attachment_url || `/storage/${expense.attachment_path}`}
+                                    href={expense.attachment_url}
                                     target="_blank"
                                     rel="noreferrer"
                                     className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline"
@@ -160,7 +207,7 @@ export default function Show({ expense }) {
                             {/\.(jpg|jpeg|png|webp)$/i.test(expense.attachment_path) ? (
                                 <div className="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 max-h-80 flex items-center justify-center">
                                     <img
-                                        src={expense.attachment_url || `/storage/${expense.attachment_path}`}
+                                        src={expense.attachment_url}
                                         alt="Expense Receipt"
                                         className="max-h-80 w-auto object-contain rounded-lg"
                                     />
@@ -181,7 +228,7 @@ export default function Show({ expense }) {
                                         </div>
                                     </div>
                                     <a
-                                        href={expense.attachment_url || `/storage/${expense.attachment_path}`}
+                                        href={expense.attachment_url}
                                         target="_blank"
                                         rel="noreferrer"
                                         download

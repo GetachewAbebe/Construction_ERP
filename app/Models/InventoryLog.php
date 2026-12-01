@@ -4,15 +4,11 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class InventoryLog extends Model
 {
-    /** @use HasFactory<\Database\Factories\InventoryLogFactory> */
-    use HasFactory;
-
     protected $fillable = [
         'inventory_item_id',
         'user_id',
@@ -21,6 +17,20 @@ class InventoryLog extends Model
         'new_quantity',
         'reason',
         'remarks',
+        'warehouse_id',
+        'unit_cost',
+        'value',
+        'project_id',
+        'source_type',
+        'source_id',
+    ];
+
+    protected $casts = [
+        'change_amount' => 'float',
+        'previous_quantity' => 'float',
+        'new_quantity' => 'float',
+        'unit_cost' => 'float',
+        'value' => 'float',
     ];
 
     /**

@@ -11,16 +11,12 @@
             <td>{{ $user->name }}</td>
         </tr>
         <tr>
-            <td>Leave Type</td>
-            <td>{{ $leave->type }}</td>
-        </tr>
-        <tr>
             <td>Dates</td>
-            <td>{{ $leave->start_date }} to {{ $leave->end_date }}</td>
+            <td>{{ $leave->start_date->format('M d, Y') }} to {{ $leave->end_date->format('M d, Y') }}</td>
         </tr>
         <tr>
             <td>Duration</td>
-            <td>{{ $leave->days }} days</td>
+            <td>{{ (int) $leave->start_date->diffInDays($leave->end_date) + 1 }} days</td>
         </tr>
         <tr>
             <td>Reason</td>

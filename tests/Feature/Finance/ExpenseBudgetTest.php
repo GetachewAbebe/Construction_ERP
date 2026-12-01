@@ -26,7 +26,7 @@ class ExpenseBudgetTest extends TestCase
     public function test_expense_exceeding_remaining_budget_is_rejected(): void
     {
         $user = $this->actingAdmin();
-        $project = Project::create(['name' => 'Site A', 'budget' => 1000, 'status' => 'In Progress']);
+        $project = Project::create(['name' => 'Site A', 'budget' => 1000, 'status' => 'in_progress']);
         $project->expenses()->create(['category' => 'materials', 'amount' => 800, 'expense_date' => now()->toDateString()]);
 
         // 800 already spent; 300 more would exceed the 1000 budget.
@@ -45,7 +45,7 @@ class ExpenseBudgetTest extends TestCase
     public function test_expense_within_remaining_budget_is_accepted(): void
     {
         $user = $this->actingAdmin();
-        $project = Project::create(['name' => 'Site B', 'budget' => 1000, 'status' => 'In Progress']);
+        $project = Project::create(['name' => 'Site B', 'budget' => 1000, 'status' => 'in_progress']);
         $project->expenses()->create(['category' => 'materials', 'amount' => 800, 'expense_date' => now()->toDateString()]);
 
         // 800 spent + 200 = exactly the 1000 budget → allowed.

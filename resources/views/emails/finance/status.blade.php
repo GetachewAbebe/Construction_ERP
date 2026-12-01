@@ -14,11 +14,11 @@
     <table class="info-table">
         <tr>
             <td>Request</td>
-            <td>{{ $expense->title }}</td>
+            <td>{{ $expense->description ?: $expense->category }}</td>
         </tr>
         <tr>
             <td>Amount</td>
-            <td>ETB {{ number_format($expense->amount, 2) }}</td>
+            <td>ETB {{ number_format((float) $expense->amount, 2) }}</td>
         </tr>
         @if($expense->rejection_reason)
         <tr>

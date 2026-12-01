@@ -15,7 +15,7 @@ class PreventBackHistory
      */
     public function handle(Request $request, Closure $next): Response
     {
-        /** @var \Symfony\Component\HttpFoundation\Response $response */
+        /** @var Response $response */
         $response = $next($request);
 
         $response->headers->set('Cache-Control', 'no-cache, no-store, max-age=0, must-revalidate');

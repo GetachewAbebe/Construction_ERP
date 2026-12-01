@@ -5,17 +5,13 @@ declare(strict_types=1);
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class Vendor extends Model
 {
-    /** @use HasFactory<\Database\Factories\VendorFactory> */
-    use HasFactory; // SoftDeletes;
-
     protected $fillable = [
         'name',
         'code',
@@ -45,7 +41,7 @@ class Vendor extends Model
     /**
      * Boot: Auto-generate code and slug if not provided.
      */
-    protected static function boot()
+    protected static function boot(): void
     {
         parent::boot();
 
@@ -90,7 +86,7 @@ class Vendor extends Model
      */
     public function scopeActive(Builder $query): Builder
     {
-        if (\Illuminate\Support\Facades\Schema::hasColumn('vendors', 'is_active')) {
+        if (Schema::hasColumn('vendors', 'is_active')) {
             return $query->where('is_active', true);
         }
 

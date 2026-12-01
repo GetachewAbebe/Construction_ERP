@@ -1,5 +1,4 @@
-import { useState, useEffect } from 'react';
-import { Head, Link, useForm, router } from '@inertiajs/react';
+import { Link, useForm, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import {
     FileInput,
@@ -7,11 +6,7 @@ import {
     Save,
     AlertTriangle,
     ShoppingCart,
-    Building2,
-    Calendar,
-    Truck,
     PackageCheck,
-    CheckCircle2,
 } from 'lucide-react';
 
 export default function Create({

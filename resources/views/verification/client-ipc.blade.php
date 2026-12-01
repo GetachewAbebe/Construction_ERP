@@ -26,10 +26,10 @@
 <body>
     <div class="card">
         <div class="header">
-            @if($certificate->status === 'certified' || $certificate->status === 'paid' || $certificate->status === 'partially_paid')
+            @if($certificate->status->value === 'certified' || $certificate->status->value === 'paid' || $certificate->status->value === 'partially_paid')
                 <div class="badge-valid">✓ Certified Payment Certificate</div>
             @else
-                <div class="badge-pending">⏳ Status: {{ ucfirst($certificate->status) }}</div>
+                <div class="badge-pending">⏳ Status: {{ $certificate->status->label() }}</div>
             @endif
             <h1>Natanem Engineering PLC</h1>
             <p>Client Interim Payment Certificate (IPC) Verification</p>

@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\HR;
 
+use App\Models\LeaveRequest;
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreLeaveRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        /** @var \App\Models\User|null $user */
+        /** @var User|null $user */
         $user = $this->user();
 
         if (! $user) {
@@ -22,9 +24,7 @@ class StoreLeaveRequest extends FormRequest
         // Support both production (with spaces) and local (camelCase) role names
         return $user->hasAnyRole([
             'HumanResourceManager',
-            'Human Resource Manager',
             'Administrator',
-            'Admin',
             'Employee',
         ]) || ($user->employee_id ?? 0) > 0;
         // Adjust based on your specific role hierarchy. For now, allow all authenticated users.
@@ -48,7 +48,7 @@ class StoreLeaveRequest extends FormRequest
                         return;
                     }
 
-                    $overlap = \App\Models\LeaveRequest::where('employee_id', $employeeId)
+                    $overlap = LeaveRequest::where('employee_id', $employeeId)
                         ->whereIn('status', ['Pending', 'Approved']) // Only check active requests
                         ->where(function ($query) use ($value, $endDate) {
                             $query->whereBetween('start_date', [$value, $endDate])

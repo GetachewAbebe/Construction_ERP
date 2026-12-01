@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Traits\LogsActivity;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * @property int $id
@@ -25,8 +25,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property int|null $position_id
  * @property string|null $phone
  * @property string|null $profile_picture
- * @property \Illuminate\Support\Carbon|null $hire_date
- * @property \Illuminate\Support\Carbon|null $contract_end_date
+ * @property Carbon|null $hire_date
+ * @property Carbon|null $contract_end_date
  * @property string|null $employment_type
  * @property string|null $status
  * @property string|null $salary
@@ -34,17 +34,16 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $pension_number
  * @property string|null $bank_name
  * @property string|null $bank_account
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property Carbon|null $deleted_at
  * @property-read Department|null $department_rel
  * @property-read Position|null $position_rel
  * @property-read User|null $user
  */
 class Employee extends Model
 {
-    /** @use HasFactory<\Database\Factories\EmployeeFactory> */
-    use HasFactory, LogsActivity, SoftDeletes;
+    use LogsActivity, SoftDeletes;
 
     protected $fillable = [
         'user_id',
@@ -151,7 +150,7 @@ class Employee extends Model
             return;
         }
 
-        $dept = \App\Models\Department::firstOrCreate(['name' => $value]);
+        $dept = Department::firstOrCreate(['name' => $value]);
         $this->attributes['department_id'] = $dept->id;
     }
 
@@ -180,7 +179,7 @@ class Employee extends Model
             return;
         }
 
-        $pos = \App\Models\Position::firstOrCreate(['title' => $value]);
+        $pos = Position::firstOrCreate(['title' => $value]);
         $this->attributes['position_id'] = $pos->id;
     }
 
@@ -217,7 +216,7 @@ class Employee extends Model
 
         // Use standard Storage URL if path is valid
         // This leverages the /storage/ symlink which is more reliable in most browsers
-        $url = \Illuminate\Support\Facades\Storage::disk('public')->url($path);
+        $url = Storage::disk('public')->url($path);
 
         // Add cache-busting timestamp
         $timestamp = $this->updated_at ? $this->updated_at->timestamp : time();

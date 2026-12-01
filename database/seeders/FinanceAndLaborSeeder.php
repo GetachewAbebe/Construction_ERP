@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Enums\MusterRollStatus;
 use App\Models\CasualLaborer;
 use App\Models\ClientPaymentCertificate;
 use App\Models\ClientPaymentReceipt;
@@ -24,9 +25,13 @@ class FinanceAndLaborSeeder extends Seeder
             return;
         }
 
-        $boleRoad = $projects->firstWhere('name', 'Bole Road Rejuvenation') ?? $projects[0];
-        $derbaSite = $projects->firstWhere('name', 'Derba Site Expansion') ?? ($projects[1] ?? $projects[0]);
-        $waserbiSite = $projects->firstWhere('name', 'Waserbi Warehouse') ?? ($projects[2] ?? $projects[0]);
+        $boleRoad = $projects->firstWhere('name', 'Bole Road Rejuvenation') ?? $projects->get(0);
+        $derbaSite = $projects->firstWhere('name', 'Derba Site Expansion') ?? ($projects->get(1) ?? $projects->get(0));
+        $waserbiSite = $projects->firstWhere('name', 'Waserbi Warehouse') ?? ($projects->get(2) ?? $projects->get(0));
+
+        if (! $boleRoad || ! $derbaSite || ! $waserbiSite) {
+            return;
+        }
 
         $adminUser = User::role('Administrator')->first() ?? User::first();
         $financeUser = User::where('role', 'FinancialManager')->first() ?? $adminUser;
@@ -45,100 +50,100 @@ class FinanceAndLaborSeeder extends Seeder
 
         $laborers = [];
         foreach ($laborersData as $idx => $ld) {
-            $code = 'CL-' . str_pad((string) ($idx + 1), 4, '0', STR_PAD_LEFT);
+            $code = 'CL-'.str_pad((string) ($idx + 1), 4, '0', STR_PAD_LEFT);
             $laborers[] = CasualLaborer::updateOrCreate(
                 ['worker_code' => $code],
                 array_merge($ld, [
-                    'phone' => '+251911' . rand(100000, 999999),
-                    'id_card_number' => 'ID-' . rand(10000, 99999),
+                    'phone' => '+251911'.rand(100000, 999999),
+                    'id_card_number' => 'ID-'.rand(10000, 99999),
                     'is_active' => true,
                     'created_by' => $adminUser?->id,
                 ])
             );
         }
 
-            // Clean up any failed attempt
-            MusterRollItem::truncate();
-            MusterRoll::truncate();
+        // Clean up any failed attempt
+        MusterRollItem::truncate();
+        MusterRoll::truncate();
 
-            // Muster Roll 1 for Bole Road
-            $mr1 = MusterRoll::create([
-                'muster_roll_no' => 'MR-2026-0001',
-                'project_id' => $boleRoad->id,
-                'date' => now()->subDays(3)->toDateString(),
-                'title' => 'Structural Slab Concreting & Steel Binding Crew',
-                'supervisor_id' => $adminUser?->id,
-                'approved_by' => $adminUser?->id,
-                'approved_at' => now()->subDays(2),
-                'status' => MusterRoll::STATUS_APPROVED,
-                'total_workers' => 5,
-                'total_regular_amount' => 3500.00,
-                'total_overtime_amount' => 1320.00,
-                'total_deductions' => 0.00,
-                'total_net_amount' => 4820.00,
-                'payment_method' => 'Cash',
-                'created_by' => $adminUser?->id,
+        // Muster Roll 1 for Bole Road
+        $mr1 = MusterRoll::create([
+            'muster_roll_no' => 'MR-2026-0001',
+            'project_id' => $boleRoad->id,
+            'date' => now()->subDays(3)->toDateString(),
+            'title' => 'Structural Slab Concreting & Steel Binding Crew',
+            'supervisor_id' => $adminUser?->id,
+            'approved_by' => $adminUser?->id,
+            'approved_at' => now()->subDays(2),
+            'status' => MusterRollStatus::Approved,
+            'total_workers' => 5,
+            'total_regular_amount' => 3500.00,
+            'total_overtime_amount' => 1320.00,
+            'total_deductions' => 0.00,
+            'total_net_amount' => 4820.00,
+            'payment_method' => 'Cash',
+            'created_by' => $adminUser?->id,
+        ]);
+
+        foreach (array_slice($laborers, 0, 5) as $lab) {
+            MusterRollItem::create([
+                'muster_roll_id' => $mr1->id,
+                'casual_laborer_id' => $lab->id,
+                'trade' => $lab->trade,
+                'attendance_status' => 'present',
+                'days_worked' => 1.0,
+                'daily_rate' => (float) $lab->daily_wage_rate,
+                'regular_amount' => (float) $lab->daily_wage_rate,
+                'overtime_hours' => 2.0,
+                'overtime_rate' => (float) $lab->overtime_hourly_rate,
+                'overtime_amount' => (float) $lab->overtime_hourly_rate * 2.0,
+                'deduction_amount' => 0.00,
+                'net_amount' => (float) $lab->daily_wage_rate + ((float) $lab->overtime_hourly_rate * 2.0),
+                'task_assigned' => 'Rebar tying & formwork bracing',
+                'signed' => true,
             ]);
+        }
 
-            foreach (array_slice($laborers, 0, 5) as $lab) {
-                MusterRollItem::create([
-                    'muster_roll_id' => $mr1->id,
-                    'casual_laborer_id' => $lab->id,
-                    'trade' => $lab->trade,
-                    'attendance_status' => 'present',
-                    'days_worked' => 1.0,
-                    'daily_rate' => (float) $lab->daily_wage_rate,
-                    'regular_amount' => (float) $lab->daily_wage_rate,
-                    'overtime_hours' => 2.0,
-                    'overtime_rate' => (float) $lab->overtime_hourly_rate,
-                    'overtime_amount' => (float) $lab->overtime_hourly_rate * 2.0,
-                    'deduction_amount' => 0.00,
-                    'net_amount' => (float) $lab->daily_wage_rate + ((float) $lab->overtime_hourly_rate * 2.0),
-                    'task_assigned' => 'Rebar tying & formwork bracing',
-                    'signed' => true,
-                ]);
-            }
+        // Muster Roll 2 for Derba Site (Paid)
+        $mr2 = MusterRoll::create([
+            'muster_roll_no' => 'MR-2026-0002',
+            'project_id' => $derbaSite->id,
+            'date' => now()->subDays(6)->toDateString(),
+            'title' => 'Warehouse Masonry Wall & Aggregate Unloading',
+            'supervisor_id' => $adminUser?->id,
+            'approved_by' => $adminUser?->id,
+            'approved_at' => now()->subDays(5),
+            'status' => MusterRollStatus::Paid,
+            'total_workers' => 2,
+            'total_regular_amount' => 1100.00,
+            'total_overtime_amount' => 350.00,
+            'total_deductions' => 0.00,
+            'total_net_amount' => 1450.00,
+            'payment_method' => 'Telebirr',
+            'paid_by' => $financeUser?->id,
+            'paid_at' => now()->subDays(4),
+            'payout_reference' => 'TB-PAY-98231',
+            'created_by' => $adminUser?->id,
+        ]);
 
-            // Muster Roll 2 for Derba Site (Paid)
-            $mr2 = MusterRoll::create([
-                'muster_roll_no' => 'MR-2026-0002',
-                'project_id' => $derbaSite->id,
-                'date' => now()->subDays(6)->toDateString(),
-                'title' => 'Warehouse Masonry Wall & Aggregate Unloading',
-                'supervisor_id' => $adminUser?->id,
-                'approved_by' => $adminUser?->id,
-                'approved_at' => now()->subDays(5),
-                'status' => MusterRoll::STATUS_PAID,
-                'total_workers' => 2,
-                'total_regular_amount' => 1100.00,
-                'total_overtime_amount' => 350.00,
-                'total_deductions' => 0.00,
-                'total_net_amount' => 1450.00,
-                'payment_method' => 'Telebirr',
-                'paid_by' => $financeUser?->id,
-                'paid_at' => now()->subDays(4),
-                'payout_reference' => 'TB-PAY-98231',
-                'created_by' => $adminUser?->id,
+        foreach (array_slice($laborers, 5, 2) as $lab) {
+            MusterRollItem::create([
+                'muster_roll_id' => $mr2->id,
+                'casual_laborer_id' => $lab->id,
+                'trade' => $lab->trade,
+                'attendance_status' => 'present',
+                'days_worked' => 1.0,
+                'daily_rate' => (float) $lab->daily_wage_rate,
+                'regular_amount' => (float) $lab->daily_wage_rate,
+                'overtime_hours' => 1.5,
+                'overtime_rate' => (float) $lab->overtime_hourly_rate,
+                'overtime_amount' => (float) $lab->overtime_hourly_rate * 1.5,
+                'deduction_amount' => 0.00,
+                'net_amount' => (float) $lab->daily_wage_rate + ((float) $lab->overtime_hourly_rate * 1.5),
+                'task_assigned' => 'Block mortar preparation & masonry alignment',
+                'signed' => true,
             ]);
-
-            foreach (array_slice($laborers, 5, 2) as $lab) {
-                MusterRollItem::create([
-                    'muster_roll_id' => $mr2->id,
-                    'casual_laborer_id' => $lab->id,
-                    'trade' => $lab->trade,
-                    'attendance_status' => 'present',
-                    'days_worked' => 1.0,
-                    'daily_rate' => (float) $lab->daily_wage_rate,
-                    'regular_amount' => (float) $lab->daily_wage_rate,
-                    'overtime_hours' => 1.5,
-                    'overtime_rate' => (float) $lab->overtime_hourly_rate,
-                    'overtime_amount' => (float) $lab->overtime_hourly_rate * 1.5,
-                    'deduction_amount' => 0.00,
-                    'net_amount' => (float) $lab->daily_wage_rate + ((float) $lab->overtime_hourly_rate * 1.5),
-                    'task_assigned' => 'Block mortar preparation & masonry alignment',
-                    'signed' => true,
-                ]);
-            }
+        }
 
         // 3. Seed FIDIC Client Payment Certificates (IPCs)
         if (ClientPaymentCertificate::count() === 0) {

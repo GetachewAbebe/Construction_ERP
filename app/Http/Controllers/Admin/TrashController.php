@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\RestoreTrashedRequest;
 use App\Models\Employee;
 use App\Models\Expense;
 use App\Models\InventoryItem;
@@ -13,7 +14,6 @@ use App\Models\LeaveRequest;
 use App\Models\Project;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
 
@@ -66,13 +66,8 @@ class TrashController extends Controller
         ]);
     }
 
-    public function restore(Request $request): RedirectResponse
+    public function restore(RestoreTrashedRequest $request): RedirectResponse
     {
-        $request->validate([
-            'model' => ['required', 'string'],
-            'id' => ['required', 'integer'],
-        ]);
-
         $modelClass = (string) $request->input('model');
         $id = (int) $request->input('id');
 

@@ -7,24 +7,19 @@ import {
     PlusCircle,
     Search,
     MapPin,
-    Calendar,
     DollarSign,
     Edit,
     Trash2,
     Eye,
     TrendingUp,
     Building2,
-    CheckCircle2,
-    Clock,
-    FileSpreadsheet,
     FileText,
-    ArrowUpRight,
-    PieChart,
     Layers,
     Receipt,
 } from 'lucide-react';
 
 export default function Index({
+    statuses = [],
     projects,
     stats = {
         total_budget: 0,
@@ -36,7 +31,6 @@ export default function Index({
         total_certified: 0,
     },
     budgetDistribution = [],
-    statusBreakdown = [],
     status = '',
     q = '',
 }) {
@@ -333,11 +327,7 @@ export default function Index({
                             className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-600/20"
                         >
                             <option value="">All Project Statuses</option>
-                            <option value="Planned">Planned</option>
-                            <option value="In Progress">In Progress</option>
-                            <option value="Completed">Completed</option>
-                            <option value="On Hold">On Hold</option>
-                            <option value="Cancelled">Cancelled</option>
+                            {statuses.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
                         </select>
 
                         <button
@@ -411,15 +401,15 @@ export default function Index({
                                                 </td>
                                                 <td className="py-3.5 px-4">
                                                     <span className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                                                        p.status === 'In Progress'
+                                                        p.status === 'in_progress'
                                                             ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900'
-                                                            : p.status === 'Completed'
+                                                            : p.status === 'completed'
                                                             ? 'bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-900'
-                                                            : p.status === 'On Hold'
+                                                            : p.status === 'on_hold'
                                                             ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-900'
                                                             : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
                                                     }`}>
-                                                        {p.status || 'Active'}
+                                                        {statuses.find((s) => s.value === p.status)?.label ?? p.status}
                                                     </span>
                                                 </td>
                                                 <td className="py-3.5 px-4 font-mono font-bold text-slate-900 dark:text-white">

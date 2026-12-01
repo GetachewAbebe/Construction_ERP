@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { Head, Link } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
+import Button from '@/Components/ui/Button';
+import PageHeader from '@/Components/ui/PageHeader';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import AttendanceTrendChart from '@/Components/Dashboard/AttendanceTrendChart';
 import DonutBreakdownChart from '@/Components/Dashboard/DonutBreakdownChart';
@@ -11,15 +13,8 @@ import {
     Clock,
     UserPlus,
     CalendarCheck,
-    Building2,
     ArrowRight,
-    ArrowUpRight,
-    CheckCircle2,
-    AlertCircle,
     FileSpreadsheet,
-    Shield,
-    HardHat,
-    Briefcase,
     Search,
     ChevronRight,
 } from 'lucide-react';
@@ -29,14 +24,12 @@ export default function HrDashboard({
     activeEmployees = 0,
     onLeaveTodayCount = 0,
     pendingLeaveApprovals = 0,
-    recentHires = 0,
     latestEmployees = [],
     pendingLeaves = [],
     departmentStats = [],
     chartLabels = [],
     onTimeData = [],
     lateData = [],
-    attendanceDailyTotals = [],
     presentToday = 0,
     lateToday = 0,
     attendanceRate = 100,
@@ -57,63 +50,18 @@ export default function HrDashboard({
     }));
 
     return (
-        <AuthenticatedLayout title="HR Workforce Hub" header="Human Resources Hub">
+        <AuthenticatedLayout title="People" header="Human Resources Hub">
             <div className="space-y-6">
-                {/* HERO HEADER */}
-                <div className="rounded-3xl bg-gradient-to-r from-blue-950 via-indigo-900 to-slate-900 p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
-                    <div className="absolute right-0 top-0 translate-x-12 -translate-y-12 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
-
-                    <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-                        <div>
-                            <div className="flex items-center gap-2 mb-2">
-                                <span className="px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300 text-[10px] font-extrabold tracking-wider uppercase border border-blue-500/30 flex items-center gap-1.5">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
-                                    Workforce Command &amp; Field Labor Operations
-                                </span>
-                                <span className="text-xs text-slate-300 hidden sm:inline">
-                                    Site Operations Roster
-                                </span>
-                            </div>
-                            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
-                                Personnel Directory &amp; Shift Rostering
-                            </h1>
-                            <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl">
-                                Site crew deployment, shift attendance tracking, leave requests clearing, and workforce allocation across construction projects.
-                            </p>
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-                            <Link
-                                href="/hr/employees/create"
-                                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-blue-950 font-extrabold text-xs shadow-md hover:bg-slate-100 transition-all cursor-pointer"
-                            >
-                                <UserPlus className="w-4 h-4 text-blue-700" />
-                                <span>Onboard Personnel</span>
-                            </Link>
-
-                            <Link
-                                href="/admin/requests/leave-approvals"
-                                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs border border-white/20 backdrop-blur-sm transition-all cursor-pointer relative"
-                            >
-                                <Calendar className="w-4 h-4 text-purple-300" />
-                                <span>Leave Approvals</span>
-                                {pendingLeaveApprovals > 0 && (
-                                    <span className="px-1.5 py-0.2 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black ml-0.5">
-                                        {pendingLeaveApprovals}
-                                    </span>
-                                )}
-                            </Link>
-
-                            <Link
-                                href="/hr/attendance"
-                                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs border border-white/20 backdrop-blur-sm transition-all cursor-pointer"
-                            >
-                                <CalendarCheck className="w-4 h-4 text-emerald-300" />
-                                <span>Daily Attendance</span>
-                            </Link>
-                        </div>
-                    </div>
-                </div>
+                <PageHeader
+                    title="People"
+                    description="Attendance, leave and employees."
+                    actions={(
+                        <>
+                            <Button href="/hr/attendance/daily-sheet" variant="secondary" icon={CalendarCheck}>Attendance sheet</Button>
+                            <Button href="/hr/employees/create" icon={UserPlus}>Add employee</Button>
+                        </>
+                    )}
+                />
 
                 {/* 5 TOP WORKFORCE KPI METRICS */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-5 gap-3.5 sm:gap-4">
@@ -239,7 +187,6 @@ export default function HrDashboard({
                             labels={chartLabels}
                             onTimeData={onTimeData}
                             lateData={lateData}
-                            dailyTotals={attendanceDailyTotals}
                         />
                     </div>
 
@@ -438,7 +385,7 @@ export default function HrDashboard({
                         </Link>
 
                         <Link
-                            href="/hr/weekly-sheet"
+                            href="/hr/attendance/weekly-sheet"
                             className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 border border-slate-200/60 dark:border-slate-700/50 transition-colors group text-left"
                         >
                             <FileSpreadsheet className="w-5 h-5 text-emerald-600 dark:text-emerald-400 mb-2" />
@@ -451,7 +398,7 @@ export default function HrDashboard({
                         </Link>
 
                         <Link
-                            href="/hr/monthly-summary"
+                            href="/hr/attendance/monthly-summary"
                             className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 hover:bg-purple-50 dark:hover:bg-purple-950/40 border border-slate-200/60 dark:border-slate-700/50 transition-colors group text-left"
                         >
                             <Calendar className="w-5 h-5 text-purple-600 dark:text-purple-400 mb-2" />

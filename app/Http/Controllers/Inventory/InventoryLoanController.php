@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Inventory;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Inventory\StoreInventoryLoanRequest;
+use App\Http\Requests\Inventory\UpdateInventoryLoanRequest;
 use App\Mail\NewInventoryLoanRequestMail;
 use App\Models\Employee;
 use App\Models\InventoryItem;
@@ -19,6 +21,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class InventoryLoanController extends Controller
 {
@@ -79,10 +82,10 @@ class InventoryLoanController extends Controller
      *  - We DO NOT change item quantity here.
      *  - Quantity is decremented only when Admin approves.
      */
-    public function store(\App\Http\Requests\Inventory\StoreInventoryLoanRequest $request): RedirectResponse
+    public function store(StoreInventoryLoanRequest $request): RedirectResponse
     {
         $data = $request->validated();
-        $item = InventoryItem::findOrFail($data['inventory_item_id']);
+        $item = InventoryItem::findOrFail((int) $data['inventory_item_id']);
 
         if ($item->available_quantity < $data['quantity']) {
             return back()->withInput()->withErrors([
@@ -90,41 +93,33 @@ class InventoryLoanController extends Controller
             ]);
         }
 
-        try {
-            DB::transaction(function () use ($data) {
-                $loan = InventoryLoan::create(array_merge($data, [
-                    'requested_by_user_id' => auth()->id(),
-                    'requested_at' => $data['requested_at'] ?? now(),
-                    'status' => 'pending',
-                ]));
+        DB::transaction(function () use ($data) {
+            $loan = InventoryLoan::create(array_merge($data, [
+                'requested_by_user_id' => auth()->id(),
+                'requested_at' => $data['requested_at'] ?? now(),
+                'status' => 'pending',
+            ]));
 
-                $admins = User::role('Administrator')->get();
-                if ($admins->isEmpty()) {
-                    $admins = User::where('id', 1)->get();
-                }
+            $admins = User::withAnyRole(['Administrator']);
+            if ($admins->isEmpty()) {
+                $admins = User::where('id', 1)->get();
+            }
 
-                try {
-                    if ($admins->isNotEmpty()) {
-                        Notification::send($admins, new InventoryLoanStatusNotification($loan, 'request'));
-                        $currentUser = auth()->user();
-                        if ($currentUser instanceof User) {
-                            foreach ($admins as $admin) {
-                                Mail::to($admin->email)->send(new NewInventoryLoanRequestMail($loan, $currentUser));
-                            }
+            DB::afterCommit(fn () => rescue(function () use ($admins, $loan): void {
+                if ($admins->isNotEmpty()) {
+                    Notification::send($admins, new InventoryLoanStatusNotification($loan, 'request'));
+                    $currentUser = auth()->user();
+                    if ($currentUser instanceof User) {
+                        foreach ($admins as $admin) {
+                            Mail::to($admin->email)->send(new NewInventoryLoanRequestMail($loan, $currentUser));
                         }
                     }
-                } catch (\Exception $e) {
-                    \Log::warning('Loan notification failed: '.$e->getMessage());
                 }
-            });
+            }));
+        });
 
-            return redirect()->route('inventory.loans.index')
-                ->with('success', 'Asset loan request has been successfully queued for approval.');
-        } catch (\Exception $e) {
-            \Log::error('Loan request failed: '.$e->getMessage());
-
-            return back()->withInput()->with('error', 'Critical failure during loan initialization.');
-        }
+        return redirect()->route('inventory.loans.index')
+            ->with('success', 'Asset loan request has been successfully queued for approval.');
     }
 
     public function show(InventoryLoan $loan): Response
@@ -143,14 +138,14 @@ class InventoryLoanController extends Controller
         return Inertia::render('Inventory/Loans/Edit', compact('loan', 'items', 'employees'));
     }
 
-    public function update(\App\Http\Requests\Inventory\UpdateInventoryLoanRequest $request, InventoryLoan $loan): RedirectResponse
+    public function update(UpdateInventoryLoanRequest $request, InventoryLoan $loan): RedirectResponse
     {
         if ($loan->status !== 'pending') {
             return back()->with('error', 'Modification rejected: only pending requests can be altered.');
         }
 
         $data = $request->validated();
-        $item = InventoryItem::findOrFail($data['inventory_item_id']);
+        $item = InventoryItem::findOrFail((int) $data['inventory_item_id']);
 
         if ($item->available_quantity < $data['quantity']) {
             return back()->withInput()->withErrors([
@@ -158,16 +153,10 @@ class InventoryLoanController extends Controller
             ]);
         }
 
-        try {
-            $loan->update($data);
+        $loan->update($data);
 
-            return redirect()->route('inventory.loans.index')
-                ->with('success', 'Loan request parameters updated.');
-        } catch (\Exception $e) {
-            \Log::error('Loan update failed: '.$e->getMessage());
-
-            return back()->withInput()->with('error', 'Failed to update loan record.');
-        }
+        return redirect()->route('inventory.loans.index')
+            ->with('success', 'Loan request parameters updated.');
     }
 
     /**
@@ -232,7 +221,7 @@ class InventoryLoanController extends Controller
      * Export all loan ledger records as a CSV download.
      * Route: GET /inventory/loans/export
      */
-    public function exportCsv(Request $request)
+    public function exportCsv(Request $request): StreamedResponse
     {
         $loans = InventoryLoan::with(['item', 'employee', 'approvedBy', 'rejectedBy'])
             ->latest('id')
@@ -247,6 +236,7 @@ class InventoryLoanController extends Controller
         ];
 
         $callback = function () use ($loans) {
+            /** @var resource $file */
             $file = fopen('php://output', 'w');
             fputcsv($file, [
                 'Loan ID',
@@ -270,15 +260,15 @@ class InventoryLoanController extends Controller
 
                 fputcsv($file, [
                     $loan->id,
-                    $loan->item?->item_no ?? 'N/A',
-                    $loan->item?->name ?? 'N/A',
+                    $loan->item->item_no ?? 'N/A',
+                    $loan->item->name ?? 'N/A',
                     $borrowerName ?: 'N/A',
                     $loan->quantity,
                     strtoupper($loan->status),
-                    $loan->requested_at ? (is_string($loan->requested_at) ? substr($loan->requested_at, 0, 10) : $loan->requested_at->format('Y-m-d')) : '',
-                    $loan->approved_at ? (is_string($loan->approved_at) ? substr($loan->approved_at, 0, 10) : $loan->approved_at->format('Y-m-d')) : '',
-                    $loan->returned_at ? (is_string($loan->returned_at) ? substr($loan->returned_at, 0, 10) : $loan->returned_at->format('Y-m-d')) : '',
-                    $loan->approvedBy?->name ?? 'N/A',
+                    $loan->requested_at?->format('Y-m-d') ?? '',
+                    $loan->approved_at?->format('Y-m-d') ?? '',
+                    $loan->returned_at?->format('Y-m-d') ?? '',
+                    $loan->approvedBy->name ?? 'N/A',
                     $loan->remarks ?? '',
                 ]);
             }

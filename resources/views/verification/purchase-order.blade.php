@@ -30,12 +30,12 @@
 <body>
     <div class="card">
         <div class="header">
-            @if($order->status === 'received' || $order->status === 'issued' || $order->status === 'partially_received')
+            @if($order->status->value === 'received' || $order->status->value === 'issued' || $order->status->value === 'partially_received')
                 <div class="badge-valid">✓ Official Valid Purchase Order</div>
-            @elseif($order->status === 'cancelled')
+            @elseif($order->status->value === 'cancelled')
                 <div class="badge-cancelled">✕ Order Cancelled</div>
             @else
-                <div class="badge-pending">⏳ Status: {{ ucfirst($order->status) }}</div>
+                <div class="badge-pending">⏳ Status: {{ $order->status->label() }}</div>
             @endif
             <h1>Natanem Engineering PLC</h1>
             <p>Procurement & Purchase Order Verification</p>
@@ -66,7 +66,7 @@
             </div>
             <div class="info-row">
                 <span class="info-label">Fulfillment Status</span>
-                <span class="info-val" style="color: #38bdf8;">{{ strtoupper(str_replace('_', ' ', $order->status)) }}</span>
+                <span class="info-val" style="color: #38bdf8;">{{ strtoupper($order->status->label()) }}</span>
             </div>
         </div>
 

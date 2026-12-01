@@ -1,26 +1,19 @@
 import { useState } from 'react';
-import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Link, router, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import {
-    FileSpreadsheet,
     ArrowLeft,
     Printer,
     CheckCircle2,
     Clock,
-    Building2,
-    Calendar,
     Users,
     DollarSign,
-    QrCode,
-    CreditCard,
     Receipt,
-    HardHat,
-    AlertCircle,
     X,
 } from 'lucide-react';
 import CalendarDate from '@/Components/CalendarDate';
 
-export default function Show({ musterRoll }) {
+export default function Show({ musterRoll, canApprove = false }) {
     const [isPayoutModalOpen, setIsPayoutModalOpen] = useState(false);
 
     const { data: payoutData, setData: setPayoutData, post: postPayout, processing: payoutProcessing, reset: resetPayout } = useForm({
@@ -115,7 +108,7 @@ export default function Show({ musterRoll }) {
                             <span>Print Corporate Sheet</span>
                         </a>
 
-                        {musterRoll.status === 'submitted' && (
+                        {canApprove && (
                             <button
                                 onClick={handleApprove}
                                 className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md shadow-blue-500/20 transition-all cursor-pointer"
@@ -123,6 +116,10 @@ export default function Show({ musterRoll }) {
                                 <CheckCircle2 className="w-4 h-4" />
                                 <span>Approve Wage Sheet</span>
                             </button>
+                        )}
+
+                        {musterRoll.status === 'submitted' && !canApprove && (
+                            <span className="text-xs text-slate-500">Needs another approver, or an administrator if it exceeds your limit.</span>
                         )}
 
                         {musterRoll.status === 'approved' && (
