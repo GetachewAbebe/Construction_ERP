@@ -1,89 +1,75 @@
 import { Search } from 'lucide-react';
-import { Link } from '@inertiajs/react';
+import Button from '@/Components/ui/Button';
+import Card from '@/Components/ui/Card';
+import StatusBadge from '@/Components/ui/StatusBadge';
+import { number } from '@/lib/format';
 
-export default function StockAlerts({ allAlertItems, filteredAlerts, itemSearch, setItemSearch }) {
+export default function StockAlerts({ allAlertItems = [], filteredAlerts = [], itemSearch, setItemSearch }) {
     return (
-        <div className="rounded-2xl sm:rounded-3xl border border-rose-200 dark:border-rose-900/60 bg-gradient-to-br from-rose-50/50 via-white to-rose-50/20 dark:from-rose-950/20 dark:via-slate-900 dark:to-slate-900 p-5 sm:p-7 shadow-xs">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-                <div>
-                    <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black uppercase tracking-wider">
-                            Immediate Attention
-                        </span>
-                        <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-                            Critical Stock &amp; Depletion Alerts ({allAlertItems.length})
-                        </h3>
-                    </div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                        Items that have hit zero balance or breached safety replenishment thresholds.
-                    </p>
-                </div>
-
-                <div className="relative">
+        <Card
+            title={`Critical stock & depletion alerts (${number(allAlertItems.length)})`}
+            description="Items that have hit zero balance or breached safety replenishment thresholds."
+            link={{ href: '/inventory/items', label: 'All items' }}
+            flush
+        >
+            <div className="px-5 py-3 border-b border-slate-100 dark:border-slate-800">
+                <div className="relative max-w-xs">
                     <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                     <input
                         type="text"
                         placeholder="Search alerts..."
                         value={itemSearch}
                         onChange={(e) => setItemSearch(e.target.value)}
-                        className="pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-rose-500"
+                        className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-600"
                     />
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {filteredAlerts.slice(0, 6).map((item) => (
-                    <div
-                        key={item.id}
-                        className="p-4 rounded-2xl bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/70 shadow-xs flex flex-col justify-between gap-3"
-                    >
-                        <div>
-                            <div className="flex items-center justify-between gap-2 mb-2">
-                                <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
-                                    item.isZero
-                                        ? 'bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300'
-                                        : 'bg-amber-100 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300'
-                                }`}>
-                                    {item.isZero ? 'OUT OF STOCK' : 'LOW STOCK'}
-                                </span>
-                                <span className="text-[10px] text-slate-400 font-mono">
-                                    ID: #{item.id}
-                                </span>
+            {filteredAlerts.length === 0 ? (
+                <div className="py-10 text-center text-xs text-slate-500 dark:text-slate-400">
+                    No stock alert items match your search.
+                </div>
+            ) : (
+                <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                    {filteredAlerts.slice(0, 6).map((item) => (
+                        <div
+                            key={item.id}
+                            className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
+                        >
+                            <div className="min-w-0">
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <span className="text-sm font-medium text-slate-900 dark:text-white truncate">
+                                        {item.name}
+                                    </span>
+                                    <StatusBadge
+                                        status={item.isZero ? 'rejected' : 'pending'}
+                                        label={item.isZero ? 'Out of stock' : 'Low stock'}
+                                    />
+                                </div>
+                                <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                    {item.category || 'General Materials'} · ID #{item.id}
+                                </div>
                             </div>
 
-                            <h4 className="font-bold text-slate-900 dark:text-white text-sm truncate">
-                                {item.name}
-                            </h4>
-                            <div className="text-[11px] text-slate-400 mt-0.5">
-                                {item.category || 'General Materials'}
-                            </div>
-
-                            <div className="mt-3 flex items-baseline gap-2">
-                                <span className={`text-2xl font-black font-mono ${
-                                    item.isZero ? 'text-rose-600 dark:text-rose-400' : 'text-amber-600 dark:text-amber-400'
-                                }`}>
-                                    {item.quantity}
-                                </span>
-                                <span className="text-xs text-slate-500 font-semibold">
-                                    {item.unit || 'units'} available
-                                </span>
+                            <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
+                                <div className="text-right">
+                                    <div className={`text-sm font-semibold tabular-nums ${
+                                        item.isZero
+                                            ? 'text-rose-700 dark:text-rose-400'
+                                            : 'text-amber-700 dark:text-amber-400'
+                                    }`}>
+                                        {number(item.quantity)} {item.unit || 'units'}
+                                    </div>
+                                    <div className="text-[11px] text-slate-400">Buffer &le; 5 units</div>
+                                </div>
+                                <Button href={`/inventory/items/${item.id}/edit`} variant="secondary">
+                                    Restock
+                                </Button>
                             </div>
                         </div>
-
-                        <div className="pt-3 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between gap-2">
-                            <span className="text-[10px] text-slate-400">
-                                Buffer: &le; 5 units
-                            </span>
-                            <Link
-                                href={`/inventory/items/${item.id}/edit`}
-                                className="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold text-[11px] transition-colors"
-                            >
-                                Restock SKU
-                            </Link>
-                        </div>
-                    </div>
-                ))}
-            </div>
-        </div>
+                    ))}
+                </div>
+            )}
+        </Card>
     );
 }

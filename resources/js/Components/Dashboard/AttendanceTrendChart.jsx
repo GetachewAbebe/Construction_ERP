@@ -38,11 +38,11 @@ export default function AttendanceTrendChart({
     const yTicks = [maxY, Math.round(maxY * 0.66), Math.round(maxY * 0.33), 0];
 
     return (
-        <div className="rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800/80 p-5 sm:p-6 shadow-xs flex flex-col justify-between h-full">
+        <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 flex flex-col justify-between h-full">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                 <div>
-                    <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight">
+                    <h3 className="text-base font-semibold text-slate-900 dark:text-white">
                         {title}
                     </h3>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">

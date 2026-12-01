@@ -1,19 +1,20 @@
 import { useState } from 'react';
 import { Link } from '@inertiajs/react';
 import Button from '@/Components/ui/Button';
+import Card from '@/Components/ui/Card';
 import PageHeader from '@/Components/ui/PageHeader';
+import StatTile from '@/Components/ui/StatTile';
+import StatusBadge from '@/Components/ui/StatusBadge';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import AttendanceTrendChart from '@/Components/Dashboard/AttendanceTrendChart';
 import DonutBreakdownChart from '@/Components/Dashboard/DonutBreakdownChart';
 import CalendarDate from '@/Components/CalendarDate';
+import { number } from '@/lib/format';
 import {
     Users,
-    UserCheck,
     Calendar,
-    Clock,
     UserPlus,
     CalendarCheck,
-    ArrowRight,
     FileSpreadsheet,
     Search,
     ChevronRight,
@@ -37,17 +38,18 @@ export default function HrDashboard({
 }) {
     const [staffSearch, setStaffSearch] = useState('');
 
-    const filteredEmployees = latestEmployees.filter(emp =>
+    const filteredEmployees = latestEmployees.filter((emp) =>
         `${emp.first_name || ''} ${emp.last_name || ''}`.toLowerCase().includes(staffSearch.toLowerCase()) ||
         (emp.department_rel?.name || '').toLowerCase().includes(staffSearch.toLowerCase()) ||
         (emp.position_rel?.name || emp.position || '').toLowerCase().includes(staffSearch.toLowerCase())
     );
 
-    // Format department stats for Donut Breakdown
-    const formattedDeptData = departmentStats.map(d => ({
+    const formattedDeptData = departmentStats.map((d) => ({
         category: d.name,
         total: Number(d.total || 0),
     }));
+
+    const presentCount = presentToday > 0 ? presentToday : (activeEmployees > 0 ? activeEmployees : 0);
 
     return (
         <AuthenticatedLayout title="People" header="Human Resources Hub">
@@ -57,131 +59,45 @@ export default function HrDashboard({
                     description="Attendance, leave and employees."
                     actions={(
                         <>
-                            <Button href="/hr/attendance/daily-sheet" variant="secondary" icon={CalendarCheck}>Attendance sheet</Button>
-                            <Button href="/hr/employees/create" icon={UserPlus}>Add employee</Button>
+                            <Button href="/hr/attendance/daily-sheet" variant="secondary" icon={CalendarCheck}>
+                                Attendance sheet
+                            </Button>
+                            <Button href="/hr/employees/create" icon={UserPlus}>
+                                Add employee
+                            </Button>
                         </>
                     )}
                 />
 
-                {/* 5 TOP WORKFORCE KPI METRICS */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-5 gap-3.5 sm:gap-4">
-                    {/* 1. Total Workforce */}
-                    <div className="rounded-2xl sm:rounded-3xl border border-slate-100 dark:border-slate-800/80 bg-white dark:bg-slate-900 p-5 shadow-xs flex flex-col justify-between">
-                        <div className="flex items-start justify-between gap-2">
-                            <div>
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                                    Total Workforce
-                                </span>
-                                <div className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white font-mono mt-1">
-                                    {employeeCount}
-                                </div>
-                            </div>
-                            <div className="p-2.5 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 shrink-0">
-                                <Users className="w-5 h-5" />
-                            </div>
-                        </div>
-                        <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px]">
-                            <span className="text-slate-500">Active Personnel</span>
-                            <span className="font-bold text-blue-600 dark:text-blue-400">{activeEmployees} On Duty</span>
-                        </div>
-                    </div>
-
-                    {/* 2. On-Site Today */}
-                    <div className="rounded-2xl sm:rounded-3xl border border-slate-100 dark:border-slate-800/80 bg-white dark:bg-slate-900 p-5 shadow-xs flex flex-col justify-between">
-                        <div className="flex items-start justify-between gap-2">
-                            <div>
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                                    Present Today
-                                </span>
-                                <div className="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400 font-mono mt-1">
-                                    {presentToday > 0 ? presentToday : (activeEmployees > 0 ? activeEmployees : 0)}
-                                </div>
-                            </div>
-                            <div className="p-2.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 shrink-0">
-                                <UserCheck className="w-5 h-5" />
-                            </div>
-                        </div>
-                        <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px]">
-                            <span className="text-slate-500">Deployment Rate</span>
-                            <span className="font-bold text-emerald-600 dark:text-emerald-400 font-mono">
-                                {attendanceRate}% Today
-                            </span>
-                        </div>
-                    </div>
-
-                    {/* 3. Punctuality Rate */}
-                    <div className="rounded-2xl sm:rounded-3xl border border-slate-100 dark:border-slate-800/80 bg-white dark:bg-slate-900 p-5 shadow-xs flex flex-col justify-between">
-                        <div className="flex items-start justify-between gap-2">
-                            <div>
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                                    Punctuality Rate
-                                </span>
-                                <div className="text-2xl sm:text-3xl font-black text-teal-600 dark:text-teal-400 font-mono mt-1">
-                                    {punctualityRate}%
-                                </div>
-                            </div>
-                            <div className="p-2.5 rounded-2xl bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 shrink-0">
-                                <Clock className="w-5 h-5" />
-                            </div>
-                        </div>
-                        <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px]">
-                            <span className="text-slate-500">Late Clock-Ins</span>
-                            <span className={`font-bold font-mono ${lateToday > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-500'}`}>
-                                {lateToday} Staff
-                            </span>
-                        </div>
-                    </div>
-
-                    {/* 4. On Leave Today */}
-                    <div className="rounded-2xl sm:rounded-3xl border border-slate-100 dark:border-slate-800/80 bg-white dark:bg-slate-900 p-5 shadow-xs flex flex-col justify-between">
-                        <div className="flex items-start justify-between gap-2">
-                            <div>
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                                    On Leave Today
-                                </span>
-                                <div className="text-2xl sm:text-3xl font-black text-sky-600 dark:text-sky-400 font-mono mt-1">
-                                    {onLeaveTodayCount}
-                                </div>
-                            </div>
-                            <div className="p-2.5 rounded-2xl bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 shrink-0">
-                                <Calendar className="w-5 h-5" />
-                            </div>
-                        </div>
-                        <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px]">
-                            <span className="text-slate-500">Authorized Absences</span>
-                            <span className="font-semibold text-sky-600 dark:text-sky-400">Excused</span>
-                        </div>
-                    </div>
-
-                    {/* 5. Pending Leave Approvals */}
-                    <div className={`rounded-2xl sm:rounded-3xl border p-5 shadow-xs flex flex-col justify-between transition-colors ${
-                        pendingLeaveApprovals > 0
-                            ? 'border-purple-200 dark:border-purple-900/60 bg-purple-50/40 dark:bg-purple-950/20'
-                            : 'border-slate-100 dark:border-slate-800/80 bg-white dark:bg-slate-900'
-                    }`}>
-                        <div className="flex items-start justify-between gap-2">
-                            <div>
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                                    Pending Time-Off
-                                </span>
-                                <div className="text-2xl sm:text-3xl font-black text-purple-600 dark:text-purple-400 font-mono mt-1">
-                                    {pendingLeaveApprovals}
-                                </div>
-                            </div>
-                            <div className="p-2.5 rounded-2xl bg-purple-100 dark:bg-purple-950/80 text-purple-600 dark:text-purple-400 shrink-0">
-                                <Clock className="w-5 h-5" />
-                            </div>
-                        </div>
-                        <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[11px]">
-                            <span className="text-slate-500">Filings Queue</span>
-                            <span className="font-bold text-purple-600 dark:text-purple-400">Requires Action</span>
-                        </div>
-                    </div>
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <StatTile
+                        label="Total workforce"
+                        value={number(employeeCount)}
+                        note={`${number(activeEmployees)} active on duty`}
+                        href="/hr/employees"
+                    />
+                    <StatTile
+                        label="Present today"
+                        value={number(presentCount)}
+                        note={`${attendanceRate}% rate · ${punctualityRate}% on time (${number(lateToday)} late)`}
+                        href="/hr/attendance/daily-sheet"
+                    />
+                    <StatTile
+                        label="On leave today"
+                        value={number(onLeaveTodayCount)}
+                        note="Excused absences"
+                        href="/hr/attendance"
+                    />
+                    <StatTile
+                        label="Pending time-off"
+                        value={number(pendingLeaveApprovals)}
+                        note={pendingLeaveApprovals > 0 ? 'Requires HR review' : 'No pending filings'}
+                        href="/admin/requests/leave-approvals"
+                        negative={pendingLeaveApprovals > 0}
+                    />
                 </div>
 
-                {/* VISUAL ANALYTICS: 7-DAY ATTENDANCE TREND + DEPARTMENT ALLOCATION */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-                    {/* Attendance Trend Chart */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
                     <div className="lg:col-span-7 flex flex-col">
                         <AttendanceTrendChart
                             labels={chartLabels}
@@ -190,240 +106,189 @@ export default function HrDashboard({
                         />
                     </div>
 
-                    {/* Department Breakdown Donut */}
                     <div className="lg:col-span-5 flex flex-col">
                         <DonutBreakdownChart
-                            title="Workforce by Department"
+                            title="Workforce by department"
                             subtitle="Staff headcount distribution"
                             data={formattedDeptData}
                             valueKey="total"
                             labelKey="category"
-                            centerLabel="Total Staff"
+                            centerLabel="Total staff"
                             currency=""
                         />
                     </div>
                 </div>
 
-                {/* PENDING LEAVE APPROVALS ACTIONABLE QUEUE */}
                 {pendingLeaves.length > 0 && (
-                    <div className="rounded-2xl sm:rounded-3xl border border-purple-200 dark:border-purple-900/60 bg-gradient-to-br from-purple-50/50 via-white to-purple-50/20 dark:from-purple-950/20 dark:via-slate-900 dark:to-slate-900 p-5 sm:p-7 shadow-xs">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-                            <div>
-                                <div className="flex items-center gap-2">
-                                    <span className="px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-black uppercase tracking-wider">
-                                        Action Required
-                                    </span>
-                                    <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-                                        Pending Time-Off Filings ({pendingLeaveApprovals})
-                                    </h3>
-                                </div>
-                                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                                    Workforce leave applications queued for supervisor and HR authorization.
-                                </p>
-                            </div>
-                            <Link
-                                href="/admin/requests/leave-approvals"
-                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow-xs transition-colors cursor-pointer"
-                            >
-                                <span>Leave Approvals Hub</span>
-                                <ArrowRight className="w-3.5 h-3.5" />
-                            </Link>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <Card
+                        title={`Pending time-off filings (${number(pendingLeaveApprovals)})`}
+                        description="Workforce leave applications queued for supervisor and HR authorization."
+                        link={{ href: '/admin/requests/leave-approvals', label: 'Leave approvals hub' }}
+                        flush
+                    >
+                        <div className="divide-y divide-slate-100 dark:divide-slate-800">
                             {pendingLeaves.map((lv) => {
                                 const startDate = lv.start_date ? new Date(lv.start_date) : null;
                                 const endDate = lv.end_date ? new Date(lv.end_date) : null;
-                                const days = startDate && endDate ? Math.max(1, Math.round((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1) : 1;
+                                const days = startDate && endDate
+                                    ? Math.max(1, Math.round((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1)
+                                    : 1;
 
                                 return (
                                     <div
                                         key={lv.id}
-                                        className="p-4 rounded-2xl bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/70 shadow-xs flex flex-col justify-between gap-3"
+                                        className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
                                     >
-                                        <div>
-                                            <div className="flex items-center justify-between gap-2 mb-2">
-                                                <span className="px-2 py-0.5 rounded-md bg-purple-100 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300 text-[10px] font-bold">
-                                                    {days} {days === 1 ? 'Day' : 'Days'} Leave
+                                        <div className="min-w-0 space-y-1">
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <span className="text-sm font-medium text-slate-900 dark:text-white">
+                                                    {lv.employee?.first_name} {lv.employee?.last_name}
                                                 </span>
-                                                <span className="text-[10px] text-slate-400 font-mono">
-                                                    #{lv.id}
+                                                <span className="text-xs text-slate-500 dark:text-slate-400">
+                                                    {lv.employee?.department_rel?.name || 'Operations'}
                                                 </span>
+                                                <StatusBadge
+                                                    status="pending"
+                                                    label={`${days} ${days === 1 ? 'day' : 'days'}`}
+                                                />
                                             </div>
-                                            <div className="font-bold text-slate-900 dark:text-white text-sm">
-                                                {lv.employee?.first_name} {lv.employee?.last_name}
-                                            </div>
-                                            <div className="text-[11px] text-slate-400 mt-0.5">
-                                                {lv.employee?.department_rel?.name || 'Operations'}
-                                            </div>
-                                            <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 bg-slate-50 dark:bg-slate-900/60 p-2 rounded-xl italic">
-                                                "{lv.reason || 'Personal time off requested'}"
+                                            <p className="text-xs text-slate-600 dark:text-slate-300 truncate">
+                                                {lv.reason || 'Personal time off requested'}
                                             </p>
-                                            <div className="text-[11px] text-slate-500 mt-2 flex items-center gap-1.5">
-                                                <Calendar className="w-3.5 h-3.5 text-purple-500 shrink-0" />
+                                        </div>
+
+                                        <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
+                                            <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                                                <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                                                 <span>
                                                     <CalendarDate date={lv.start_date} /> &rarr; <CalendarDate date={lv.end_date} />
                                                 </span>
                                             </div>
-                                        </div>
-
-                                        <div className="pt-3 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between gap-2">
-                                            <span className="text-[10px] text-slate-400">
-                                                Status: <strong className="text-amber-600">Pending Review</strong>
-                                            </span>
-                                            <Link
-                                                href="/admin/requests/leave-approvals"
-                                                className="px-3 py-1 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-bold text-[11px] transition-colors"
-                                            >
+                                            <Button href="/admin/requests/leave-approvals" variant="secondary">
                                                 Review
-                                            </Link>
+                                            </Button>
                                         </div>
                                     </div>
                                 );
                             })}
                         </div>
-                    </div>
+                    </Card>
                 )}
 
-                {/* RECENT RECRUITS & STAFF DIRECTORY ROSTER */}
-                <div className="rounded-2xl sm:rounded-3xl border border-slate-100 dark:border-slate-800/80 bg-white dark:bg-slate-900 p-5 sm:p-7 shadow-xs">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-                        <div>
-                            <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                                <Users className="w-5 h-5 text-blue-600" />
-                                <span>Recent Recruits &amp; Personnel Directory</span>
-                            </h3>
-                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                                Onboarded construction engineers, site foremen, plant operators, and craftsmen.
-                            </p>
-                        </div>
-
-                        <div className="flex items-center gap-3">
-                            <div className="relative">
-                                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                                <input
-                                    type="text"
-                                    placeholder="Search staff..."
-                                    value={staffSearch}
-                                    onChange={(e) => setStaffSearch(e.target.value)}
-                                    className="pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                                />
-                            </div>
-                            <Link
-                                href="/hr/employees"
-                                className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline shrink-0"
-                            >
-                                Full Directory &rarr;
-                            </Link>
+                <Card
+                    title="Recent recruits & personnel directory"
+                    description="Onboarded engineers, site foremen, plant operators, and craftsmen."
+                    link={{ href: '/hr/employees', label: 'Full directory' }}
+                    flush
+                >
+                    <div className="px-5 py-3 border-b border-slate-100 dark:border-slate-800">
+                        <div className="relative max-w-xs">
+                            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                            <input
+                                type="text"
+                                placeholder="Search staff..."
+                                value={staffSearch}
+                                onChange={(e) => setStaffSearch(e.target.value)}
+                                className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-600"
+                            />
                         </div>
                     </div>
 
                     {filteredEmployees.length === 0 ? (
-                        <div className="py-8 text-center text-xs text-slate-400">
+                        <div className="py-10 text-center text-xs text-slate-500 dark:text-slate-400">
                             No employee records found matching your query.
                         </div>
                     ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div className="divide-y divide-slate-100 dark:divide-slate-800">
                             {filteredEmployees.map((emp) => {
                                 const initials = `${emp.first_name ? emp.first_name.charAt(0) : 'E'}${emp.last_name ? emp.last_name.charAt(0) : ''}`;
 
                                 return (
-                                    <div
+                                    <Link
                                         key={emp.id}
-                                        className="p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/60 flex items-center justify-between gap-3 hover:border-blue-300 dark:hover:border-blue-700 transition-colors group"
+                                        href={`/hr/employees/${emp.id}`}
+                                        className="px-5 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
                                     >
                                         <div className="flex items-center gap-3 min-w-0">
-                                            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white font-bold flex items-center justify-center text-sm shadow-sm shrink-0">
+                                            <div className="w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold flex items-center justify-center text-xs shrink-0">
                                                 {initials}
                                             </div>
                                             <div className="min-w-0">
-                                                <div className="font-bold text-slate-900 dark:text-white text-xs sm:text-sm truncate">
+                                                <div className="text-sm font-medium text-slate-900 dark:text-white truncate">
                                                     {emp.first_name} {emp.last_name}
                                                 </div>
-                                                <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                                                    {emp.position_rel?.name || emp.position || 'Operations Staff'}
-                                                </div>
-                                                <div className="flex items-center gap-1.5 mt-1">
-                                                    <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100/70 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 truncate">
-                                                        {emp.department_rel?.name || 'Site Operations'}
-                                                    </span>
+                                                <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                                                    {emp.position_rel?.name || emp.position || 'Operations Staff'} · {emp.department_rel?.name || 'Site Operations'}
                                                 </div>
                                             </div>
                                         </div>
 
-                                        <Link
-                                            href={`/hr/employees/${emp.id}`}
-                                            className="p-2 rounded-xl bg-white dark:bg-slate-800 text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 border border-slate-200 dark:border-slate-700 shadow-xs transition-colors shrink-0"
-                                            title="View Profile"
-                                        >
-                                            <ChevronRight className="w-4 h-4" />
-                                        </Link>
-                                    </div>
+                                        <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+                                    </Link>
                                 );
                             })}
                         </div>
                     )}
-                </div>
+                </Card>
 
-                {/* HR QUICK OPERATIONS TOOLBAR */}
-                <div className="rounded-2xl sm:rounded-3xl border border-slate-100 dark:border-slate-800/80 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-xs">
-                    <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4">
-                        Workforce Shift Tools &amp; Timesheets
-                    </h4>
+                <Card
+                    title="Workforce shift tools & timesheets"
+                    description="Quick links to attendance sheets and staff records."
+                >
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                         <Link
                             href="/hr/attendance"
-                            className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 hover:bg-blue-50 dark:hover:bg-blue-950/40 border border-slate-200/60 dark:border-slate-700/50 transition-colors group text-left"
+                            className="p-3.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors text-left"
                         >
-                            <CalendarCheck className="w-5 h-5 text-blue-600 dark:text-blue-400 mb-2" />
-                            <div className="font-bold text-xs text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400">
-                                Daily Attendance
+                            <CalendarCheck className="w-4 h-4 text-blue-700 dark:text-blue-400 mb-2" />
+                            <div className="text-sm font-medium text-slate-900 dark:text-white">
+                                Daily attendance
                             </div>
-                            <div className="text-[10px] text-slate-400 mt-0.5">
+                            <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                                 Site roll call &amp; punches
                             </div>
                         </Link>
 
                         <Link
                             href="/hr/attendance/weekly-sheet"
-                            className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 border border-slate-200/60 dark:border-slate-700/50 transition-colors group text-left"
+                            className="p-3.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors text-left"
                         >
-                            <FileSpreadsheet className="w-5 h-5 text-emerald-600 dark:text-emerald-400 mb-2" />
-                            <div className="font-bold text-xs text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400">
-                                Weekly Timesheets
+                            <FileSpreadsheet className="w-4 h-4 text-blue-700 dark:text-blue-400 mb-2" />
+                            <div className="text-sm font-medium text-slate-900 dark:text-white">
+                                Weekly timesheets
                             </div>
-                            <div className="text-[10px] text-slate-400 mt-0.5">
+                            <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                                 Field hours &amp; overtime
                             </div>
                         </Link>
 
                         <Link
                             href="/hr/attendance/monthly-summary"
-                            className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 hover:bg-purple-50 dark:hover:bg-purple-950/40 border border-slate-200/60 dark:border-slate-700/50 transition-colors group text-left"
+                            className="p-3.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors text-left"
                         >
-                            <Calendar className="w-5 h-5 text-purple-600 dark:text-purple-400 mb-2" />
-                            <div className="font-bold text-xs text-slate-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400">
-                                Monthly Summary
+                            <Calendar className="w-4 h-4 text-blue-700 dark:text-blue-400 mb-2" />
+                            <div className="text-sm font-medium text-slate-900 dark:text-white">
+                                Monthly summary
                             </div>
-                            <div className="text-[10px] text-slate-400 mt-0.5">
+                            <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                                 Payroll readiness
                             </div>
                         </Link>
 
                         <Link
                             href="/hr/employees"
-                            className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 border border-slate-200/60 dark:border-slate-700/50 transition-colors group text-left"
+                            className="p-3.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors text-left"
                         >
-                            <Users className="w-5 h-5 text-indigo-600 dark:text-indigo-400 mb-2" />
-                            <div className="font-bold text-xs text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
-                                Employee Roster
+                            <Users className="w-4 h-4 text-blue-700 dark:text-blue-400 mb-2" />
+                            <div className="text-sm font-medium text-slate-900 dark:text-white">
+                                Employee roster
                             </div>
-                            <div className="text-[10px] text-slate-400 mt-0.5">
+                            <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                                 Directory &amp; contracts
                             </div>
                         </Link>
                     </div>
-                </div>
+                </Card>
             </div>
         </AuthenticatedLayout>
     );

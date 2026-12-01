@@ -1,8 +1,8 @@
 import { useState, useMemo } from 'react';
-import { Head } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import CashFlowChart from '@/Components/Charts/CashFlowChart';
 import Card from '@/Components/ui/Card';
+import Meter from '@/Components/ui/Meter';
 import DonutBreakdownChart from '@/Components/Dashboard/DonutBreakdownChart';
 
 
@@ -16,7 +16,7 @@ import RecentVouchers from '@/Components/Dashboard/Finance/RecentVouchers';
 import SectionTabs from '@/Components/Dashboard/Finance/SectionTabs';
 import SubcontractPanel from '@/Components/Dashboard/Finance/SubcontractPanel';
 import WorkforcePanel from '@/Components/Dashboard/Finance/WorkforcePanel';
-import { formatCurrency } from '@/Components/Dashboard/Finance/helpers';
+import { money } from '@/lib/format';
 
 export default function FinanceDashboard({
     totalProjects = 0,
@@ -108,8 +108,6 @@ export default function FinanceDashboard({
 
     return (
         <AuthenticatedLayout title="Finance Treasury & Executive Command" header="Financial Treasury">
-            <Head title="Enterprise Financial Hub" />
-
             <div className="space-y-6">
                 {/* 1. HERO EXECUTIVE HEADER & COMMAND CENTER */}
                 <FinanceHero
@@ -151,31 +149,18 @@ export default function FinanceDashboard({
                 {(activeTab === 'overview' || activeTab === 'projects') && (
                     <>
                         {/* PORTFOLIO BUDGET CONSUMPTION GAUGE */}
-                        <div className="rounded-2xl sm:rounded-3xl border border-slate-100 dark:border-slate-800/80 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-xs">
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-                                <div className="flex items-center gap-2">
-                                    <span className="w-3 h-3 rounded-full bg-emerald-500" />
-                                    <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
-                                        Enterprise Budget Burn &amp; Capital Consumption Capacity
-                                    </h3>
-                                </div>
-                                <span className="font-mono text-xs font-bold text-slate-700 dark:text-slate-300">
-                                    {formatCurrency(totalExpenses)} expended of {formatCurrency(totalBudget)} ({usagePercentage}%)
-                                </span>
+                        <Card
+                            title="Enterprise budget burn & capital consumption"
+                            description={`${money(totalExpenses)} expended of ${money(totalBudget)} (${usagePercentage}%)`}
+                        >
+                            <Meter value={usagePercentage} label="Capital consumed" />
+                            <div className="flex items-center justify-between text-[11px] text-slate-400 mt-2 tabular-nums">
+                                <span>0% Commencement</span>
+                                <span>50% Midpoint</span>
+                                <span>75% Caution</span>
+                                <span>100% Budget ceiling</span>
                             </div>
-                            <div className="h-3.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden relative">
-                                <div
-                                    className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-teal-500 to-amber-500 transition-all duration-700"
-                                    style={{ width: `${Math.min(100, usagePercentage)}%` }}
-                                />
-                            </div>
-                            <div className="flex items-center justify-between text-[10px] text-slate-400 mt-2 font-mono">
-                                <span>0% (Commencement)</span>
-                                <span>50% (Milestone Midpoint)</span>
-                                <span>75% (Target Completion)</span>
-                                <span className="text-rose-500 font-bold">100% (Budget Ceiling)</span>
-                            </div>
-                        </div>
+                        </Card>
 
                         {/* VISUAL ANALYTICS ROW: CASH FLOW TRAJECTORY + CATEGORY BREAKDOWN */}
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">

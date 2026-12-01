@@ -64,10 +64,10 @@ export default function DonutBreakdownChart({
     };
 
     return (
-        <div className="rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800/80 p-5 sm:p-6 shadow-xs flex flex-col justify-between h-full">
+        <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 flex flex-col justify-between h-full">
             {/* Header */}
             <div className="mb-4">
-                <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight">
+                <h3 className="text-base font-semibold text-slate-900 dark:text-white">
                     {title}
                 </h3>
                 {subtitle && (
