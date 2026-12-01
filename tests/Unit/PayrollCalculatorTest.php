@@ -40,4 +40,3 @@ class PayrollCalculatorTest extends TestCase
         $this->assertSame(0.0, $slip['net_pay']);
     }
 }
-

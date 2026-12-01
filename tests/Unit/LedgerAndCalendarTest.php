@@ -45,4 +45,3 @@ class LedgerAndCalendarTest extends TestCase
         EthiopianCalendarService::daysInMonth(2018, 14);
     }
 }
-
