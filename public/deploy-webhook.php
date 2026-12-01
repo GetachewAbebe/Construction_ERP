@@ -6,7 +6,11 @@ declare(strict_types=1);
  * Legacy webhook fallback shim.
  * Forwards securely or fails closed if secrets are missing.
  */
-$envPath = dirname(__DIR__).'/.env';
+$appPath = is_dir('/home/natanewn/repositories/Construction_ERP')
+    ? '/home/natanewn/repositories/Construction_ERP'
+    : dirname(__DIR__);
+
+$envPath = $appPath.'/.env';
 $secret = '';
 
 if (file_exists($envPath)) {
@@ -58,7 +62,7 @@ if (function_exists('fastcgi_finish_request')) {
     fastcgi_finish_request();
 }
 
-$deployScript = dirname(__DIR__).'/deploy.sh';
-$logFile = dirname(__DIR__).'/storage/logs/deploy.log';
+$deployScript = $appPath.'/deploy.sh';
+$logFile = $appPath.'/storage/logs/deploy.log';
 
 exec('nohup /bin/bash '.escapeshellarg($deployScript).' >> '.escapeshellarg($logFile).' 2>&1 &');
