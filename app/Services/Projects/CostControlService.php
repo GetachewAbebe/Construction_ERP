@@ -25,6 +25,8 @@ use Illuminate\Validation\ValidationException;
  */
 class CostControlService
 {
+    public function __construct(private readonly Commitments $commitments) {}
+
     /**
      * @param  CostCodeData  $data
      */
@@ -181,27 +183,8 @@ class CostControlService
             ->pluck('amount', 'code_id');
 
         // Open commitments: ordered but not yet received (excl. VAT), and subcontract balance not yet certified.
-        $poOpen = DB::table('purchase_order_items as i')
-            ->join('purchase_orders as po', 'po.id', '=', 'i.purchase_order_id')
-            ->where('po.project_id', $project->id)
-            ->whereNull('po.deleted_at')
-            ->whereIn('po.status', ['issued', 'partially_received', 'received'])
-            ->groupBy('po.project_cost_code_id')
-            ->selectRaw('COALESCE(po.project_cost_code_id, 0) as code_id, SUM(GREATEST(i.quantity - i.quantity_received, 0) * i.unit_price) as amount')
-            ->pluck('amount', 'code_id');
-
-        $subOpen = DB::table('subcontractors as s')
-            ->leftJoinSub(
-                DB::table('subcontractor_certificates')->whereIn('status', ['approved', 'paid'])->whereNull('deleted_at')
-                    ->groupBy('subcontractor_id')->selectRaw('subcontractor_id, SUM(gross_amount) as certified'),
-                'c', 'c.subcontractor_id', '=', 's.id'
-            )
-            ->where('s.project_id', $project->id)
-            ->whereNull('s.deleted_at')
-            ->where('s.status', 'active')
-            ->groupBy('s.project_cost_code_id')
-            ->selectRaw('COALESCE(s.project_cost_code_id, 0) as code_id, SUM(GREATEST(s.contract_sum - COALESCE(c.certified, 0), 0)) as amount')
-            ->pluck('amount', 'code_id');
+        $poOpen = $this->commitments->openPurchaseOrders([$project->id], Commitments::BY_COST_CODE);
+        $subOpen = $this->commitments->openSubcontracts([$project->id], Commitments::BY_COST_CODE);
 
         $rows = [];
         $keys = ['original_budget', 'approved_changes', 'revised_budget', 'committed', 'actual', 'forecast', 'variance'];

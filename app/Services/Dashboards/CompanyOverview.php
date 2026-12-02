@@ -34,12 +34,14 @@ class CompanyOverview
      */
     public function money(): array
     {
+        $b = $this->reports->balances(['cash', 'bank', 'accounts_receivable', 'retention_receivable', 'accounts_payable', 'subcontractor_payable', 'accrued_expenses']);
+
         return [
-            'cash' => $this->reports->accountBalance('cash') + $this->reports->accountBalance('bank'),
-            'owedByClients' => $this->reports->accountBalance('accounts_receivable'),
-            'retentionHeld' => $this->reports->accountBalance('retention_receivable'),
-            'owedToSuppliers' => $this->reports->accountBalance('accounts_payable') + $this->reports->accountBalance('subcontractor_payable'),
-            'accrued' => $this->reports->accountBalance('accrued_expenses'),
+            'cash' => $b['cash'] + $b['bank'],
+            'owedByClients' => $b['accounts_receivable'],
+            'retentionHeld' => $b['retention_receivable'],
+            'owedToSuppliers' => $b['accounts_payable'] + $b['subcontractor_payable'],
+            'accrued' => $b['accrued_expenses'],
             'spentThisMonth' => $this->spent(now()),
             'spentLastMonth' => $this->spent(now()->startOfMonth()->subMonth()),
         ];
@@ -97,11 +99,11 @@ class CompanyOverview
     }
 
     /**
-     * Things that are late or broken. Empty when all is well.
+     * Things that are late or broken, optionally only those of one area (finance, inventory). Empty when all is well.
      *
-     * @return list<array{label: string, count: int, amount: float|null, href: string, severity: string}>
+     * @return list<array{label: string, count: int, amount: float|null, href: string, severity: string, area: string}>
      */
-    public function attention(): array
+    public function attention(?string $area = null): array
     {
         $today = now()->toDateString();
         $invoices = SupplierInvoice::whereIn('status', SupplierInvoiceStatus::open())->whereDate('due_date', '<', $today)
@@ -110,15 +112,16 @@ class CompanyOverview
             ->toBase()->selectRaw('count(*) AS count, COALESCE(SUM(balance_due), 0) AS amount')->first();
 
         $items = [
-            ['label' => 'Client payments overdue', 'count' => (int) ($claims->count ?? 0), 'amount' => (float) ($claims->amount ?? 0), 'href' => '/finance/receivables', 'severity' => 'critical'],
-            ['label' => 'Supplier invoices overdue', 'count' => (int) ($invoices->count ?? 0), 'amount' => (float) ($invoices->amount ?? 0), 'href' => '/finance/payables/aging', 'severity' => 'critical'],
-            ['label' => 'Milestones overdue', 'count' => ProjectMilestone::where('status', '!=', 'completed')->where('progress', '<', 100)->whereDate('due_date', '<', $today)->count(), 'amount' => null, 'href' => '/finance/projects', 'severity' => 'warning'],
-            ['label' => 'Machines out of service', 'count' => Equipment::where('status', 'breakdown')->count(), 'amount' => null, 'href' => '/inventory/equipment', 'severity' => 'critical'],
-            ['label' => 'Machines due for service', 'count' => Equipment::whereNotNull('next_service_hours')->whereRaw('operating_hours >= (next_service_hours - 25)')->count(), 'amount' => null, 'href' => '/inventory/equipment?status=service_due', 'severity' => 'warning'],
-            ['label' => 'Stock items run out', 'count' => InventoryItem::where('quantity', '<=', 0)->count(), 'amount' => null, 'href' => '/inventory/items', 'severity' => 'warning'],
+            ['label' => 'Client payments overdue', 'count' => (int) ($claims->count ?? 0), 'amount' => (float) ($claims->amount ?? 0), 'href' => '/finance/receivables', 'severity' => 'critical', 'area' => 'finance'],
+            ['label' => 'Supplier invoices overdue', 'count' => (int) ($invoices->count ?? 0), 'amount' => (float) ($invoices->amount ?? 0), 'href' => '/finance/payables/aging', 'severity' => 'critical', 'area' => 'finance'],
+            ['label' => 'Milestones overdue', 'count' => ProjectMilestone::where('status', '!=', 'completed')->where('progress', '<', 100)->whereDate('due_date', '<', $today)->count(), 'amount' => null, 'href' => '/finance/projects', 'severity' => 'warning', 'area' => 'finance'],
+            ['label' => 'Machines out of service', 'count' => Equipment::where('status', 'breakdown')->count(), 'amount' => null, 'href' => '/inventory/equipment', 'severity' => 'critical', 'area' => 'inventory'],
+            ['label' => 'Machines due for service', 'count' => Equipment::whereNotNull('next_service_hours')->whereRaw('operating_hours >= (next_service_hours - 25)')->count(), 'amount' => null, 'href' => '/inventory/equipment?status=service_due', 'severity' => 'warning', 'area' => 'inventory'],
+            ['label' => 'Stock items run out', 'count' => InventoryItem::outOfStock()->count(), 'amount' => null, 'href' => '/inventory/items?status=out_of_stock', 'severity' => 'warning', 'area' => 'inventory'],
+            ['label' => 'Stock items to reorder', 'count' => InventoryItem::lowStock()->count(), 'amount' => null, 'href' => '/inventory/items?status=low_stock', 'severity' => 'warning', 'area' => 'inventory'],
         ];
 
-        return array_values(array_filter($items, fn (array $item): bool => $item['count'] > 0));
+        return array_values(array_filter($items, fn (array $item): bool => $item['count'] > 0 && ($area === null || $item['area'] === $area)));
     }
 
     private function spent(Carbon $month): float

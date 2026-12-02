@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Ledger\Postings;
 
+use App\Enums\MusterRollStatus;
 use App\Models\Expense;
 use App\Models\JournalEntry;
 use App\Models\MaintenanceWorkOrder;
@@ -13,11 +14,10 @@ use App\Models\MusterRoll;
 class ExpensePostings extends Posting
 {
     /**
-     * Approved expense voucher (including auto-approved muster-roll payouts and
-     * maintenance work orders).
+     * Approved expense voucher (including approved muster rolls and maintenance work orders).
      *
      *   Dr  expense account for the category
-     *   Cr  cash/bank (muster roll payout), inventory (stock parts used), or accrued expenses
+     *   Cr  accrued expenses, inventory (stock parts used), or cash/bank (historical muster roll payouts)
      */
     public function expenseApproved(Expense $expense): ?JournalEntry
     {
@@ -34,8 +34,10 @@ class ExpensePostings extends Posting
             'cost_code_id' => $expense->project_cost_code_id,
         ]];
 
-        $musterRoll = MusterRoll::where('expense_id', $expense->id)->first();
-        $workOrder = $musterRoll ? null : MaintenanceWorkOrder::where('expense_id', $expense->id)->first();
+        // Wages are owed from approval and paid later, like any voucher. Only rolls paid before
+        // approval was booked (history, posted by ledger:backfill) go straight to cash or bank.
+        $musterRoll = MusterRoll::where('expense_id', $expense->id)->where('status', MusterRollStatus::Paid)->first();
+        $workOrder = MusterRoll::where('expense_id', $expense->id)->exists() ? null : MaintenanceWorkOrder::where('expense_id', $expense->id)->first();
 
         if ($musterRoll) {
             $lines[] = [

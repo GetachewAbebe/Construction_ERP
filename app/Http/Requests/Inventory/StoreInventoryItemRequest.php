@@ -42,6 +42,8 @@ class StoreInventoryItemRequest extends FormRequest
             'classification_id' => ['nullable', 'exists:asset_classifications,id'],
             'unit_of_measurement' => ['required', 'string', 'max:255'],
             'quantity' => ['required', 'numeric', 'min:0', 'decimal:0,3'],
+            // Empty: the company default (config inventory.low_stock_threshold) applies.
+            'reorder_level' => ['nullable', 'numeric', 'min:0', 'decimal:0,3'],
             'warehouse_id' => ['required', 'integer', 'exists:warehouses,id'],
             'in_date' => ['required', 'date'],
             // Value of the opening quantity; required when stock is entered.

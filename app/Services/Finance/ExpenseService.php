@@ -7,6 +7,7 @@ namespace App\Services\Finance;
 use App\Enums\ExpenseStatus;
 use App\Mail\NewExpenseRequestMail;
 use App\Models\Expense;
+use App\Models\MusterRoll;
 use App\Models\Project;
 use App\Models\User;
 use App\Notifications\ExpenseStatusNotification;
@@ -116,6 +117,10 @@ class ExpenseService
             $locked = Expense::whereKey($expense->id)->lockForUpdate()->firstOrFail();
             if ($locked->status !== ExpenseStatus::Approved->value || $locked->payment_status !== 'unpaid') {
                 throw new ApprovalException('Only approved, unpaid expense vouchers can be paid.');
+            }
+            $roll = MusterRoll::where('expense_id', $locked->id)->first();
+            if ($roll !== null) {
+                throw new ApprovalException("These are the wages of muster roll {$roll->muster_roll_no}. Record the payout on the muster roll.");
             }
 
             Gate::authorize('pay', $locked);

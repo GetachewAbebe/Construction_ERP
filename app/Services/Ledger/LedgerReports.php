@@ -113,6 +113,111 @@ class LedgerReports
     }
 
     /**
+     * Statement of financial position at $asOf. Revenue and expense accounts are never closed
+     * into equity by a journal, so their cumulative net is shown as retained earnings.
+     *
+     * @return array{assets: list<array{code: string, name: string, amount: float}>, liabilities: list<array{code: string, name: string, amount: float}>, equity: list<array{code: string, name: string, amount: float}>, retained_earnings: float, total_assets: float, total_liabilities: float, total_equity: float, balanced: bool}
+     */
+    public function balanceSheet(DateTimeInterface|string|null $asOf = null): array
+    {
+        $sections = ['asset' => [], 'liability' => [], 'equity' => []];
+        $totals = ['asset' => 0, 'liability' => 0, 'equity' => 0];
+        $earnings = 0;
+
+        foreach ($this->trialBalance($asOf)['rows'] as $row) {
+            $cents = Ledger::toCents($row['balance']);
+            if (isset($sections[$row['type']])) {
+                $sections[$row['type']][] = ['code' => $row['code'], 'name' => $row['name'], 'amount' => $row['balance']];
+                $totals[$row['type']] += $cents;
+            } else {
+                $earnings += $row['type'] === 'revenue' ? $cents : -$cents;
+            }
+        }
+
+        $equity = $totals['equity'] + $earnings;
+
+        return [
+            'assets' => $sections['asset'],
+            'liabilities' => $sections['liability'],
+            'equity' => $sections['equity'],
+            'retained_earnings' => $earnings / 100.0,
+            'total_assets' => $totals['asset'] / 100.0,
+            'total_liabilities' => $totals['liability'] / 100.0,
+            'total_equity' => $equity / 100.0,
+            'balanced' => $totals['asset'] === $totals['liability'] + $equity,
+        ];
+    }
+
+    /**
+     * Revenue and expenses posted per month, from the first day of $from to today.
+     *
+     * @return array<string, array{revenue: float, cost: float}> keyed by "YYYY-MM"
+     */
+    public function monthlyRevenueAndCost(DateTimeInterface|string $from): array
+    {
+        return DB::table('journal_lines as l')
+            ->join('journal_entries as e', 'e.id', '=', 'l.journal_entry_id')
+            ->join('ledger_accounts as a', 'a.id', '=', 'l.ledger_account_id')
+            ->whereIn('a.type', ['revenue', 'expense'])
+            ->whereDate('e.entry_date', '>=', Carbon::parse($from)->toDateString())
+            ->groupByRaw("to_char(e.entry_date, 'YYYY-MM')")
+            ->selectRaw("to_char(e.entry_date, 'YYYY-MM') AS month")
+            ->selectRaw("SUM(CASE WHEN a.type = 'revenue' THEN l.credit - l.debit ELSE 0 END) AS revenue")
+            ->selectRaw("SUM(CASE WHEN a.type = 'expense' THEN l.debit - l.credit ELSE 0 END) AS cost")
+            ->get()
+            ->mapWithKeys(fn (object $row): array => [(string) $row->month => ['revenue' => (float) $row->revenue, 'cost' => (float) $row->cost]])
+            ->all();
+    }
+
+    /**
+     * Revenue earned and cost incurred to date per project, from the ledger.
+     *
+     * @param  list<int>  $projectIds
+     * @return array<int, array{revenue: float, cost: float}>
+     */
+    public function projectRevenueAndCost(array $projectIds): array
+    {
+        return DB::table('journal_lines as l')
+            ->join('ledger_accounts as a', 'a.id', '=', 'l.ledger_account_id')
+            ->whereIn('l.project_id', $projectIds)
+            ->whereIn('a.type', ['revenue', 'expense'])
+            ->groupBy('l.project_id')
+            ->select('l.project_id')
+            ->selectRaw("SUM(CASE WHEN a.type = 'revenue' THEN l.credit - l.debit ELSE 0 END) AS revenue")
+            ->selectRaw("SUM(CASE WHEN a.type = 'expense' THEN l.debit - l.credit ELSE 0 END) AS cost")
+            ->get()
+            ->mapWithKeys(fn (object $row): array => [(int) $row->project_id => ['revenue' => (float) $row->revenue, 'cost' => (float) $row->cost]])
+            ->all();
+    }
+
+    /**
+     * Balances of several accounts on their normal sides, up to $asOf, in one query.
+     *
+     * @param  list<string>  $rolesOrCodes
+     * @return array<string, float> keyed by the role or code asked for
+     */
+    public function balances(array $rolesOrCodes, DateTimeInterface|string|null $asOf = null): array
+    {
+        $ledger = app(Ledger::class);
+        $accounts = array_combine($rolesOrCodes, array_map(fn (string $key): LedgerAccount => $ledger->account($key), $rolesOrCodes));
+        $sums = DB::table('journal_lines as l')
+            ->join('journal_entries as e', 'e.id', '=', 'l.journal_entry_id')
+            ->whereIn('l.ledger_account_id', array_map(fn (LedgerAccount $account): int => $account->id, $accounts))
+            ->whereDate('e.entry_date', '<=', Carbon::parse($asOf ?? now())->toDateString())
+            ->groupBy('l.ledger_account_id')
+            ->select('l.ledger_account_id', DB::raw('SUM(l.debit) AS debit'), DB::raw('SUM(l.credit) AS credit'))
+            ->get()
+            ->keyBy('ledger_account_id');
+
+        return array_map(function (LedgerAccount $account) use ($sums): float {
+            $sum = $sums->get($account->id);
+            $net = Ledger::toCents($sum->debit ?? 0) - Ledger::toCents($sum->credit ?? 0);
+
+            return ($account->isDebitNormal() ? $net : -$net) / 100.0;
+        }, $accounts);
+    }
+
+    /**
      * Balance of one account on its normal side, up to $asOf.
      */
     public function accountBalance(string $roleOrCode, DateTimeInterface|string|null $asOf = null): float

@@ -22,15 +22,15 @@ export default function Accounts({ accounts, types }) {
     return (
         <LedgerShell title="Chart of Accounts" subtitle="System accounts (locked) receive automatic postings from expenses, receipts and certificates.">
             <form onSubmit={submit} className={`${cardClass} p-4 flex flex-wrap items-end gap-3`}>
-                <label className="text-xs font-bold text-slate-600 dark:text-slate-300">
+                <label className="text-sm font-medium text-slate-700 dark:text-slate-200">
                     <span className="block mb-1">Code</span>
                     <input required value={data.code} onChange={(e) => setData('code', e.target.value)} className={`${inputClass} w-24 font-mono`} placeholder="5610" />
                 </label>
-                <label className="text-xs font-bold text-slate-600 dark:text-slate-300 flex-1 min-w-48">
+                <label className="text-sm font-medium text-slate-700 dark:text-slate-200 flex-1 min-w-48">
                     <span className="block mb-1">Name</span>
                     <input required value={data.name} onChange={(e) => setData('name', e.target.value)} className={`${inputClass} w-full`} placeholder="Site security services" />
                 </label>
-                <label className="text-xs font-bold text-slate-600 dark:text-slate-300">
+                <label className="text-sm font-medium text-slate-700 dark:text-slate-200">
                     <span className="block mb-1">Type</span>
                     <select value={data.type} onChange={(e) => setData('type', e.target.value)} className={inputClass}>
                         {types.map((t) => <option key={t} value={t}>{TYPE_LABEL[t]}</option>)}
@@ -38,19 +38,19 @@ export default function Accounts({ accounts, types }) {
                 </label>
                 <button type="submit" disabled={processing} className={buttonClass}>Add account</button>
                 {(errors.code || errors.name || errors.type) && (
-                    <p className="w-full text-xs text-rose-500">{errors.code || errors.name || errors.type}</p>
+                    <p className="w-full text-sm text-rose-500">{errors.code || errors.name || errors.type}</p>
                 )}
             </form>
 
             <div className={`${cardClass} overflow-x-auto`}>
-                <table className="w-full text-xs">
-                    <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                <table className="w-full text-sm">
+                    <thead className="border-b border-slate-100 dark:border-slate-800 text-slate-500 dark:text-slate-400">
                         <tr>
-                            <th className="text-left py-3 px-4">Code</th>
-                            <th className="text-left py-3 px-4">Name</th>
-                            <th className="text-left py-3 px-4">Type</th>
-                            <th className="text-right py-3 px-4">Postings</th>
-                            <th className="text-right py-3 px-4">Status</th>
+                            <th className="text-left py-2 px-4 font-medium">Code</th>
+                            <th className="text-left py-2 px-4 font-medium">Name</th>
+                            <th className="text-left py-2 px-4 font-medium">Type</th>
+                            <th className="text-right py-2 px-4 font-medium">Postings</th>
+                            <th className="text-right py-2 px-4 font-medium">Status</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-800 dark:text-slate-200">
@@ -69,7 +69,7 @@ export default function Accounts({ accounts, types }) {
                                     {a.is_system ? (
                                         <span className="text-slate-500">Active</span>
                                     ) : (
-                                        <button type="button" onClick={() => toggle(a)} className="px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 font-bold hover:bg-slate-100 dark:hover:bg-slate-800">
+                                        <button type="button" onClick={() => toggle(a)} className="px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">
                                             {a.is_active ? 'Deactivate' : 'Activate'}
                                         </button>
                                     )}

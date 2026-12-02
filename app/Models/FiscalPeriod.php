@@ -37,6 +37,18 @@ class FiscalPeriod extends Model
     }
 
     /**
+     * First day of the financial year containing $date (config ledger.fiscal_year_start, MM-DD).
+     */
+    public static function yearStart(DateTimeInterface|string|null $date = null): Carbon
+    {
+        $day = Carbon::parse($date ?? now())->startOfDay();
+        [$month, $dayOfMonth] = array_map('intval', explode('-', (string) config('ledger.fiscal_year_start', '07-08')));
+        $start = $day->copy()->setDate($day->year, $month, $dayOfMonth);
+
+        return $start->gt($day) ? $start->subYearNoOverflow() : $start;
+    }
+
+    /**
      * The period covering $date, created as an open calendar month if none exists yet.
      */
     public static function forDate(DateTimeInterface|string $date): self

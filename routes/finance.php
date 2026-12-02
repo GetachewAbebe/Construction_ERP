@@ -114,6 +114,7 @@ Route::middleware([
             Route::get('/', fn () => redirect()->route('finance.ledger.trial-balance'))->name('index');
             Route::get('/trial-balance', [LedgerReportController::class, 'trialBalance'])->name('trial-balance');
             Route::get('/profit-loss', [LedgerReportController::class, 'profitAndLoss'])->name('profit-loss');
+            Route::get('/balance-sheet', [LedgerReportController::class, 'balanceSheet'])->name('balance-sheet');
 
             Route::get('/accounts', [LedgerAccountController::class, 'index'])->name('accounts.index');
             Route::post('/accounts', [LedgerAccountController::class, 'store'])->name('accounts.store');

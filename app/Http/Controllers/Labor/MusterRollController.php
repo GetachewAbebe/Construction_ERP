@@ -193,7 +193,7 @@ class MusterRollController extends Controller
         $user = Auth::user();
         $this->musterRolls->approve($musterRoll, $user);
 
-        return redirect()->back()->with('success', "Muster Roll {$musterRoll->muster_roll_no} approved for cash disbursement.");
+        return redirect()->back()->with('success', "Muster Roll {$musterRoll->muster_roll_no} approved. The wages are booked to the project as owed.");
     }
 
     public function recordPayout(PayMusterRollRequest $request, MusterRoll $musterRoll): RedirectResponse
@@ -202,13 +202,13 @@ class MusterRollController extends Controller
         $user = Auth::user();
         $expense = $this->musterRolls->pay($musterRoll, $request->payload(), $user);
 
-        return redirect()->back()->with('success', "Wage disbursement recorded! Project Expense #{$expense->reference_no} ({$musterRoll->total_net_amount} ETB) auto-posted.");
+        return redirect()->back()->with('success', "Wage payout recorded for {$expense->reference_no} (ETB {$musterRoll->total_net_amount}).");
     }
 
     public function destroy(MusterRoll $musterRoll): RedirectResponse
     {
-        if ($musterRoll->status === MusterRollStatus::Paid) {
-            return redirect()->back()->with('error', 'Cannot delete an already paid muster roll with financial records.');
+        if (in_array($musterRoll->status, [MusterRollStatus::Approved, MusterRollStatus::Paid], true)) {
+            return redirect()->back()->with('error', 'An approved muster roll is in the books as project cost and cannot be deleted.');
         }
 
         $musterRoll->delete();

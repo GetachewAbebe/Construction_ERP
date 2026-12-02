@@ -71,6 +71,12 @@ return [
     ],
 
     /*
+    | First day of the financial year as MM-DD. Default: 1 Hamle (8 July), the Ethiopian
+    | government fiscal year. Used for year-to-date figures (dashboard, default P&L period).
+    */
+    'fiscal_year_start' => env('LEDGER_FISCAL_YEAR_START', '07-08'),
+
+    /*
     | Payment methods (lower-cased) settled in cash; everything else is a bank movement.
     */
     'cash_payment_methods' => ['cash'],

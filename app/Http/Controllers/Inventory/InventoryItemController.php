@@ -53,13 +53,12 @@ class InventoryItemController extends Controller
             ->when($to, fn ($query) => $query->whereDate('in_date', '<=', $to))
             ->when($classification_id, fn ($query) => $query->where('classification_id', $classification_id))
             ->when($status, function ($query) use ($status) {
-                if ($status === 'in_stock') {
-                    $query->where('quantity', '>', 5);
-                } elseif ($status === 'low_stock') {
-                    $query->where('quantity', '<=', 5)->where('quantity', '>', 0);
-                } elseif ($status === 'out_of_stock') {
-                    $query->where('quantity', '<=', 0);
-                }
+                match ($status) {
+                    'in_stock' => $query->inStock(),
+                    'low_stock' => $query->lowStock(),
+                    'out_of_stock' => $query->outOfStock(),
+                    default => null,
+                };
             }, function ($query) use ($q, $loc) {
                 // Default behavior: Hide deleted items unless searching or filtering by location
                 if ($q === '' && $loc === '') {
@@ -70,7 +69,8 @@ class InventoryItemController extends Controller
         // Global totals for the analytic cards - Synchronized with Dashboard logic
         $totals = [
             'total_items' => InventoryItem::count(),
-            'low_stock_count' => InventoryItem::where('quantity', '>', 0)->where('quantity', '<=', 5)->count(),
+            'low_stock_count' => InventoryItem::lowStock()->count(),
+            'default_reorder_level' => InventoryItem::defaultReorderLevel(),
         ];
 
         $items = $query->latest('created_at')

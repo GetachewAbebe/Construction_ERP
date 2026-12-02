@@ -1,253 +1,93 @@
-import { useState, useMemo } from 'react';
+import { FileText, Plus } from 'lucide-react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import CashFlowChart from '@/Components/Charts/CashFlowChart';
+import ApprovalList from '@/Components/Dashboard/Admin/ApprovalList';
+import AttentionList from '@/Components/Dashboard/Admin/AttentionList';
+import AgingCard from '@/Components/Dashboard/Finance/AgingCard';
+import WipTable from '@/Components/Dashboard/Finance/WipTable';
+import Button from '@/Components/ui/Button';
 import Card from '@/Components/ui/Card';
-import Meter from '@/Components/ui/Meter';
-import DonutBreakdownChart from '@/Components/Dashboard/DonutBreakdownChart';
+import PageHeader from '@/Components/ui/PageHeader';
+import StatTile from '@/Components/ui/StatTile';
+import { shortMoney } from '@/lib/format';
 
-
-import ClientBillingPanel from '@/Components/Dashboard/Finance/ClientBillingPanel';
-import ExecutiveKpis from '@/Components/Dashboard/Finance/ExecutiveKpis';
-import FinanceHero from '@/Components/Dashboard/Finance/FinanceHero';
-import MusterRollExplainer from '@/Components/Dashboard/Finance/MusterRollExplainer';
-import PendingExpensesPanel from '@/Components/Dashboard/Finance/PendingExpensesPanel';
-import ProjectPortfolio from '@/Components/Dashboard/Finance/ProjectPortfolio';
-import RecentVouchers from '@/Components/Dashboard/Finance/RecentVouchers';
-import SectionTabs from '@/Components/Dashboard/Finance/SectionTabs';
-import SubcontractPanel from '@/Components/Dashboard/Finance/SubcontractPanel';
-import WorkforcePanel from '@/Components/Dashboard/Finance/WorkforcePanel';
-import { money } from '@/lib/format';
-
-export default function FinanceDashboard({
-    totalProjects = 0,
-    totalBudget = 0,
-    totalExpenses = 0,
-    usagePercentage = 0,
-    pendingExpenseCount = 0,
-    pendingExpenses = [],
-    recentTransactions = [],
-    expenseCategories = [],
-    monthlyCashFlow = [],
-    projectBreakdown = [],
-    // Net Treasury Liquidity
-    totalCashInflows = 0,
-    totalCashOutflows = 0,
-    netCashPosition = 0,
-    // Client Billing (IPC) Metrics
-    totalCertifiedRevenue = 0,
-    totalClientCollected = 0,
-    outstandingReceivables = 0,
-    totalRetentionHeld = 0,
-    pendingIpcCount = 0,
-    recentCertificates = [],
-    // Subcontractor Commitments & Retentions
-    totalSubcontractorGross = 0,
-    totalSubcontractorRetention = 0,
-    pendingSubcontractorCount = 0,
-    pendingSubcontractorAmount = 0,
-    recentSubcontractorCertificates = [],
-    // Workforce Payroll & Casual Labor Metrics
-    permanentStaffMonthlyPayroll = 0,
-    activeEmployeesCount = 0,
-    totalCasualLaborPaid = 0,
-    pendingMusterRollPayout = 0,
-    totalWorkforceBurn = 0,
-    recentMusterRolls = [],
-}) {
-    // Interactive State
-    const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'billing' | 'labor' | 'subcontracts' | 'projects' | 'vouchers'
-    const [projectSearch, setProjectSearch] = useState('');
-    const [statusFilter, setStatusFilter] = useState('all'); // 'all' | 'critical' | 'caution' | 'ontrack'
-    const [selectedProjectId, setSelectedProjectId] = useState('all');
-    const [showMusterExplainer, setShowMusterExplainer] = useState(false);
-    const [sortBy, setSortBy] = useState('budget'); // 'budget' | 'spent' | 'revenue' | 'margin' | 'burn'
-    const [sortOrder, setSortOrder] = useState('desc'); // 'asc' | 'desc'
-
-    // Filter and Sort Project Breakdown
-    const filteredProjects = useMemo(() => {
-        return projectBreakdown
-            .filter((p) => {
-                const matchesSearch =
-                    (p.name || '').toLowerCase().includes(projectSearch.toLowerCase()) ||
-                    (p.location || '').toLowerCase().includes(projectSearch.toLowerCase());
-                
-                if (!matchesSearch) return false;
-
-                if (selectedProjectId !== 'all' && String(p.id) !== String(selectedProjectId)) {
-                    return false;
-                }
-
-                if (statusFilter === 'critical') return p.usage_pct > 90;
-                if (statusFilter === 'caution') return p.usage_pct > 75 && p.usage_pct <= 90;
-                if (statusFilter === 'ontrack') return p.usage_pct <= 75;
-
-                return true;
-            })
-            .sort((a, b) => {
-                let valA = 0;
-                let valB = 0;
-                if (sortBy === 'budget') { valA = a.budget; valB = b.budget; }
-                else if (sortBy === 'spent') { valA = a.spent; valB = b.spent; }
-                else if (sortBy === 'revenue') { valA = a.certified_revenue; valB = b.certified_revenue; }
-                else if (sortBy === 'margin') { valA = a.gross_profit; valB = b.gross_profit; }
-                else if (sortBy === 'burn') { valA = a.usage_pct; valB = b.usage_pct; }
-
-                return sortOrder === 'desc' ? valB - valA : valA - valB;
-            });
-    }, [projectBreakdown, projectSearch, selectedProjectId, statusFilter, sortBy, sortOrder]);
-
-    const handleSort = (field) => {
-        if (sortBy === field) {
-            setSortOrder(sortOrder === 'desc' ? 'asc' : 'desc');
-        } else {
-            setSortBy(field);
-            setSortOrder('desc');
-        }
-    };
-
+export default function FinanceDashboard({ position, monthly, aging, projects, approvals, attention }) {
+    const waiting = approvals.reduce((sum, item) => sum + item.count, 0);
+    const underBilled = projects.reduce((sum, p) => sum + Math.min(0, p.overUnderBilled ?? 0), 0);
+    const losing = projects.filter((p) => p.projectedMargin !== null && p.projectedMargin < 0).length;
 
     return (
-        <AuthenticatedLayout title="Finance Treasury & Executive Command" header="Financial Treasury">
+        <AuthenticatedLayout title="Finance">
             <div className="space-y-6">
-                {/* 1. HERO EXECUTIVE HEADER & COMMAND CENTER */}
-                <FinanceHero
-                    netCashPosition={netCashPosition}
-                    totalCashInflows={totalCashInflows}
-                    totalCashOutflows={totalCashOutflows}
-                    totalRetentionHeld={totalRetentionHeld}
+                <PageHeader
+                    title="Finance"
+                    description="Balances and results from the general ledger; commitments from open documents."
+                    actions={(
+                        <>
+                            <Button href="/finance/ledger/balance-sheet" variant="secondary">Balance sheet</Button>
+                            <Button href="/finance/client-certificates/create" variant="secondary" icon={FileText}>Client certificate</Button>
+                            <Button href="/finance/expenses/create" icon={Plus}>Expense</Button>
+                        </>
+                    )}
                 />
 
-                {/* 2. MUSTER ROLL EXPLAINER ACCORDION / CALLOUT */}
-                <MusterRollExplainer setShowMusterExplainer={setShowMusterExplainer} showMusterExplainer={showMusterExplainer} />
-
-                {/* 3. INTERACTIVE SECTION TABS */}
-                <SectionTabs
-                    activeTab={activeTab}
-                    outstandingReceivables={outstandingReceivables}
-                    pendingSubcontractorCount={pendingSubcontractorCount}
-                    setActiveTab={setActiveTab}
-                />
-
-                {/* 4. 6 CORE EXECUTIVE KPI TILES */}
-                <ExecutiveKpis
-                    activeEmployeesCount={activeEmployeesCount}
-                    outstandingReceivables={outstandingReceivables}
-                    pendingIpcCount={pendingIpcCount}
-                    pendingMusterRollPayout={pendingMusterRollPayout}
-                    permanentStaffMonthlyPayroll={permanentStaffMonthlyPayroll}
-                    setActiveTab={setActiveTab}
-                    totalBudget={totalBudget}
-                    totalCasualLaborPaid={totalCasualLaborPaid}
-                    totalCertifiedRevenue={totalCertifiedRevenue}
-                    totalClientCollected={totalClientCollected}
-                    totalExpenses={totalExpenses}
-                    totalProjects={totalProjects}
-                    usagePercentage={usagePercentage}
-                />
-
-                {/* 5. OVERVIEW TAB CONTENT */}
-                {(activeTab === 'overview' || activeTab === 'projects') && (
-                    <>
-                        {/* PORTFOLIO BUDGET CONSUMPTION GAUGE */}
-                        <Card
-                            title="Enterprise budget burn & capital consumption"
-                            description={`${money(totalExpenses)} expended of ${money(totalBudget)} (${usagePercentage}%)`}
-                        >
-                            <Meter value={usagePercentage} label="Capital consumed" />
-                            <div className="flex items-center justify-between text-[11px] text-slate-400 mt-2 tabular-nums">
-                                <span>0% Commencement</span>
-                                <span>50% Midpoint</span>
-                                <span>75% Caution</span>
-                                <span>100% Budget ceiling</span>
-                            </div>
-                        </Card>
-
-                        {/* VISUAL ANALYTICS ROW: CASH FLOW TRAJECTORY + CATEGORY BREAKDOWN */}
-                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-                            {/* Trailing 6 Months Cash Flow Outflow */}
-                            <div className="lg:col-span-7 flex flex-col">
-                                <Card title="Client receipts and approved expenses" description="Last six months, ETB" className="h-full"><CashFlowChart data={monthlyCashFlow} labels={{ received: 'Received from clients', paid: 'Approved expenses' }} /></Card>
-                            </div>
-
-                            {/* Expense Categories Distribution */}
-                            <div className="lg:col-span-5 flex flex-col">
-                                <DonutBreakdownChart
-                                    title="Expenditure Breakdown by Cost Head"
-                                    subtitle="Disbursements grouped by category"
-                                    data={expenseCategories}
-                                    valueKey="total"
-                                    labelKey="category"
-                                    centerLabel="Total Spend"
-                                    currency="ETB"
-                                />
-                            </div>
-                        </div>
-                    </>
-                )}
-
-                {/* 6. DUAL PILLARS: FIDIC CLIENT BILLING (IPC) & WORKFORCE PAYROLL */}
-                {(activeTab === 'overview' || activeTab === 'billing' || activeTab === 'labor') && (
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                        {/* PILLAR 1: CLIENT PROGRESS BILLING & RECEIVABLES */}
-                        {(activeTab === 'overview' || activeTab === 'billing') && (
-                            <ClientBillingPanel
-                                outstandingReceivables={outstandingReceivables}
-                                recentCertificates={recentCertificates}
-                                totalCertifiedRevenue={totalCertifiedRevenue}
-                                totalClientCollected={totalClientCollected}
-                                totalRetentionHeld={totalRetentionHeld}
-                            />
-                        )}
-
-                        {/* PILLAR 2: WORKFORCE PAYROLL & CASUAL LABOR */}
-                        {(activeTab === 'overview' || activeTab === 'labor') && (
-                            <WorkforcePanel
-                                permanentStaffMonthlyPayroll={permanentStaffMonthlyPayroll}
-                                recentMusterRolls={recentMusterRolls}
-                                totalCasualLaborPaid={totalCasualLaborPaid}
-                                totalWorkforceBurn={totalWorkforceBurn}
-                            />
-                        )}
-                    </div>
-                )}
-
-                {/* 7. SUBCONTRACTOR COMMITMENTS SECTION (When activeTab is 'overview' or 'subcontracts') */}
-                {(activeTab === 'overview' || activeTab === 'subcontracts') && (
-                    <SubcontractPanel
-                        pendingSubcontractorAmount={pendingSubcontractorAmount}
-                        pendingSubcontractorCount={pendingSubcontractorCount}
-                        recentSubcontractorCertificates={recentSubcontractorCertificates}
-                        totalSubcontractorGross={totalSubcontractorGross}
-                        totalSubcontractorRetention={totalSubcontractorRetention}
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                    <StatTile
+                        label="Cash and bank"
+                        value={shortMoney(position.cash)}
+                        negative={position.cash < 0}
+                        note={position.cash < 0 ? 'Below zero: check opening balances' : 'Balance in the ledger'}
+                        href="/finance/ledger/balance-sheet"
                     />
-                )}
-
-                {/* 8. PENDING EXPENSE REQUISITIONS HUB (ACTIONABLE QUEUE) */}
-                {pendingExpenses.length > 0 && (
-                    <PendingExpensesPanel pendingExpenseCount={pendingExpenseCount} pendingExpenses={pendingExpenses} />
-                )}
-
-                {/* 9. PROJECT CAPITAL ALLOCATION, CERTIFIED REVENUE & PROFIT MATRIX */}
-                {(activeTab === 'overview' || activeTab === 'projects') && (
-                    <ProjectPortfolio
-                        filteredProjects={filteredProjects}
-                        handleSort={handleSort}
-                        projectBreakdown={projectBreakdown}
-                        projectSearch={projectSearch}
-                        selectedProjectId={selectedProjectId}
-                        setProjectSearch={setProjectSearch}
-                        setSelectedProjectId={setSelectedProjectId}
-                        setStatusFilter={setStatusFilter}
-                        sortBy={sortBy}
-                        sortOrder={sortOrder}
-                        statusFilter={statusFilter}
+                    <StatTile
+                        label="Owed by clients"
+                        value={shortMoney(position.receivable)}
+                        note={`${shortMoney(position.retention)} retention held`}
+                        href="/finance/receivables"
                     />
-                )}
+                    <StatTile
+                        label="Owed to suppliers and subcontractors"
+                        value={shortMoney(position.payable)}
+                        note={`${shortMoney(position.accrued)} unpaid expenses · ${shortMoney(position.taxesOwed)} taxes`}
+                        href="/finance/payables"
+                    />
+                    <StatTile
+                        label="Profit this financial year"
+                        value={shortMoney(position.profit)}
+                        negative={position.profit < 0}
+                        note={`${shortMoney(position.revenue)} revenue · ${position.margin}% margin · since ${position.periodStart}`}
+                        href="/finance/ledger/profit-loss"
+                    />
+                </div>
 
-                {/* 10. RECENT APPROVED TRANSACTIONS & FIELD VOUCHERS LEDGER */}
-                {(activeTab === 'overview' || activeTab === 'vouchers') && (
-                    <RecentVouchers recentTransactions={recentTransactions} />
-                )}
+                <div className="grid gap-6 lg:grid-cols-2">
+                    <Card title="Waiting for your approval" description={waiting > 0 ? `${waiting} ${waiting === 1 ? 'document' : 'documents'}` : undefined} flush>
+                        <ApprovalList approvals={approvals} />
+                    </Card>
+                    <Card title="Needs attention" flush>
+                        <AttentionList items={attention} />
+                    </Card>
+                </div>
+
+                <div className="grid gap-6 xl:grid-cols-5">
+                    <Card title="Revenue and cost" description="Posted to the ledger, last six months, ETB" className="xl:col-span-3">
+                        <CashFlowChart data={monthly} labels={{ revenue: 'Revenue', cost: 'Cost' }} empty="Nothing posted in the last six months." />
+                    </Card>
+                    <div className="min-w-0 xl:col-span-2"><AgingCard aging={aging} /></div>
+                </div>
+
+                <Card
+                    title="Work in progress"
+                    description={[
+                        `${projects.length} open ${projects.length === 1 ? 'project' : 'projects'}`,
+                        underBilled < 0 ? `${shortMoney(-underBilled)} of work not yet billed` : null,
+                        losing > 0 ? `${losing} heading for a loss` : null,
+                    ].filter(Boolean).join(' · ')}
+                    link={{ href: '/finance/projects', label: 'All projects' }}
+                    flush
+                >
+                    <WipTable projects={projects} />
+                </Card>
             </div>
         </AuthenticatedLayout>
     );

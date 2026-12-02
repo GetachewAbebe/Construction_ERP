@@ -249,9 +249,7 @@ class InventoryService
      */
     protected function checkLowStock(InventoryItem $item): void
     {
-        $threshold = (float) config('inventory.low_stock_threshold', 5);
-
-        if ($item->quantity <= $threshold) {
+        if ($item->isLowOnStock()) {
             // withAnyRole ignores missing role names; an unknown name must not abort the stock movement.
             $recipients = User::withAnyRole(['Administrator', 'InventoryManager']);
 

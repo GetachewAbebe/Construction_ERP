@@ -12,6 +12,7 @@ export default function Edit({ item, classifications = [], warehouses = [] }) {
         quantity: item.quantity || 0,
         warehouse_id: item.warehouse_id || '',
         opening_unit_cost: '',
+        reorder_level: item.reorder_level ?? '',
         in_date: item.in_date ? item.in_date.split('T')[0] : '',
         vendor_id: item.vendor_id || '',
     });
@@ -174,6 +175,23 @@ export default function Edit({ item, classifications = [], warehouses = [] }) {
                                     </>
                                 )}
                                 {errors.opening_unit_cost && <p className="mt-1 text-[11px] text-rose-500">{errors.opening_unit_cost}</p>}
+                            </div>
+
+                            <div>
+                                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5 uppercase tracking-wider">
+                                    Reorder Level
+                                </label>
+                                <input
+                                    type="number"
+                                    min="0"
+                                    step="0.001"
+                                    value={data.reorder_level}
+                                    onChange={(e) => setData('reorder_level', e.target.value)}
+                                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-900/20 font-mono"
+                                    placeholder="Company default"
+                                />
+                                <p className="mt-1 text-[11px] text-slate-500">At or below this quantity the item is flagged for reordering.</p>
+                                {errors.reorder_level && <p className="mt-1 text-[11px] text-rose-500">{errors.reorder_level}</p>}
                             </div>
 
                             <div>

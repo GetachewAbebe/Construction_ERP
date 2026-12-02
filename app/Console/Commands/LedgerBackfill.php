@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Enums\MusterRollStatus;
 use App\Models\ClientPaymentCertificate;
 use App\Models\ClientPaymentReceipt;
 use App\Models\Expense;
 use App\Models\GoodsReceivingNote;
 use App\Models\JournalEntry;
+use App\Models\MusterRoll;
 use App\Models\SubcontractorCertificate;
 use App\Models\SubcontractorPayment;
+use App\Services\Labor\MusterRollService;
 use App\Services\Ledger\LedgerException;
 use App\Services\Ledger\Postings\ExpensePostings;
 use App\Services\Ledger\Postings\PayablePostings;
@@ -31,13 +34,14 @@ class LedgerBackfill extends Command
 {
     protected $signature = 'ledger:backfill {--dry-run : List what would be posted without writing anything}';
 
-    protected $description = 'Post historical expenses, goods receipts, client IPCs/receipts and subcontractor certificates to the general ledger';
+    protected $description = 'Post historical expenses, goods receipts, client IPCs/receipts, subcontractor certificates and approved wages to the general ledger';
 
     public function __construct(
         private readonly ExpensePostings $expenses,
         private readonly PayablePostings $payables,
         private readonly ReceivablePostings $receivables,
         private readonly SubcontractPostings $subcontracts,
+        private readonly MusterRollService $musterRolls,
     ) {
         parent::__construct();
     }
@@ -125,6 +129,25 @@ class LedgerBackfill extends Command
             }
         }
         $this->line(sprintf('%-28s %s %d', 'Paid subcontractor certs', $dryRun ? 'would settle' : 'settled', $settled));
+
+        // Muster rolls approved before approval booked the wages: book them as owed now.
+        $accrued = 0;
+        foreach (MusterRoll::where('status', MusterRollStatus::Approved)->whereNull('expense_id')->lazyById(200) as $roll) {
+            if ($dryRun) {
+                $accrued++;
+
+                continue;
+            }
+
+            try {
+                $this->musterRolls->accrue($roll);
+                $accrued++;
+            } catch (LedgerException $e) {
+                $failures++;
+                $this->warn("  Muster roll {$roll->muster_roll_no}: {$e->getMessage()}");
+            }
+        }
+        $this->line(sprintf('%-28s %s %d', 'Approved unpaid wages', $dryRun ? 'would book' : 'booked', $accrued));
 
         if ($failures > 0) {
             $this->error("{$failures} document(s) could not be posted; fix them and re-run.");

@@ -161,6 +161,12 @@ class ContractSettlementService
         $rows = [];
 
         $open = ClientPaymentCertificate::whereIn('status', ClientCertificateStatus::payable())->get();
+        // Retention held and advance outstanding for every project at once (see clientRetentionHeld / clientAdvanceOutstanding).
+        $certified = ClientPaymentCertificate::whereIn('status', ['certified', 'partially_paid', 'paid'])->groupBy('project_id')
+            ->selectRaw('project_id, SUM(retention_deduction) AS retention, SUM(advance_deduction) AS advance')->get()->keyBy('project_id');
+        $released = ClientRetentionRelease::groupBy('project_id')->selectRaw('project_id, SUM(amount) AS total')->pluck('total', 'project_id');
+        $advances = ClientAdvanceReceipt::groupBy('project_id')->selectRaw('project_id, SUM(amount) AS total')->pluck('total', 'project_id');
+
         foreach (Project::orderBy('name')->get() as $project) {
             $row = ['project_id' => $project->id, 'project' => $project->name] + array_fill_keys([...$buckets, 'total'], 0.0);
 
@@ -178,8 +184,8 @@ class ContractSettlementService
                 $row['total'] = round($row['total'] + (float) $ipc->balance_due, 2);
             }
 
-            $row['retention_held'] = $this->clientRetentionHeld($project);
-            $row['advance_outstanding'] = $this->clientAdvanceOutstanding($project);
+            $row['retention_held'] = round((float) ($certified[$project->id]->retention ?? 0) - (float) ($released[$project->id] ?? 0), 2);
+            $row['advance_outstanding'] = round((float) ($advances[$project->id] ?? 0) - (float) ($certified[$project->id]->advance ?? 0), 2);
 
             if ($row['total'] != 0.0 || $row['retention_held'] != 0.0 || $row['advance_outstanding'] != 0.0) {
                 $rows[] = $row;

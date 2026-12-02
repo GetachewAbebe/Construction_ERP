@@ -3,7 +3,7 @@ import useWidth from '@/hooks/useWidth';
 import { compactNumber, money } from '@/lib/format';
 
 const LABELS = { received: 'Received', paid: 'Paid' };
-const COLORS = { received: 'var(--chart-1)', paid: 'var(--chart-2)' };
+const COLORS = ['var(--chart-1)', 'var(--chart-2)'];
 const HEIGHT = 240;
 const PAD = { top: 12, right: 8, bottom: 28, left: 44 };
 const BAR = 18;
@@ -24,9 +24,9 @@ function column(x, y, height) {
     return `M${x} ${y + height}V${y + r}Q${x} ${y} ${x + r} ${y}H${x + BAR - r}Q${x + BAR} ${y} ${x + BAR} ${y + r}V${y + height}Z`;
 }
 
-/** Money received and paid per month. */
-export default function CashFlowChart({ data, labels = LABELS }) {
-    const series = ['received', 'paid'].map((key) => ({ key, label: labels[key], color: COLORS[key] }));
+/** Two amounts per month, side by side: by default money received and paid. `labels` names the two keys of each row. */
+export default function CashFlowChart({ data, labels = LABELS, empty = 'Nothing recorded in the last six months.' }) {
+    const series = Object.keys(labels).slice(0, 2).map((key, n) => ({ key, label: labels[key], color: COLORS[n] }));
     const [box, width] = useWidth(640);
     const [hovered, setHovered] = useState(null);
     const [asTable, setAsTable] = useState(false);
@@ -39,7 +39,7 @@ export default function CashFlowChart({ data, labels = LABELS }) {
     const y = (value) => PAD.top + plot.height - (value / top) * plot.height;
 
     if (max === 0) {
-        return <p className="py-16 text-center text-sm text-slate-500 dark:text-slate-400">Nothing recorded in the last six months.</p>;
+        return <p className="py-16 text-center text-sm text-slate-500 dark:text-slate-400">{empty}</p>;
     }
 
     return (
@@ -76,7 +76,7 @@ export default function CashFlowChart({ data, labels = LABELS }) {
                 </table>
             ) : (
                 <div className="relative" ref={box}>
-                    <svg viewBox={`0 0 ${width} ${HEIGHT}`} width={width} height={HEIGHT} className="block" role="img" aria-label={`${labels.received} and ${labels.paid} per month`}>
+                    <svg viewBox={`0 0 ${width} ${HEIGHT}`} width={width} height={HEIGHT} className="block" role="img" aria-label={`${series.map((s) => s.label).join(' and ')} per month`}>
                         {ticks.map((tick) => (
                             <g key={tick}>
                                 <line x1={PAD.left} x2={width - PAD.right} y1={y(tick)} y2={y(tick)} className="stroke-slate-200 dark:stroke-slate-800" strokeWidth="1" />
@@ -89,7 +89,7 @@ export default function CashFlowChart({ data, labels = LABELS }) {
                                 <g
                                     key={row.month}
                                     tabIndex={0}
-                                    aria-label={`${row.month}: ${labels.received} ${money(row.received)}, ${labels.paid} ${money(row.paid)}`}
+                                    aria-label={`${row.month}: ${series.map((s) => `${s.label} ${money(row[s.key])}`).join(', ')}`}
                                     onPointerEnter={() => setHovered(i)}
                                     onPointerLeave={() => setHovered(null)}
                                     onFocus={() => setHovered(i)}

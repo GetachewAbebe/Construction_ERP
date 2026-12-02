@@ -185,10 +185,11 @@ class SiteLaborWorkflowTest extends TestCase
         $this->assertEquals($roll->muster_roll_no, $expense->reference_no);
         $this->assertEquals('approved', $expense->status);
 
-        // General ledger: wages expensed, paid out of the bank (telebirr is not cash).
-        $entry = JournalEntry::where('source_type', Expense::class)->where('source_id', $expense->id)->firstOrFail();
-        $lines = $entry->lines()->with('account')->get()->mapWithKeys(fn ($l) => [$l->account->code => [(float) $l->debit, (float) $l->credit]])->all();
-        $this->assertEquals(['5200' => [806.26, 0.0], '1020' => [0.0, 806.26]], $lines);
+        // General ledger: wages booked as owed on approval, then paid out of the bank (telebirr is not cash).
+        $lines = fn (string $event) => JournalEntry::where('source_type', Expense::class)->where('source_id', $expense->id)->where('event', $event)->firstOrFail()
+            ->lines()->with('account')->get()->mapWithKeys(fn ($l) => [$l->account->code => [(float) $l->debit, (float) $l->credit]])->all();
+        $this->assertEquals(['5200' => [806.26, 0.0], '2150' => [0.0, 806.26]], $lines('approved'));
+        $this->assertEquals(['2150' => [806.26, 0.0], '1020' => [0.0, 806.26]], $lines('paid'));
         $this->assertSame('paid', $expense->fresh()?->payment_status, 'Wage payouts are paid on the spot.');
 
         // Verify project aggregate casual labor cost

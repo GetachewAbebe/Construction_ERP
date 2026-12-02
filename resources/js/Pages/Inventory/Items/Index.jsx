@@ -141,7 +141,7 @@ export default function Index({
                         >
                             <option value="">All Statuses</option>
                             <option value="in_stock">Stable Stock (&gt; 5)</option>
-                            <option value="low_stock">Low Stock (1-5)</option>
+                            <option value="low_stock">Low stock (at or below reorder level)</option>
                             <option value="out_of_stock">Out of Stock (0)</option>
                         </select>
 
@@ -180,7 +180,7 @@ export default function Index({
                                 ) : (
                                     itemList.map((item) => {
                                         const qty = Number(item.quantity || 0);
-                                        const isLow = qty > 0 && qty <= 5;
+                                        const isLow = qty > 0 && qty <= Number(item.reorder_level ?? totals.default_reorder_level ?? 5);
                                         const isZero = qty <= 0;
 
                                         return (

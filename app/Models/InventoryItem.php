@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Traits\LogsActivity;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -27,6 +28,7 @@ class InventoryItem extends Model
         'category', // Legacy
         'unit_of_measurement',
         'quantity',
+        'reorder_level',
         'unit_cost',
         'store_location',
         'warehouse_id',
@@ -41,6 +43,7 @@ class InventoryItem extends Model
     protected $casts = [
         'in_date' => 'date',
         'quantity' => 'float',
+        'reorder_level' => 'float',
         'unit_cost' => 'float',
         'classification_id' => 'integer',
     ];
@@ -71,6 +74,52 @@ class InventoryItem extends Model
     public function warehouse(): BelongsTo
     {
         return $this->belongsTo(Warehouse::class);
+    }
+
+    /**
+     * At or below this quantity the item needs reordering: its own level, or the company default.
+     */
+    public function reorderPoint(): float
+    {
+        return $this->reorder_level !== null ? (float) $this->reorder_level : self::defaultReorderLevel();
+    }
+
+    public function isLowOnStock(): bool
+    {
+        return (float) $this->quantity <= $this->reorderPoint();
+    }
+
+    public static function defaultReorderLevel(): float
+    {
+        return (float) config('inventory.low_stock_threshold', 5);
+    }
+
+    /**
+     * Items still in stock but at or below their reorder point.
+     *
+     * @param  Builder<InventoryItem>  $query
+     */
+    public function scopeLowStock(Builder $query): void
+    {
+        $query->where('quantity', '>', 0)->whereRaw('quantity <= COALESCE(reorder_level, ?)', [self::defaultReorderLevel()]);
+    }
+
+    /**
+     * @param  Builder<InventoryItem>  $query
+     */
+    public function scopeOutOfStock(Builder $query): void
+    {
+        $query->where('quantity', '<=', 0);
+    }
+
+    /**
+     * Items above their reorder point.
+     *
+     * @param  Builder<InventoryItem>  $query
+     */
+    public function scopeInStock(Builder $query): void
+    {
+        $query->whereRaw('quantity > COALESCE(reorder_level, ?)', [self::defaultReorderLevel()]);
     }
 
     /**

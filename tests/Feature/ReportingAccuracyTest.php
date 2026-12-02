@@ -47,9 +47,10 @@ class ReportingAccuracyTest extends TestCase
         MusterRoll::create(['muster_roll_no' => 'MR-2', 'project_id' => $this->project->id, 'date' => now()->toDateString(), 'status' => 'approved', 'total_net_amount' => 300, 'created_by' => $this->admin->id]);
         $this->actingAs($this->admin)->post(route('labor.muster-rolls.payout', $paid), ['payment_method' => 'cash'])->assertSessionHas('success');
 
+        // The paid roll is cost in the ledger; the unpaid one is still a commitment. Neither twice.
         $this->get('/finance')->assertInertia(fn ($page) => $page
-            ->where('totalCashOutflows', fn ($value) => (float) $value === 1_000.0)
-            ->where('projectBreakdown.0.total_committed_cost', fn ($value) => (float) $value === 1_300.0));
+            ->where('projects.0.cost', fn ($value) => (float) $value === 1_000.0)
+            ->where('projects.0.committed', fn ($value) => (float) $value === 300.0));
     }
 
     public function test_the_labour_page_counts_active_staff(): void

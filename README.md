@@ -27,13 +27,13 @@ Spatie Laravel Permission. Amounts are in ETB; the Ethiopian calendar is support
 
 | Area | What it does | Where |
 |---|---|---|
-| **General ledger** | Chart of accounts, immutable journal (corrections by reversal), monthly fiscal periods with close/reopen, trial balance, profit & loss, manual journals | Finance → General Ledger |
+| **General ledger** | Chart of accounts, immutable journal (corrections by reversal), monthly fiscal periods with close/reopen, trial balance, profit & loss, balance sheet, manual journals | Finance → General Ledger |
 | **Projects & cost control** | Contract value, cost codes (budget lines), budget baseline lock, change orders, budget vs committed vs actual vs forecast per cost code | Projects → *project* → Cost Control |
 | **Client billing** | Interim payment certificates (IPC) with retention, advance recovery and VAT; certification; client receipts | Finance → Projects & Billing |
 | **Receivables** | Aging of certified amounts, retention held by clients, advance received / recovered, retention release | Finance → Receivables |
 | **Procurement** | Requisitions → purchase orders (approval above a threshold) → goods receipts | Inventory |
 | **Payables** | Supplier invoices with three-way match (PO / receipt / invoice), approval, payments, credit notes, vendor aging | Finance → Payables |
-| **Inventory** | Warehouses and site stores, moving-average cost, store issues to projects, returns from site, transfers, stock adjustments, valuation reconciled to the ledger | Inventory |
+| **Inventory** | Warehouses and site stores, moving-average cost, per-item reorder levels, store issues to projects, returns from site, transfers, stock adjustments, valuation reconciled to the ledger | Inventory |
 | **Subcontractors** | Measurement certificates (submit → approve), payments with withholding, retention release | Projects & Billing → Subcontractors |
 | **Expenses** | Expense vouchers, approval with limits, payment | Finance → Expenses |
 | **Fleet** | Equipment register, maintenance work orders that consume stock parts | Inventory → Fleet |
@@ -61,6 +61,10 @@ back and the user sees the reason.
   from the ledger.
 - `app/Services/InventoryService.php` is the only writer of stock. It keeps the moving-average cost
   and writes a valued stock movement for every change.
+- Dashboards read money balances and results from the ledger (`LedgerReports`), never by summing
+  documents, so they agree with the trial balance. Commitments (open POs, uncertified subcontract
+  balances, approved unpaid wages) come from `App\Services\Projects\Commitments`, shared by project
+  cost control and the finance dashboard's work-in-progress schedule.
 - Document numbers (PO-2026-0001, GRN-…, SINV-…) come from `App\Services\DocumentNumbers`, which
   increments a per-series counter atomically, so concurrent users never collide.
 
@@ -142,7 +146,7 @@ so keep the tree Pint-clean: run `vendor/bin/pint` on what you change before pus
 
 | File | Purpose |
 |---|---|
-| `config/ledger.php` | Posting roles → account codes; expense category → account mapping; cash payment methods |
+| `config/ledger.php` | Posting roles → account codes; expense category → account mapping; cash payment methods; fiscal year start (default 8 July = 1 Hamle) |
 | `config/approvals.php` | Segregation of duties, approval limits, PO threshold, approver roles |
 | `config/payables.php` | Three-way-match price tolerance, withholding rates and thresholds, default payment days |
 | `config/payroll.php` | Income tax brackets, pension rates, days per month, preparer / approver roles |
