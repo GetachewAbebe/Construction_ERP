@@ -11,9 +11,9 @@ import Button from '@/Components/ui/Button';
 import Card from '@/Components/ui/Card';
 import PageHeader from '@/Components/ui/PageHeader';
 import StatTile from '@/Components/ui/StatTile';
-import { shortMoney } from '@/lib/format';
+import { monthChange, shortMoney } from '@/lib/format';
 
-export default function AdminDashboard({ approvals, attention, money, cashMovements, projects, people, recentExpenses, activity }) {
+export default function AdminDashboard({ approvals, attention, money, history, cashMovements, projects, people, recentExpenses, activity }) {
     const waiting = approvals.reduce((sum, item) => sum + item.count, 0);
 
     return (
@@ -31,10 +31,10 @@ export default function AdminDashboard({ approvals, attention, money, cashMoveme
                 />
 
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                    <StatTile label="Cash and bank" value={shortMoney(money.cash)} negative={money.cash < 0} note={money.cash < 0 ? 'Below zero: check opening balances' : 'Balance in the ledger'} href="/finance/ledger/trial-balance" />
-                    <StatTile label="Owed by clients" value={shortMoney(money.owedByClients)} note={`${shortMoney(money.retentionHeld)} retention held`} href="/finance/receivables" />
-                    <StatTile label="Owed to suppliers" value={shortMoney(money.owedToSuppliers)} note={`${shortMoney(money.accrued)} unpaid expenses`} href="/finance/payables" />
-                    <StatTile label="Approved expenses this month" value={shortMoney(money.spentThisMonth)} note={`${shortMoney(money.spentLastMonth)} last month`} href="/finance/expenses" />
+                    <StatTile label="Cash and bank" value={shortMoney(money.cash)} negative={money.cash < 0} note={money.cash < 0 ? 'Below zero: check opening balances' : 'vs last month'} trend={monthChange(history.cash, 'good')} spark={history.cash} href="/finance/ledger/balance-sheet" />
+                    <StatTile label="Owed by clients" value={shortMoney(money.owedByClients)} note={`${shortMoney(money.retentionHeld)} retention held`} trend={monthChange(history.receivable, 'warn')} spark={history.receivable} href="/finance/receivables" />
+                    <StatTile label="Owed to suppliers" value={shortMoney(money.owedToSuppliers)} note={`${shortMoney(money.accrued)} unpaid expenses`} trend={monthChange(history.payable, 'warn')} spark={history.payable} href="/finance/payables" />
+                    <StatTile label="Approved expenses this month" value={shortMoney(money.spentThisMonth)} note={`${shortMoney(money.spentLastMonth)} last month`} spark={money.spentHistory} href="/finance/expenses" />
                 </div>
 
                 <div className="grid gap-6 lg:grid-cols-2">

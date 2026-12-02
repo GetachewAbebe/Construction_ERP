@@ -1,294 +1,143 @@
 import { useState } from 'react';
-import { Link } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
+import { CalendarCheck, UserPlus } from 'lucide-react';
+import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import CashFlowChart from '@/Components/Charts/CashFlowChart';
+import CalendarDate from '@/Components/CalendarDate';
 import Button from '@/Components/ui/Button';
 import Card from '@/Components/ui/Card';
+import EmptyState from '@/Components/ui/EmptyState';
 import PageHeader from '@/Components/ui/PageHeader';
 import StatTile from '@/Components/ui/StatTile';
-import StatusBadge from '@/Components/ui/StatusBadge';
-import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import AttendanceTrendChart from '@/Components/Dashboard/AttendanceTrendChart';
-import DonutBreakdownChart from '@/Components/Dashboard/DonutBreakdownChart';
-import CalendarDate from '@/Components/CalendarDate';
 import { number } from '@/lib/format';
-import {
-    Users,
-    Calendar,
-    UserPlus,
-    CalendarCheck,
-    FileSpreadsheet,
-    Search,
-    ChevronRight,
-} from 'lucide-react';
 
-export default function HrDashboard({
-    employeeCount = 0,
-    activeEmployees = 0,
-    onLeaveTodayCount = 0,
-    pendingLeaveApprovals = 0,
-    latestEmployees = [],
-    pendingLeaves = [],
-    departmentStats = [],
-    chartLabels = [],
-    onTimeData = [],
-    lateData = [],
-    presentToday = 0,
-    lateToday = 0,
-    attendanceRate = 100,
-    punctualityRate = 95,
-}) {
-    const [staffSearch, setStaffSearch] = useState('');
+function initials(name) {
+    return String(name ?? '').split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || '?';
+}
 
-    const filteredEmployees = latestEmployees.filter((emp) =>
-        `${emp.first_name || ''} ${emp.last_name || ''}`.toLowerCase().includes(staffSearch.toLowerCase()) ||
-        (emp.department_rel?.name || '').toLowerCase().includes(staffSearch.toLowerCase()) ||
-        (emp.position_rel?.name || emp.position || '').toLowerCase().includes(staffSearch.toLowerCase())
-    );
+function Avatar({ name }) {
+    return <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-xs font-bold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">{initials(name)}</span>;
+}
 
-    const formattedDeptData = departmentStats.map((d) => ({
-        category: d.name,
-        total: Number(d.total || 0),
-    }));
+/** Pending leave, decided here: approve in one click; declining needs a reason, so it opens the review page. */
+function LeaveRequests({ leaves }) {
+    const [busy, setBusy] = useState(null);
 
-    const presentCount = presentToday > 0 ? presentToday : (activeEmployees > 0 ? activeEmployees : 0);
+    if (leaves.length === 0) {
+        return <EmptyState>No leave requests are waiting.</EmptyState>;
+    }
+
+    const approve = (leave) => {
+        setBusy(leave.id);
+        router.post(`/admin/requests/leave/${leave.id}/approve`, {}, { preserveScroll: true, onFinish: () => setBusy(null) });
+    };
 
     return (
-        <AuthenticatedLayout title="People" header="Human Resources Hub">
+        <ul className="divide-y divide-slate-100 dark:divide-slate-800 border-t border-slate-100 dark:border-slate-800">
+            {leaves.map((leave) => (
+                <li key={leave.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
+                    <Avatar name={leave.name} />
+                    <div className="min-w-40 flex-1 text-sm">
+                        <div className="font-semibold text-slate-900 dark:text-white">
+                            {leave.name}{leave.days ? <span className="font-normal text-slate-500 dark:text-slate-400"> · {leave.days} {leave.days === 1 ? 'day' : 'days'}</span> : null}
+                        </div>
+                        <div className="text-slate-500 dark:text-slate-400">
+                            <CalendarDate date={leave.start} />{leave.end && leave.end !== leave.start ? <> – <CalendarDate date={leave.end} /></> : null}
+                            {leave.department ? ` · ${leave.department}` : ''}
+                        </div>
+                    </div>
+                    <div className="flex gap-2">
+                        <Link href="/admin/requests/leave-approvals" className="inline-flex h-8 items-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">Review</Link>
+                        {leave.canApprove && (
+                            <button type="button" onClick={() => approve(leave)} disabled={busy === leave.id} className="inline-flex h-8 items-center rounded-lg bg-blue-700 px-3 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-50">
+                                {busy === leave.id ? 'Approving…' : 'Approve'}
+                            </button>
+                        )}
+                    </div>
+                </li>
+            ))}
+        </ul>
+    );
+}
+
+export default function HrDashboard({ today, week, pendingLeaveCount, pendingLeaves, departments, newStaff }) {
+    const largest = Math.max(1, ...departments.map((d) => d.count));
+    const recorded = week.some((day) => day.onTime + day.late > 0);
+
+    return (
+        <AuthenticatedLayout title="People">
             <div className="space-y-6">
                 <PageHeader
                     title="People"
-                    description="Attendance, leave and employees."
+                    description="Attendance, leave and employees, today."
                     actions={(
                         <>
-                            <Button href="/hr/attendance/daily-sheet" variant="secondary" icon={CalendarCheck}>
-                                Attendance sheet
-                            </Button>
-                            <Button href="/hr/employees/create" icon={UserPlus}>
-                                Add employee
-                            </Button>
+                            <Button href="/hr/attendance/daily-sheet" variant="secondary" icon={CalendarCheck}>Attendance sheet</Button>
+                            <Button href="/hr/employees/create" icon={UserPlus}>Add employee</Button>
                         </>
                     )}
                 />
 
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     <StatTile
-                        label="Total workforce"
-                        value={number(employeeCount)}
-                        note={`${number(activeEmployees)} active on duty`}
-                        href="/hr/employees"
-                    />
-                    <StatTile
-                        label="Present today"
-                        value={number(presentCount)}
-                        note={`${attendanceRate}% rate · ${punctualityRate}% on time (${number(lateToday)} late)`}
-                        href="/hr/attendance/daily-sheet"
-                    />
-                    <StatTile
-                        label="On leave today"
-                        value={number(onLeaveTodayCount)}
-                        note="Excused absences"
+                        label="Attendance today"
+                        value={`${number(today.present)} of ${number(today.active)}`}
+                        trend={{ label: `${today.attendanceRate}%`, tone: today.attendanceRate >= 90 ? 'good' : 'warn' }}
+                        note="of active staff checked in"
+                        spark={week.map((day) => day.onTime + day.late)}
                         href="/hr/attendance"
                     />
-                    <StatTile
-                        label="Pending time-off"
-                        value={number(pendingLeaveApprovals)}
-                        note={pendingLeaveApprovals > 0 ? 'Requires HR review' : 'No pending filings'}
-                        href="/admin/requests/leave-approvals"
-                        negative={pendingLeaveApprovals > 0}
-                    />
+                    <StatTile label="On time" value={number(today.onTime)} trend={{ label: `${today.punctualityRate}% punctual`, tone: 'good' }} href="/hr/attendance/daily-sheet" />
+                    <StatTile label="Late" value={number(today.late)} note="after the shift start" href="/hr/attendance/daily-sheet" />
+                    <StatTile label="On leave" value={number(today.onLeave)} note={`${number(pendingLeaveCount)} ${pendingLeaveCount === 1 ? 'request' : 'requests'} waiting`} href="/hr/leaves" />
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-                    <div className="lg:col-span-7 flex flex-col">
-                        <AttendanceTrendChart
-                            labels={chartLabels}
-                            onTimeData={onTimeData}
-                            lateData={lateData}
-                        />
-                    </div>
-
-                    <div className="lg:col-span-5 flex flex-col">
-                        <DonutBreakdownChart
-                            title="Workforce by department"
-                            subtitle="Staff headcount distribution"
-                            data={formattedDeptData}
-                            valueKey="total"
-                            labelKey="category"
-                            centerLabel="Total staff"
-                            currency=""
-                        />
-                    </div>
-                </div>
-
-                {pendingLeaves.length > 0 && (
-                    <Card
-                        title={`Pending time-off filings (${number(pendingLeaveApprovals)})`}
-                        description="Workforce leave applications queued for supervisor and HR authorization."
-                        link={{ href: '/admin/requests/leave-approvals', label: 'Leave approvals hub' }}
-                        flush
-                    >
-                        <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                            {pendingLeaves.map((lv) => {
-                                const startDate = lv.start_date ? new Date(lv.start_date) : null;
-                                const endDate = lv.end_date ? new Date(lv.end_date) : null;
-                                const days = startDate && endDate
-                                    ? Math.max(1, Math.round((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1)
-                                    : 1;
-
-                                return (
-                                    <div
-                                        key={lv.id}
-                                        className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
-                                    >
-                                        <div className="min-w-0 space-y-1">
-                                            <div className="flex flex-wrap items-center gap-2">
-                                                <span className="text-sm font-medium text-slate-900 dark:text-white">
-                                                    {lv.employee?.first_name} {lv.employee?.last_name}
-                                                </span>
-                                                <span className="text-xs text-slate-500 dark:text-slate-400">
-                                                    {lv.employee?.department_rel?.name || 'Operations'}
-                                                </span>
-                                                <StatusBadge
-                                                    status="pending"
-                                                    label={`${days} ${days === 1 ? 'day' : 'days'}`}
-                                                />
-                                            </div>
-                                            <p className="text-xs text-slate-600 dark:text-slate-300 truncate">
-                                                {lv.reason || 'Personal time off requested'}
-                                            </p>
-                                        </div>
-
-                                        <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
-                                            <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                                                <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                                                <span>
-                                                    <CalendarDate date={lv.start_date} /> &rarr; <CalendarDate date={lv.end_date} />
-                                                </span>
-                                            </div>
-                                            <Button href="/admin/requests/leave-approvals" variant="secondary">
-                                                Review
-                                            </Button>
-                                        </div>
-                                    </div>
-                                );
-                            })}
-                        </div>
+                <div className="grid gap-6 xl:grid-cols-5">
+                    <Card title="Last seven days" description="Staff checked in on time and late" link={{ href: '/hr/attendance/weekly-sheet', label: 'Weekly sheet' }} className="xl:col-span-3">
+                        {recorded
+                            ? <CashFlowChart data={week} labels={{ onTime: 'On time', late: 'Late' }} format={number} unit="" />
+                            : <EmptyState>No attendance recorded in the last seven days.</EmptyState>}
                     </Card>
-                )}
+                    <Card title="Leave requests" description={pendingLeaveCount > 0 ? `${number(pendingLeaveCount)} waiting for a decision` : undefined} link={{ href: '/hr/leaves', label: 'All leave' }} className="xl:col-span-2" flush>
+                        <LeaveRequests leaves={pendingLeaves} />
+                    </Card>
+                </div>
 
-                <Card
-                    title="Recent recruits & personnel directory"
-                    description="Onboarded engineers, site foremen, plant operators, and craftsmen."
-                    link={{ href: '/hr/employees', label: 'Full directory' }}
-                    flush
-                >
-                    <div className="px-5 py-3 border-b border-slate-100 dark:border-slate-800">
-                        <div className="relative max-w-xs">
-                            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                            <input
-                                type="text"
-                                placeholder="Search staff..."
-                                value={staffSearch}
-                                onChange={(e) => setStaffSearch(e.target.value)}
-                                className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-600"
-                            />
-                        </div>
-                    </div>
-
-                    {filteredEmployees.length === 0 ? (
-                        <div className="py-10 text-center text-xs text-slate-500 dark:text-slate-400">
-                            No employee records found matching your query.
-                        </div>
-                    ) : (
-                        <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                            {filteredEmployees.map((emp) => {
-                                const initials = `${emp.first_name ? emp.first_name.charAt(0) : 'E'}${emp.last_name ? emp.last_name.charAt(0) : ''}`;
-
-                                return (
-                                    <Link
-                                        key={emp.id}
-                                        href={`/hr/employees/${emp.id}`}
-                                        className="px-5 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
-                                    >
-                                        <div className="flex items-center gap-3 min-w-0">
-                                            <div className="w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold flex items-center justify-center text-xs shrink-0">
-                                                {initials}
-                                            </div>
-                                            <div className="min-w-0">
-                                                <div className="text-sm font-medium text-slate-900 dark:text-white truncate">
-                                                    {emp.first_name} {emp.last_name}
-                                                </div>
-                                                <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                                                    {emp.position_rel?.name || emp.position || 'Operations Staff'} · {emp.department_rel?.name || 'Site Operations'}
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
-                                    </Link>
-                                );
-                            })}
-                        </div>
-                    )}
-                </Card>
-
-                <Card
-                    title="Workforce shift tools & timesheets"
-                    description="Quick links to attendance sheets and staff records."
-                >
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                        <Link
-                            href="/hr/attendance"
-                            className="p-3.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors text-left"
-                        >
-                            <CalendarCheck className="w-4 h-4 text-blue-700 dark:text-blue-400 mb-2" />
-                            <div className="text-sm font-medium text-slate-900 dark:text-white">
-                                Daily attendance
-                            </div>
-                            <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                                Site roll call &amp; punches
-                            </div>
-                        </Link>
-
-                        <Link
-                            href="/hr/attendance/weekly-sheet"
-                            className="p-3.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors text-left"
-                        >
-                            <FileSpreadsheet className="w-4 h-4 text-blue-700 dark:text-blue-400 mb-2" />
-                            <div className="text-sm font-medium text-slate-900 dark:text-white">
-                                Weekly timesheets
-                            </div>
-                            <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                                Field hours &amp; overtime
-                            </div>
-                        </Link>
-
-                        <Link
-                            href="/hr/attendance/monthly-summary"
-                            className="p-3.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors text-left"
-                        >
-                            <Calendar className="w-4 h-4 text-blue-700 dark:text-blue-400 mb-2" />
-                            <div className="text-sm font-medium text-slate-900 dark:text-white">
-                                Monthly summary
-                            </div>
-                            <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                                Payroll readiness
-                            </div>
-                        </Link>
-
-                        <Link
-                            href="/hr/employees"
-                            className="p-3.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors text-left"
-                        >
-                            <Users className="w-4 h-4 text-blue-700 dark:text-blue-400 mb-2" />
-                            <div className="text-sm font-medium text-slate-900 dark:text-white">
-                                Employee roster
-                            </div>
-                            <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                                Directory &amp; contracts
-                            </div>
-                        </Link>
-                    </div>
-                </Card>
+                <div className="grid gap-6 lg:grid-cols-2">
+                    <Card title="Departments" description={`${number(today.active)} active staff`} link={{ href: '/hr/employees', label: 'Employees' }}>
+                        {departments.length === 0 ? <EmptyState>No departments yet.</EmptyState> : (
+                            <ul className="space-y-2.5">
+                                {departments.map((department) => (
+                                    <li key={department.name} className="grid grid-cols-[9rem_1fr_2.5rem] items-center gap-3 text-sm">
+                                        <span className="truncate text-slate-600 dark:text-slate-300">{department.name}</span>
+                                        <span className="h-2.5 rounded-full bg-slate-100 dark:bg-slate-800">
+                                            <span className="block h-2.5 rounded-full bg-blue-700 dark:bg-blue-400" style={{ width: `${(department.count / largest) * 100}%` }} />
+                                        </span>
+                                        <span className="text-right font-semibold tabular-nums text-slate-900 dark:text-white">{department.count}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </Card>
+                    <Card title="Newest staff" link={{ href: '/hr/employees', label: 'All employees' }} flush>
+                        {newStaff.length === 0 ? <EmptyState>No employees yet.</EmptyState> : (
+                            <ul className="divide-y divide-slate-100 dark:divide-slate-800 border-t border-slate-100 dark:border-slate-800">
+                                {newStaff.map((employee) => (
+                                    <li key={employee.id}>
+                                        <Link href={`/hr/employees/${employee.id}`} className="flex items-center gap-3 px-5 py-3 text-sm hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                                            <Avatar name={employee.name} />
+                                            <span className="min-w-0 flex-1">
+                                                <span className="block truncate font-semibold text-slate-900 dark:text-white">{employee.name}</span>
+                                                <span className="block truncate text-slate-500 dark:text-slate-400">{[employee.position, employee.department].filter(Boolean).join(' · ') || 'No position set'}</span>
+                                            </span>
+                                            {employee.hired && <span className="text-slate-500 dark:text-slate-400"><CalendarDate date={employee.hired} /></span>}
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </Card>
+                </div>
             </div>
         </AuthenticatedLayout>
     );

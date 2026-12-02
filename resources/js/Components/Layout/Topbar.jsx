@@ -2,7 +2,6 @@ import { useCallback, useState } from 'react';
 import { Link } from '@inertiajs/react';
 import {
     Bell,
-    Building2,
     CalendarDays,
     CheckSquare,
     ChevronDown,
@@ -162,9 +161,7 @@ export default function Topbar({
                     href={homeUrl}
                     className="flex lg:hidden items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white truncate"
                 >
-                    <span className="flex w-7 h-7 items-center justify-center rounded-lg bg-blue-700 text-white shrink-0">
-                        <Building2 className="w-4 h-4" aria-hidden />
-                    </span>
+                    <img src="/images/natanem-mark.png" alt="" width="40" height="24" className="h-6 w-auto shrink-0 dark:rounded dark:bg-white dark:px-0.5" />
                     <span className="truncate">{crumb.page || 'Natanem ERP'}</span>
                 </Link>
 

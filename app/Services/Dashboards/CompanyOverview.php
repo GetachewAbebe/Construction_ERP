@@ -27,10 +27,11 @@ class CompanyOverview
     public function __construct(
         private readonly Ledger $ledger,
         private readonly LedgerReports $reports,
+        private readonly MonthlyTotals $monthly,
     ) {}
 
     /**
-     * @return array<string, float>
+     * @return array<string, float|list<float>>
      */
     public function money(): array
     {
@@ -44,6 +45,7 @@ class CompanyOverview
             'accrued' => $b['accrued_expenses'],
             'spentThisMonth' => $this->spent(now()),
             'spentLastMonth' => $this->spent(now()->startOfMonth()->subMonth()),
+            'spentHistory' => $this->spentHistory(),
         ];
     }
 
@@ -122,6 +124,18 @@ class CompanyOverview
         ];
 
         return array_values(array_filter($items, fn (array $item): bool => $item['count'] > 0 && ($area === null || $item['area'] === $area)));
+    }
+
+    /**
+     * Approved expenses per month for the last six months, oldest first.
+     *
+     * @return list<float>
+     */
+    private function spentHistory(): array
+    {
+        $totals = $this->monthly->of(Expense::where('status', ExpenseStatus::Approved->value), 'expense_date');
+
+        return array_map(fn (Carbon $month): float => round($totals[$month->format('Y-m')] ?? 0.0, 2), MonthlyTotals::months());
     }
 
     private function spent(Carbon $month): float

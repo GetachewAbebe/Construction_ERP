@@ -9,7 +9,7 @@ import Button from '@/Components/ui/Button';
 import Card from '@/Components/ui/Card';
 import PageHeader from '@/Components/ui/PageHeader';
 import StatTile from '@/Components/ui/StatTile';
-import { shortMoney } from '@/lib/format';
+import { monthChange, shortMoney } from '@/lib/format';
 
 export default function FinanceDashboard({ position, monthly, aging, projects, approvals, attention }) {
     const waiting = approvals.reduce((sum, item) => sum + item.count, 0);
@@ -36,26 +36,34 @@ export default function FinanceDashboard({ position, monthly, aging, projects, a
                         label="Cash and bank"
                         value={shortMoney(position.cash)}
                         negative={position.cash < 0}
-                        note={position.cash < 0 ? 'Below zero: check opening balances' : 'Balance in the ledger'}
+                        note={position.cash < 0 ? 'Below zero: check opening balances' : 'vs last month'}
+                        trend={monthChange(position.history.cash, 'good')}
+                        spark={position.history.cash}
                         href="/finance/ledger/balance-sheet"
                     />
                     <StatTile
                         label="Owed by clients"
                         value={shortMoney(position.receivable)}
                         note={`${shortMoney(position.retention)} retention held`}
+                        trend={monthChange(position.history.receivable, 'warn')}
+                        spark={position.history.receivable}
                         href="/finance/receivables"
                     />
                     <StatTile
                         label="Owed to suppliers and subcontractors"
                         value={shortMoney(position.payable)}
                         note={`${shortMoney(position.accrued)} unpaid expenses · ${shortMoney(position.taxesOwed)} taxes`}
+                        trend={monthChange(position.history.payable, 'warn')}
+                        spark={position.history.payable}
                         href="/finance/payables"
                     />
                     <StatTile
                         label="Profit this financial year"
                         value={shortMoney(position.profit)}
                         negative={position.profit < 0}
-                        note={`${shortMoney(position.revenue)} revenue · ${position.margin}% margin · since ${position.periodStart}`}
+                        note={`${shortMoney(position.revenue)} revenue · since ${position.periodStart}`}
+                        trend={{ label: `${position.margin}% margin`, tone: position.profit < 0 ? 'bad' : 'good' }}
+                        spark={monthly.map((m) => m.revenue - m.cost)}
                         href="/finance/ledger/profit-loss"
                     />
                 </div>

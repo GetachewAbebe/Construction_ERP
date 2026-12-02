@@ -30,7 +30,9 @@ export default function AuthenticatedLayout({ title, children }) {
                 navigation={navigation}
                 approvals={approvals}
                 homeUrl={homeUrl}
+                user={user}
                 role={label}
+                profileUrl={profileUrl}
                 open={menuOpen}
                 onClose={() => setMenuOpen(false)}
             />

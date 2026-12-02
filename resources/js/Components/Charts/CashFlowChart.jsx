@@ -25,7 +25,7 @@ function column(x, y, height) {
 }
 
 /** Two amounts per month, side by side: by default money received and paid. `labels` names the two keys of each row. */
-export default function CashFlowChart({ data, labels = LABELS, empty = 'Nothing recorded in the last six months.' }) {
+export default function CashFlowChart({ data, labels = LABELS, empty = 'Nothing recorded in the last six months.', format = money, unit = 'ETB' }) {
     const series = Object.keys(labels).slice(0, 2).map((key, n) => ({ key, label: labels[key], color: COLORS[n] }));
     const [box, width] = useWidth(640);
     const [hovered, setHovered] = useState(null);
@@ -62,14 +62,14 @@ export default function CashFlowChart({ data, labels = LABELS, empty = 'Nothing 
                     <thead>
                         <tr className="text-left text-slate-500 dark:text-slate-400">
                             <th className="py-1.5 font-medium">Month</th>
-                            {series.map((s) => <th key={s.key} className="py-1.5 font-medium text-right">{s.label} (ETB)</th>)}
+                            {series.map((s) => <th key={s.key} className="py-1.5 font-medium text-right">{s.label}{unit ? ` (${unit})` : ''}</th>)}
                         </tr>
                     </thead>
                     <tbody>
                         {data.map((row) => (
                             <tr key={row.month} className="border-t border-slate-100 dark:border-slate-800">
                                 <td className="py-1.5">{row.month}</td>
-                                {series.map((s) => <td key={s.key} className="py-1.5 text-right tabular-nums">{money(row[s.key])}</td>)}
+                                {series.map((s) => <td key={s.key} className="py-1.5 text-right tabular-nums">{format(row[s.key])}</td>)}
                             </tr>
                         ))}
                     </tbody>
@@ -89,7 +89,7 @@ export default function CashFlowChart({ data, labels = LABELS, empty = 'Nothing 
                                 <g
                                     key={row.month}
                                     tabIndex={0}
-                                    aria-label={`${row.month}: ${series.map((s) => `${s.label} ${money(row[s.key])}`).join(', ')}`}
+                                    aria-label={`${row.month}: ${series.map((s) => `${s.label} ${format(row[s.key])}`).join(', ')}`}
                                     onPointerEnter={() => setHovered(i)}
                                     onPointerLeave={() => setHovered(null)}
                                     onFocus={() => setHovered(i)}
@@ -114,7 +114,7 @@ export default function CashFlowChart({ data, labels = LABELS, empty = 'Nothing 
                             {series.map((s) => (
                                 <div key={s.key} className="flex items-center gap-2">
                                     <span className="w-3 h-0.5 rounded" style={{ background: s.color }} aria-hidden />
-                                    <span className="font-semibold tabular-nums text-slate-900 dark:text-white">{money(data[hovered][s.key])}</span>
+                                    <span className="font-semibold tabular-nums text-slate-900 dark:text-white">{format(data[hovered][s.key])}</span>
                                     <span className="text-slate-500 dark:text-slate-400">{s.label}</span>
                                 </div>
                             ))}

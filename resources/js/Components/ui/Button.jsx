@@ -8,7 +8,7 @@ const VARIANTS = {
 
 /** A button, or a link that looks like one when `href` is given. */
 export default function Button({ href, variant = 'primary', icon: Icon, children, className = '', ...props }) {
-    const classes = `inline-flex items-center justify-center gap-2 rounded-lg border px-3.5 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-50 ${VARIANTS[variant]} ${className}`;
+    const classes = `inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg border px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:opacity-50 ${VARIANTS[variant]} ${className}`;
     const content = <>{Icon && <Icon className="w-4 h-4" aria-hidden />}{children}</>;
 
     return href

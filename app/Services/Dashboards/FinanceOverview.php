@@ -34,7 +34,7 @@ class FinanceOverview
     /**
      * Headline balances and this year's result.
      *
-     * @return array<string, float|string>
+     * @return array<string, float|string|array<string, list<float>>>
      */
     public function position(): array
     {
@@ -59,6 +59,24 @@ class FinanceOverview
             'profit' => $result['net_profit'],
             'margin' => $revenue > 0 ? round($result['net_profit'] / $revenue * 100, 1) : 0.0,
             'periodStart' => $from->toDateString(),
+            'history' => $this->history(),
+        ];
+    }
+
+    /**
+     * Month-end balances for the last six months, oldest first: the shape behind each headline figure.
+     *
+     * @return array{cash: list<float>, receivable: list<float>, payable: list<float>}
+     */
+    public function history(): array
+    {
+        $h = $this->reports->balanceHistory(['cash', 'bank', 'accounts_receivable', 'accounts_payable', 'subcontractor_payable']);
+        $sum = fn (string $a, string $b): array => array_map(fn (float $x, float $y): float => round($x + $y, 2), $h[$a], $h[$b]);
+
+        return [
+            'cash' => $sum('cash', 'bank'),
+            'receivable' => $h['accounts_receivable'],
+            'payable' => $sum('accounts_payable', 'subcontractor_payable'),
         ];
     }
 

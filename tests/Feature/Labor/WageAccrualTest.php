@@ -110,6 +110,15 @@ class WageAccrualTest extends TestCase
         $this->assertSame(3_000.0, $this->balance('accrued_expenses'));
     }
 
+    public function test_the_muster_roll_pages_open_once_a_roll_has_its_wage_expense(): void
+    {
+        $roll = $this->roll(4_000);
+        $this->actingAs($this->finance)->post(route('labor.muster-rolls.approve', $roll));
+
+        $this->get(route('labor.muster-rolls.index'))->assertOk();
+        $this->get(route('labor.muster-rolls.show', $roll))->assertOk();
+    }
+
     public function test_an_approved_roll_cannot_be_deleted(): void
     {
         $roll = $this->roll(2_000);

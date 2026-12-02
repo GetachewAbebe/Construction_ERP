@@ -25,6 +25,28 @@
     --shadow-lg: 0 4px 12px -2px rgb(15 23 42 / 0.1);
     --shadow-xl: 0 6px 16px -4px rgb(15 23 42 / 0.12);
     --shadow-2xl: 0 12px 28px -6px rgb(15 23 42 / 0.2);
+    /*
+     | Brand: Natanem navy (#1B3157, from the logo) replaces Tailwind's blue, so every
+     | blue-* class, and every colour remapped to blue below, takes the brand at once.
+     | 700 is the primary (buttons, links, active); lighter steps are tints for dark mode.
+     */
+    --color-blue-50: #EEF2F8;
+    --color-blue-100: #DCE4F0;
+    --color-blue-200: #BCCBE2;
+    --color-blue-300: #9DB3D6;
+    --color-blue-400: #86A2CF;
+    --color-blue-500: #5B79AE;
+    --color-blue-600: #2F4F85;
+    --color-blue-700: #1B3157;
+    --color-blue-800: #142645;
+    --color-blue-900: #0F1D36;
+    --color-blue-950: #0A1426;
+    /* Steel grey, the logo's second colour. */
+    --color-steel-400: #A7AFBD;
+    --color-steel-500: #6B6F78;
+    /* Page background: a cool grey that lets white cards stand out. */
+    --color-slate-50: #F4F6F9;
+    --shadow-card: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.06);
     --color-indigo-50: var(--color-blue-50);
     --color-indigo-100: var(--color-blue-100);
     --color-indigo-200: var(--color-blue-200);
@@ -126,8 +148,8 @@
     --color-orange-950: var(--color-amber-950);
 }
 
-:root { --chart-1: #2a78d6; --chart-2: #eb6834; }
-:root.dark { --chart-1: #3987e5; --chart-2: #d95926; }
+:root { --chart-1: #1B3157; --chart-2: #A7AFBD; }
+:root.dark { --chart-1: #86A2CF; --chart-2: #4B5870; }
 
 .font-mono { font-variant-numeric: tabular-nums; }
 
@@ -156,10 +178,10 @@
     --color-base-300: #e2e8f0;
     --color-base-content: #334155;
 
-    --color-primary: #1e3a8a;
+    --color-primary: #1B3157;
     --color-primary-content: #ffffff;
 
-    --color-secondary: #64748b;
+    --color-secondary: #6B6F78;
     --color-secondary-content: #ffffff;
 
     --color-accent: #d97706;
@@ -200,7 +222,7 @@
     --color-base-300: #334155;
     --color-base-content: #cbd5e1;
 
-    --color-primary: #3b82f6;
+    --color-primary: #5B79AE;
     --color-primary-content: #ffffff;
 
     --color-secondary: #94a3b8;
@@ -253,17 +275,17 @@
     background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-    background: rgba(30, 58, 138, 0.25);
+    background: rgba(27, 49, 87, 0.25);
     border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-    background: rgba(30, 58, 138, 0.45);
+    background: rgba(27, 49, 87, 0.45);
 }
 
 /* Professional Industry Pastel Icon Boxes */
 .icon-box-primary {
-    background-color: #eff6ff;
-    color: #1e3a8a;
+    background-color: #EEF2F8;
+    color: #1B3157;
 }
 
 .icon-box-warning {
@@ -293,8 +315,8 @@
 .select:focus-within,
 .textarea:focus {
     outline: none;
-    border-color: #1e3a8a;
-    box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.15);
+    border-color: #1B3157;
+    box-shadow: 0 0 0 3px rgba(27, 49, 87, 0.15);
 }
 
 /* Custom variant for dark mode */

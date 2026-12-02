@@ -22,3 +22,16 @@ export function timeAgo(iso, now = Date.now()) {
     const days = Math.round(minutes / (60 * 24));
     return days === 1 ? 'yesterday' : `${days} days ago`;
 }
+
+/**
+ * Change since last month for a StatTile chip, from month-end values (oldest first).
+ * `rising` says what an increase means for the business: 'good', 'bad' or 'warn'.
+ */
+export function monthChange(series, rising = 'good') {
+    if (!Array.isArray(series) || series.length < 2) return undefined;
+    const delta = Number(series[series.length - 1]) - Number(series[series.length - 2]);
+    if (Math.abs(delta) < 0.5) return { label: 'No change', tone: 'neutral' };
+    const opposite = { good: 'bad', bad: 'good', warn: 'good' }[rising] ?? 'neutral';
+
+    return { label: `${delta > 0 ? '▲' : '▼'} ${shortMoney(Math.abs(delta)).replace('ETB ', '')}`, tone: delta > 0 ? rising : opposite };
+}

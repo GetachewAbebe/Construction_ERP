@@ -96,7 +96,7 @@ class ReportingAccuracyTest extends TestCase
         }
 
         $this->actingAs($this->admin)->get('/hr')->assertInertia(fn ($page) => $page
-            ->where('presentToday', 1)->where('lateToday', 1)->where('attendanceRate', 50)->where('punctualityRate', 50));
+            ->where('today.onTime', 1)->where('today.late', 1)->where('today.attendanceRate', 50)->where('today.punctualityRate', 50));
         $this->get('/admin')->assertInertia(fn ($page) => $page->where('people.onTime', 1)->where('people.late', 1));
     }
 

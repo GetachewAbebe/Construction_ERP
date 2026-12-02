@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Services\Approvals\ApprovalQueue;
 use App\Services\AttendanceService;
 use App\Services\Dashboards\CompanyOverview;
+use App\Services\Dashboards\FinanceOverview;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -21,7 +22,7 @@ use Inertia\Response;
 
 class AdminDashboardController extends Controller
 {
-    public function __invoke(Request $request, CompanyOverview $overview, ApprovalQueue $queue, AttendanceService $attendance): Response
+    public function __invoke(Request $request, CompanyOverview $overview, FinanceOverview $finance, ApprovalQueue $queue, AttendanceService $attendance): Response
     {
         /** @var User $user */
         $user = $request->user();
@@ -30,6 +31,7 @@ class AdminDashboardController extends Controller
             'approvals' => $queue->for($user),
             'attention' => $overview->attention(),
             'money' => $overview->money(),
+            'history' => $finance->history(),
             'cashMovements' => $overview->cashMovements(),
             'projects' => $overview->projects(),
             'people' => $this->people($attendance),

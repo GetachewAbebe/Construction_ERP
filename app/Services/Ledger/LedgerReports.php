@@ -218,6 +218,46 @@ class LedgerReports
     }
 
     /**
+     * Balances at each of the last $months month-ends (the current month: today), oldest first,
+     * from one query of monthly movements accumulated in order.
+     *
+     * @param  list<string>  $rolesOrCodes
+     * @return array<string, list<float>> keyed by the role or code asked for
+     */
+    public function balanceHistory(array $rolesOrCodes, int $months = 6): array
+    {
+        $ledger = app(Ledger::class);
+        $accounts = array_combine($rolesOrCodes, array_map(fn (string $key): LedgerAccount => $ledger->account($key), $rolesOrCodes));
+        $keys = array_map(fn (int $back): string => now()->startOfMonth()->subMonthsNoOverflow($back)->format('Y-m'), range($months - 1, 0));
+
+        $rows = DB::table('journal_lines as l')
+            ->join('journal_entries as e', 'e.id', '=', 'l.journal_entry_id')
+            ->whereIn('l.ledger_account_id', array_map(fn (LedgerAccount $account): int => $account->id, $accounts))
+            ->whereDate('e.entry_date', '<=', now()->toDateString())
+            ->groupBy('l.ledger_account_id')
+            ->groupByRaw("to_char(e.entry_date, 'YYYY-MM')")
+            ->selectRaw("l.ledger_account_id AS account, to_char(e.entry_date, 'YYYY-MM') AS month, SUM(l.debit) AS debit, SUM(l.credit) AS credit")
+            ->get();
+
+        $history = [];
+        foreach ($accounts as $key => $account) {
+            $mine = $rows->where('account', $account->id);
+            $history[$key] = array_map(function (string $month) use ($mine, $account): float {
+                $net = 0;
+                foreach ($mine as $row) {
+                    if ($row->month <= $month) {
+                        $net += Ledger::toCents($row->debit) - Ledger::toCents($row->credit);
+                    }
+                }
+
+                return ($account->isDebitNormal() ? $net : -$net) / 100.0;
+            }, $keys);
+        }
+
+        return $history;
+    }
+
+    /**
      * Balance of one account on its normal side, up to $asOf.
      */
     public function accountBalance(string $roleOrCode, DateTimeInterface|string|null $asOf = null): float

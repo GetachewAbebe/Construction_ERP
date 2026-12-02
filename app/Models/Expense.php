@@ -86,9 +86,14 @@ class Expense extends Model
 
     /**
      * URL of the receipt; the file is private and served to finance users only.
+     * Null when the expense was loaded without its attachment column (e.g. `expense:id,amount`).
      */
     public function getAttachmentUrlAttribute(): ?string
     {
+        if (! array_key_exists('attachment_path', $this->getAttributes())) {
+            return null;
+        }
+
         return $this->attachment_path
             ? route('finance.expenses.attachment', $this->id)
             : null;
